@@ -48,11 +48,35 @@ SET @s = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema 
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
-SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_prepared_by') = 0, 'ALTER TABLE quotations ADD CONSTRAINT fk_quotations_prepared_by FOREIGN KEY (prepared_by) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
+-- quotations.prepared_by -> admin_users.id: same column type as admin_users.id; key only if both tables are InnoDB.
+SET @rt = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'id');
+SET @ct = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'quotations' AND column_name = 'prepared_by');
+SET @s = IF(@rt IS NOT NULL AND @ct IS NOT NULL AND @ct <> @rt AND (SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_prepared_by') = 0, CONCAT('ALTER TABLE quotations MODIFY COLUMN prepared_by ', @rt, ' NULL'), 'DO 0');
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
-SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_approved_by') = 0, 'ALTER TABLE quotations ADD CONSTRAINT fk_quotations_approved_by FOREIGN KEY (approved_by) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_prepared_by') = 0, 'UPDATE quotations SET prepared_by = NULL WHERE prepared_by IS NOT NULL AND prepared_by NOT IN (SELECT id FROM admin_users)', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @inno = (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('quotations', 'admin_users') AND ENGINE = 'InnoDB') = 2;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_prepared_by') = 0 AND @inno, 'ALTER TABLE quotations ADD CONSTRAINT fk_quotations_prepared_by FOREIGN KEY (prepared_by) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+-- quotations.approved_by -> admin_users.id: same column type as admin_users.id; key only if both tables are InnoDB.
+SET @rt = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'id');
+SET @ct = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'quotations' AND column_name = 'approved_by');
+SET @s = IF(@rt IS NOT NULL AND @ct IS NOT NULL AND @ct <> @rt AND (SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_approved_by') = 0, CONCAT('ALTER TABLE quotations MODIFY COLUMN approved_by ', @rt, ' NULL'), 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_approved_by') = 0, 'UPDATE quotations SET approved_by = NULL WHERE approved_by IS NOT NULL AND approved_by NOT IN (SELECT id FROM admin_users)', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @inno = (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('quotations', 'admin_users') AND ENGINE = 'InnoDB') = 2;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotations' AND constraint_name = 'fk_quotations_approved_by') = 0 AND @inno, 'ALTER TABLE quotations ADD CONSTRAINT fk_quotations_approved_by FOREIGN KEY (approved_by) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
@@ -80,7 +104,19 @@ SET @s = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema 
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
-SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'bookings' AND constraint_name = 'fk_bookings_assigned_to') = 0, 'ALTER TABLE bookings ADD CONSTRAINT fk_bookings_assigned_to FOREIGN KEY (assigned_to) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
+-- bookings.assigned_to -> admin_users.id: same column type as admin_users.id; key only if both tables are InnoDB.
+SET @rt = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'id');
+SET @ct = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'bookings' AND column_name = 'assigned_to');
+SET @s = IF(@rt IS NOT NULL AND @ct IS NOT NULL AND @ct <> @rt AND (SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'bookings' AND constraint_name = 'fk_bookings_assigned_to') = 0, CONCAT('ALTER TABLE bookings MODIFY COLUMN assigned_to ', @rt, ' NULL'), 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'bookings' AND constraint_name = 'fk_bookings_assigned_to') = 0, 'UPDATE bookings SET assigned_to = NULL WHERE assigned_to IS NOT NULL AND assigned_to NOT IN (SELECT id FROM admin_users)', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @inno = (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('bookings', 'admin_users') AND ENGINE = 'InnoDB') = 2;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'bookings' AND constraint_name = 'fk_bookings_assigned_to') = 0 AND @inno, 'ALTER TABLE bookings ADD CONSTRAINT fk_bookings_assigned_to FOREIGN KEY (assigned_to) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
@@ -108,7 +144,19 @@ SET @s = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema 
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
-SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'custom_safari_requests' AND constraint_name = 'fk_custom_s_assigned_to') = 0, 'ALTER TABLE custom_safari_requests ADD CONSTRAINT fk_custom_s_assigned_to FOREIGN KEY (assigned_to) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
+-- custom_safari_requests.assigned_to -> admin_users.id: same column type as admin_users.id; key only if both tables are InnoDB.
+SET @rt = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'id');
+SET @ct = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'custom_safari_requests' AND column_name = 'assigned_to');
+SET @s = IF(@rt IS NOT NULL AND @ct IS NOT NULL AND @ct <> @rt AND (SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'custom_safari_requests' AND constraint_name = 'fk_custom_s_assigned_to') = 0, CONCAT('ALTER TABLE custom_safari_requests MODIFY COLUMN assigned_to ', @rt, ' NULL'), 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'custom_safari_requests' AND constraint_name = 'fk_custom_s_assigned_to') = 0, 'UPDATE custom_safari_requests SET assigned_to = NULL WHERE assigned_to IS NOT NULL AND assigned_to NOT IN (SELECT id FROM admin_users)', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @inno = (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('custom_safari_requests', 'admin_users') AND ENGINE = 'InnoDB') = 2;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'custom_safari_requests' AND constraint_name = 'fk_custom_s_assigned_to') = 0 AND @inno, 'ALTER TABLE custom_safari_requests ADD CONSTRAINT fk_custom_s_assigned_to FOREIGN KEY (assigned_to) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
@@ -145,19 +193,44 @@ PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
 
-CREATE TABLE IF NOT EXISTS quotation_approval_events (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  quotation_id INT NOT NULL,
-  version INT NOT NULL,
-  action VARCHAR(40) NOT NULL,
-  actor_id INT NULL,
-  notes TEXT NULL,
-  documents JSON NULL,
-  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  KEY idx_qae_quotation (quotation_id, created_at),
-  CONSTRAINT fk_qae_quotation FOREIGN KEY (quotation_id) REFERENCES quotations (id) ON DELETE CASCADE,
-  CONSTRAINT fk_qae_actor FOREIGN KEY (actor_id) REFERENCES admin_users (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Approval history. Its id columns copy the exact types of quotations.id
+-- and admin_users.id (production may use INT UNSIGNED), and its foreign
+-- keys are added only where both tables are InnoDB.
+SET @qt = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'quotations' AND column_name = 'id');
+SET @ut = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'id');
+SET @s = CONCAT('CREATE TABLE IF NOT EXISTS quotation_approval_events (',
+  'id INT AUTO_INCREMENT PRIMARY KEY, ',
+  'quotation_id ', COALESCE(@qt, 'INT'), ' NOT NULL, ',
+  'version INT NOT NULL, action VARCHAR(40) NOT NULL, ',
+  'actor_id ', COALESCE(@ut, 'INT'), ' NULL, ',
+  'notes TEXT NULL, documents JSON NULL, ',
+  'created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, ',
+  'KEY idx_qae_quotation (quotation_id, created_at)',
+  ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @inno = (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('quotation_approval_events', 'quotations') AND ENGINE = 'InnoDB') = 2;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotation_approval_events' AND constraint_name = 'fk_qae_quotation') = 0 AND @inno, 'ALTER TABLE quotation_approval_events ADD CONSTRAINT fk_qae_quotation FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE CASCADE', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+-- quotation_approval_events.actor_id -> admin_users.id: same column type as admin_users.id; key only if both tables are InnoDB.
+SET @rt = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'id');
+SET @ct = (SELECT COLUMN_TYPE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'quotation_approval_events' AND column_name = 'actor_id');
+SET @s = IF(@rt IS NOT NULL AND @ct IS NOT NULL AND @ct <> @rt AND (SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotation_approval_events' AND constraint_name = 'fk_qae_actor') = 0, CONCAT('ALTER TABLE quotation_approval_events MODIFY COLUMN actor_id ', @rt, ' NULL'), 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotation_approval_events' AND constraint_name = 'fk_qae_actor') = 0, 'UPDATE quotation_approval_events SET actor_id = NULL WHERE actor_id IS NOT NULL AND actor_id NOT IN (SELECT id FROM admin_users)', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
+SET @inno = (SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('quotation_approval_events', 'admin_users') AND ENGINE = 'InnoDB') = 2;
+SET @s = IF((SELECT COUNT(*) FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = 'quotation_approval_events' AND constraint_name = 'fk_qae_actor') = 0 AND @inno, 'ALTER TABLE quotation_approval_events ADD CONSTRAINT fk_qae_actor FOREIGN KEY (actor_id) REFERENCES admin_users(id) ON DELETE SET NULL', 'DO 0');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
 
 -- Approvers: on by default for superadmin and admin, never for agents.
 UPDATE admin_users SET can_approve_quotes = 1 WHERE role IN ('superadmin','admin') AND can_approve_quotes = 0;
