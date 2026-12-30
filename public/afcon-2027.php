@@ -39,7 +39,7 @@ ob_start();
         we plan a private safari from Arusha around the days you want to be in the stadium.
       </p>
       <p style="margin-top:1.25rem;display:flex;gap:.75rem;flex-wrap:wrap">
-        <a href="#af-plan" class="btn-sz-primary">Plan my trip</a>
+        <a href="#af-plan" class="btn-sz-dark">Plan my trip</a>
         <?php if ($packages): ?><a href="#af-packages" class="btn-sz-outline">See packages</a><?php endif; ?>
       </p>
     </div>
@@ -160,7 +160,7 @@ ob_start();
     </div>
     <p style="font-size:.92rem;line-height:1.8">Every request is reviewed personally by a named planner, who replies within <?= (int)\App\Services\PlannerAssignment::deadlineHours() ?> hours. Nothing is booked or charged until you have seen and accepted your quotation.</p>
     <p style="margin-top:1.25rem;display:flex;gap:.75rem;flex-wrap:wrap">
-      <a class="btn-sz-primary" href="<?= $e(BASE_PATH . '/?' . ltrim($mq, '&') . '#customize') ?>">Design my AFCON safari</a>
+      <a class="btn-sz-dark" href="<?= $e(BASE_PATH . '/?' . ltrim($mq, '&') . '#customize') ?>">Design my AFCON safari</a>
       <a class="btn-sz-outline" href="<?= $e(BASE_PATH . '/contact.php') ?>">Ask a question</a>
     </p>
     <p style="font-size:.75rem;color:var(--gray-500,#6b7280);margin-top:2rem;line-height:1.7">Safari Zangu Ventures is an independent safari operator. We are not affiliated with, endorsed by or a partner of CAF or the tournament organisers.</p>

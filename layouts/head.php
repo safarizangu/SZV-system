@@ -80,7 +80,7 @@ $_canonical = strtok($_canonical,'?'); // remove query string
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap"
       rel="stylesheet">
 
-<link rel="stylesheet" href="<?= BASE_PATH ?>/assets/css/main.css">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/assets/css/main.css?v=<?= (int)@filemtime(__DIR__ . '/../assets/css/main.css') ?>">
   <link rel="stylesheet" href="<?= BASE_PATH ?>/assets/css/forms.css">
 
 <?php

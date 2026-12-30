@@ -12,8 +12,10 @@
     phone:     function (v) { return v.trim() === '' || /^[+\d][\d\s\-().]{6,20}$/.test(v.trim()); },
     minlen:    function (v, p) { return v.trim().length >= parseInt(p); },
     maxlen:    function (v, p) { return v.trim().length <= parseInt(p); },
-    min:       function (v, p) { return parseFloat(v) >= parseFloat(p); },
-    max:       function (v, p) { return parseFloat(v) <= parseFloat(p); },
+    // Numeric rules pass on an empty value: an optional number (e.g. rooms,
+    // "leave blank if unsure") must not block the form; use required for that.
+    min:       function (v, p) { return String(v).trim() === '' || parseFloat(v) >= parseFloat(p); },
+    max:       function (v, p) { return String(v).trim() === '' || parseFloat(v) <= parseFloat(p); },
     future:    function (v) {
       if (!v) return false;
       var d = new Date(v); var t = new Date(); t.setHours(0,0,0,0);
@@ -21,8 +23,8 @@
     },
     name:      function (v) { return /^[a-zA-ZÀ-ÿ\s'\-]{2,80}$/.test(v.trim()); },
     nonempty:  function (v) { return v !== '' && v !== '0' && v !== undefined; },
-    positive:  function (v) { return parseFloat(v) > 0; },
-    integer:   function (v) { return /^\d+$/.test(v.trim()); },
+    positive:  function (v) { return String(v).trim() === '' || parseFloat(v) > 0; },
+    integer:   function (v) { return v.trim() === '' || /^\d+$/.test(v.trim()); },
   };
 
   var MESSAGES = {

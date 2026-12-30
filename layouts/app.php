@@ -91,8 +91,8 @@ if ($_heroImg): ?>
 <?php include __DIR__ . '/footer.php'; ?>
 
 <script src="<?= BASE_PATH ?>/assets/js/country-codes.js"></script>
-<script src="<?= BASE_PATH ?>/assets/js/form-validator.js"></script>
-<script src="<?= BASE_PATH ?>/assets/js/main.js"></script>
+<script src="<?= BASE_PATH ?>/assets/js/form-validator.js?v=<?= (int)@filemtime(__DIR__ . '/../assets/js/form-validator.js') ?>"></script>
+<script src="<?= BASE_PATH ?>/assets/js/main.js?v=<?= (int)@filemtime(__DIR__ . '/../assets/js/main.js') ?>"></script>
 <script src="<?= BASE_PATH ?>/assets/js/analytics.js"></script>
 <?php if (defined('GA4_ID') && GA4_ID !== ''): ?>
 <!-- Google Analytics 4 — only loads when GA4_ID is set in .env. The

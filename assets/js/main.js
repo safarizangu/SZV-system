@@ -341,6 +341,9 @@ document.addEventListener('DOMContentLoaded', function () {
 (function(){
   document.addEventListener('submit',function(e){
     var form=e.target;
+    // This guard is registered more than once in this file: only the first
+    // copy may act on a given submit, or the second cancels the first's.
+    if (e.szvLockSeen) return; e.szvLockSeen = true;
     if(form.id==='booking-form'||form.id==='contact-form'||
        form.id==='custom-safari-form'||form.id==='check-booking-form')return;
     if(form.dataset.submitting){e.preventDefault();return;}
@@ -375,6 +378,9 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   document.addEventListener('submit',function(e){
     var form=e.target;
+    // This guard is registered more than once in this file: only the first
+    // copy may act on a given submit, or the second cancels the first's.
+    if (e.szvLockSeen) return; e.szvLockSeen = true;
     // Skip forms that handle their own async submission
     if(form.id==='booking-form'||form.id==='contact-form'||
        form.id==='custom-safari-form'||form.id==='check-booking-form')return;
@@ -398,6 +404,9 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   document.addEventListener('submit',function(e){
     var form=e.target;
+    // This guard is registered more than once in this file: only the first
+    // copy may act on a given submit, or the second cancels the first's.
+    if (e.szvLockSeen) return; e.szvLockSeen = true;
     if(form.id==='booking-form'||form.id==='contact-form'||
        form.id==='custom-safari-form'||form.id==='check-booking-form')return;
     if(form.dataset.submitting){e.preventDefault();return;}
@@ -421,6 +430,9 @@ document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   document.addEventListener('submit', function (e) {
     var form = e.target;
+    // This guard is registered more than once in this file: only the first
+    // copy may act on a given submit, or the second cancels the first's.
+    if (e.szvLockSeen) return; e.szvLockSeen = true;
     // Skip forms with their own async handlers
     var skipIds = ['booking-form','contact-form','custom-safari-form','check-booking-form'];
     if (skipIds.indexOf(form.id) !== -1) return;
