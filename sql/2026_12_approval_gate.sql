@@ -132,7 +132,7 @@ SET @s = IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_sche
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
-SET @s = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'is_planner') = 0, 'ALTER TABLE admin_users ADD COLUMN is_planner TINYINT(1) NOT NULL DEFAULT 0 AFTER can_delete_records', 'DO 0');
+SET @s = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'admin_users' AND column_name = 'is_planner') = 0, 'ALTER TABLE admin_users ADD COLUMN is_planner TINYINT(1) NOT NULL DEFAULT 0', 'DO 0');
 PREPARE m FROM @s;
 EXECUTE m;
 DEALLOCATE PREPARE m;
@@ -176,10 +176,14 @@ UPDATE quotations
    AND is_legacy_approval = 0
    AND status IN ('sent','viewed','negotiating','accepted','converted');
 
-UPDATE bookings
-   SET review_status = 'confirmed'
- WHERE review_status = 'received'
-   AND (amount_paid > 0 OR payment_status IN ('deposit_paid','fully_paid'));
+-- amount_paid comes from an older, undated migration that may not have
+-- run yet on a fresh install, so it is only used when present.
+SET @s = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'bookings' AND column_name = 'amount_paid') = 0,
+  'UPDATE bookings SET review_status = ''confirmed'' WHERE review_status = ''received'' AND payment_status IN (''deposit_paid'',''fully_paid'')',
+  'UPDATE bookings SET review_status = ''confirmed'' WHERE review_status = ''received'' AND (amount_paid > 0 OR payment_status IN (''deposit_paid'',''fully_paid''))');
+PREPARE m FROM @s;
+EXECUTE m;
+DEALLOCATE PREPARE m;
 
 UPDATE bookings b
   JOIN quotations q ON q.id = b.quotation_id
