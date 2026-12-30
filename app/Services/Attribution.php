@@ -91,6 +91,9 @@ class Attribution
         if (empty($cur['logged_landing'])) $log[] = ['landing', (string)$cur['landing_page']];
         if ($isAfcon && empty($cur['logged_afcon'])) $log[] = ['afcon_view', $path];
         if (!$log) return;
+        // A script that never keeps its cookie starts a new session on every
+        // request: cap the rows one IP address can add.
+        if (!\App\Middleware\RateLimiter::check('attribution_visit', 60, 3600)) return;
         try {
             $db ??= \App\Models\Database::getInstance();
             $ins = $db->prepare("INSERT INTO attribution_visits (kind, page, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer_host)

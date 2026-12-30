@@ -58,3 +58,16 @@ try {
     error_log('[prune_analytics_events] ' . $e->getMessage());
     if (!$isCli) { http_response_code(500); echo 'Error — see error log.'; }
 }
+
+// attribution_visits (visit sources, Phase 3): no personal data, but no
+// reason to keep it forever either. Same retention as analytics_events,
+// deleted in batches so a large first run never locks the table for long.
+try {
+    $cutoff = date('Y-m-d H:i:s', strtotime("-{$retentionDays} days"));
+    $deleted = 0;
+    $del = $db->prepare("DELETE FROM attribution_visits WHERE created_at < ? LIMIT 5000");
+    do { $del->execute([$cutoff]); $n = $del->rowCount(); $deleted += $n; } while ($n === 5000);
+    error_log("[prune_analytics_events] deleted {$deleted} attribution_visits rows older than {$retentionDays} days");
+} catch (\Throwable $e) {
+    error_log('[prune_analytics_events attribution_visits] ' . $e->getMessage());
+}

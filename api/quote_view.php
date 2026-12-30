@@ -67,7 +67,11 @@ $db->prepare("UPDATE quotations
 $booking  = \App\Services\BookingAccess::byQuoteToken($db, $token);
 $expired  = !empty($quote['valid_until']) && $quote['valid_until'] < date('Y-m-d');
 $closed   = in_array($quote['status'], ['declined', 'expired'], true);
-$msg      = (string)($_GET['m'] ?? '');
+$msg      = '';
+if (isset($token) && is_string($token) && isset($_SESSION['_qv_msg_' . $token])) {
+    $msg = (string)$_SESSION['_qv_msg_' . $token];
+    unset($_SESSION['_qv_msg_' . $token]);
+}
 
 // Render the same document the client receives by email, via the trusted
 // internal path (bypasses the admin-session check only for this include).

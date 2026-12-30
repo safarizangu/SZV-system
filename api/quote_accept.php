@@ -17,7 +17,12 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 
 $token = (string)($_POST['t'] ?? '');
-$back  = fn(string $m) => BASE_PATH . '/api/quote_view.php?t=' . $token . '&m=' . rawurlencode($m);
+// The message travels as a one-time session flash, never in the URL, so a
+// link cannot put arbitrary text on the quotation page.
+$back  = function (string $m) use ($token): string {
+    $_SESSION['_qv_msg_' . $token] = mb_substr($m, 0, 200);
+    return BASE_PATH . '/api/quote_view.php?t=' . $token;
+};
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !preg_match('/^[a-f0-9]{48}$/', $token)) {
     http_response_code(404);

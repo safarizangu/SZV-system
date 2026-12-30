@@ -109,7 +109,11 @@ check('Accept form carries a CSRF token', $csrf !== '');
 // ── quote_accept ─────────────────────────────────────────────────
 $r = http('POST', "$base/api/quote_accept.php", ['t' => $acceptQ['public_token'], '_csrf' => 'bad'], $jar);
 $n = (int)$db->query("SELECT COUNT(*) FROM bookings WHERE quotation_id = $acceptQid")->fetchColumn();
+$fake = http('GET', "$base/api/quote_view.php?t={$acceptQ['public_token']}&m=" . urlencode('Pay to account FAKE-123'), [], $jar);
 check('Accept without a valid CSRF token creates nothing', $r['code'] === 303 && $n === 0, "code {$r['code']}, bookings $n");
+check('…the page explains why, and a link cannot put its own text there', str_contains($fake['body'], 'session expired') && !str_contains($fake['body'], 'FAKE-123'));
+$r = http('GET', "$base/api/quote_view.php?t={$acceptQ['public_token']}", [], $jar);
+check('…and the explanation shows only once', !str_contains($r['body'], 'session expired'));
 
 $r = http('POST', "$base/api/quote_accept.php", ['t' => $acceptQ['public_token'], '_csrf' => $csrf], $jar);
 check('Accept redirects to the payment page by quote token', $r['code'] === 303 && str_contains($r['location'], 'confirmation.php?qt=' . $acceptQ['public_token']), $r['location']);
