@@ -355,10 +355,10 @@ try {
 // and the detail-modal JS map each independently hand-maintaining the
 // same four colors.
 $statusColors = [
-    'pending'      => ['bg'=>'var(--amber-light)','color'=>'#92400e','badge'=>'amber','label'=>'Pending'],
-    'deposit_paid' => ['bg'=>'var(--blue-light)', 'color'=>'#1e40af','badge'=>'blue', 'label'=>'Deposit Paid'],
+    'pending'      => ['bg'=>'var(--amber-light)','color'=>'var(--warn-text, #92400e)','badge'=>'amber','label'=>'Pending'],
+    'deposit_paid' => ['bg'=>'var(--blue-light)', 'color'=>'var(--info-text, #1e40af)','badge'=>'blue', 'label'=>'Deposit Paid'],
     'fully_paid'   => ['bg'=>'var(--black)',       'color'=>'var(--white)','badge'=>'dark', 'label'=>'Fully Paid'],
-    'cancelled'    => ['bg'=>'var(--red-light)',  'color'=>'#991b1b','badge'=>'red',  'label'=>'Cancelled'],
+    'cancelled'    => ['bg'=>'var(--red-light)',  'color'=>'var(--err-text, #991b1b)','badge'=>'red',  'label'=>'Cancelled'],
 ];
 
 // Package/itinerary pickers for the Edit Booking form — admin-role only
@@ -421,8 +421,8 @@ ob_start();
         <div style="font-size:.66rem;margin-top:.2rem;line-height:1.4">
           <?= htmlspecialchars(str_replace('_', ' ', $b['review_status'] ?? 'received')) ?>
           <?php if (!empty($b['review_due_at']) && strtotime($b['review_due_at']) < time() && in_array($b['review_status'] ?? '', ['received','in_review','awaiting_approval','changes_needed'], true)): ?><strong style="color:var(--red,#991b1b)"> · overdue</strong><?php endif; ?>
-          <br><span style="color:#9ca3af"><?= $b['planner_name'] ? htmlspecialchars($b['planner_name']) : 'unassigned' ?></span>
-          <?php if (!empty($b['quotation_id'])): ?><br><a href="quotation_new.php?id=<?= (int)$b['quotation_id'] ?>" style="color:#9ca3af"><?= htmlspecialchars($b['quote_ref_link'] ?? 'quote') ?> v<?= (int)$b['quote_version'] ?>: <?= htmlspecialchars(str_replace('_',' ', $b['quote_approval'] ?? '')) ?></a><?php endif; ?>
+          <br><span style="color:var(--text-muted, #6b6b63)"><?= $b['planner_name'] ? htmlspecialchars($b['planner_name']) : 'unassigned' ?></span>
+          <?php if (!empty($b['quotation_id'])): ?><br><a href="quotation_new.php?id=<?= (int)$b['quotation_id'] ?>" style="color:var(--text-muted, #6b6b63)"><?= htmlspecialchars($b['quote_ref_link'] ?? 'quote') ?> v<?= (int)$b['quote_version'] ?>: <?= htmlspecialchars(str_replace('_',' ', $b['quote_approval'] ?? '')) ?></a><?php endif; ?>
         </div>
       </td>
       <td>
@@ -432,7 +432,7 @@ ob_start();
           <span class="badge-status badge-status--blue" style="font-size:.58rem;margin-left:.3rem;vertical-align:middle" title="Booked by agent <?= htmlspecialchars($b['agent_name']) ?>">Agent: <?= htmlspecialchars($b['agent_name']) ?></span>
           <?php endif; ?>
         </div>
-        <div style="font-size:.72rem;color:#9ca3af;margin-top:.1rem">
+        <div style="font-size:.72rem;color:var(--text-muted, #6b6b63);margin-top:.1rem">
           <?= htmlspecialchars($b['email']) ?><br>
           <?= htmlspecialchars($b['phone'] ?? '') ?>
         </div>
@@ -440,7 +440,7 @@ ob_start();
       <td style="font-size:.82rem;max-width:160px">
         <?= htmlspecialchars($b['package_name'] ?? '—') ?>
         <?php if (!empty($b['accommodation_level'])): ?>
-        <div style="font-size:.68rem;color:#9ca3af"><?= ucfirst($b['accommodation_level']) ?></div>
+        <div style="font-size:.68rem;color:var(--text-muted, #6b6b63)"><?= ucfirst($b['accommodation_level']) ?></div>
         <?php endif; ?>
       </td>
       <td style="text-align:center;font-weight:600"><?= (int)$b['travelers'] ?></td>
@@ -457,15 +457,15 @@ ob_start();
       <td style="white-space:nowrap">
         <div style="font-weight:700"><?= $b['total_amount'] ? '$'.number_format($b['total_amount'],0) : '—' ?></div>
         <?php if (in_array($b['payment_status'], ['deposit_paid','fully_paid'], true) && $b['amount_paid']): ?>
-        <div style="font-size:.68rem;color:#9ca3af">paid: $<?= number_format($b['amount_paid'],0) ?></div>
+        <div style="font-size:.68rem;color:var(--text-muted, #6b6b63)">paid: $<?= number_format($b['amount_paid'],0) ?></div>
         <?php elseif ($b['deposit_amount']): ?>
-        <div style="font-size:.68rem;color:#9ca3af">dep: $<?= number_format($b['deposit_amount'],0) ?></div>
+        <div style="font-size:.68rem;color:var(--text-muted, #6b6b63)">dep: $<?= number_format($b['deposit_amount'],0) ?></div>
         <?php endif; ?>
       </td>
       <td>
         <select onchange="updateStatus('<?= htmlspecialchars($b['booking_ref']) ?>', this.value, this)"
                 data-prev="<?= htmlspecialchars($b['payment_status']) ?>"
-                class="admin-input" style="padding:.3rem .5rem;font-size:.72rem;cursor:pointer;background:<?= $sc['bg'] ?>;color:<?= $sc['color'] ?>;font-weight:700;max-width:130px">
+                class="admin-input" style="padding:.3rem .5rem;font-size:.72rem;cursor:pointer;background:<?= $sc['bg'] ?>;color:<?= $sc['color'] ?>;font-weight:700;min-width:7.5rem;max-width:130px">
           <?php foreach ($statusColors as $sv => $sl): ?>
           <option value="<?= $sv ?>" <?= $b['payment_status']===$sv?'selected':'' ?>><?= $sl['label'] ?></option>
           <?php endforeach; ?>

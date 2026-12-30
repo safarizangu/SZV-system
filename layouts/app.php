@@ -80,7 +80,7 @@ if ($_heroImg): ?>
      sent to the browser as a literal character, making `\'0\'` invalid
      JS and silently breaking the show-on-focus behavior entirely. The
      skip link has likely never actually worked until this fix. -->
-<a href="#main-content" class="skip-nav" style="position:absolute;top:-100px;left:0;background:#7a5a10;color:#fff;padding:.5rem 1rem;font-size:.8rem;font-weight:700;z-index:9999;text-decoration:none;border-radius:0 0 4px 0;transition:top .2s" onfocus="this.style.top='0'" onblur="this.style.top='-100px'">Skip to main content</a>
+<a href="#main-content" class="skip-nav" style="position:absolute;top:-100px;left:0;background:var(--gold-text, #7a5a10);color:#fff;padding:.5rem 1rem;font-size:.8rem;font-weight:700;z-index:9999;text-decoration:none;border-radius:0 0 4px 0;transition:top .2s" onfocus="this.style.top='0'" onblur="this.style.top='-100px'">Skip to main content</a>
 
 <?php include __DIR__ . '/navbar.php'; ?>
 

@@ -75,7 +75,7 @@ ob_start();
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
     <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500)">Lost Leads</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:#991b1b"><?= $lostCount ?></div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:var(--err-text, #991b1b)"><?= $lostCount ?></div>
   </div></div>
 </div>
 
@@ -117,7 +117,7 @@ ob_start();
     <div class="admin-card-header"><h3>Quotation Outcomes</h3><a href="quotations.php" class="admin-btn admin-btn--outline" style="font-size:.68rem">View →</a></div>
     <div class="admin-card-body">
       <?php
-      $outcomeLabels = ['accepted'=>['Accepted','#166534'],'converted'=>['Converted to Booking','#0a0a0a'],'declined'=>['Declined','#991b1b'],'expired'=>['Expired','#9ca3af']];
+      $outcomeLabels = ['accepted'=>['Accepted','var(--ok-text, #166534)'],'converted'=>['Converted to Booking','var(--black)'],'declined'=>['Declined','var(--err-text, #991b1b)'],'expired'=>['Expired','var(--text-muted, #6b6b63)']];
       foreach ($outcomeLabels as $key => [$label,$color]): $v = $quoteStats[$key];
       ?>
       <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--gray-100)">

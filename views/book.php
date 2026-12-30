@@ -52,7 +52,7 @@ try {
         Complete the form below to reserve your dates. We'll confirm availability
         within 24 hours and send a secure payment link — card, PayPal, or bank transfer accepted.
       </p>
-      <div class="mt-3" style="border:1.5px solid var(--black);padding:1rem 1.25rem;font-size:.82rem;line-height:1.9;color:var(--black);background:#f7f7f5">
+      <div class="mt-3" style="border:1.5px solid var(--black);padding:1rem 1.25rem;font-size:.82rem;line-height:1.9;color:var(--black);background:var(--off-white, #f8f8f6)">
         <strong style="font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;display:block;margin-bottom:.3rem">Booking Policy</strong>
         25–30% deposit secures your dates · Full balance due 45 days before departure<br>
         Confirmation email sent within minutes · 24-hour human response
@@ -239,11 +239,11 @@ try {
                        <?= $key === 'midrange' ? 'checked' : '' ?>>
                 <?php endforeach; ?>
                 <?php endif; ?>
-                <div id="acc-display" style="display:none;border:1.5px solid var(--black);padding:.75rem 1rem;background:#f7f7f5<?= $pickerOn ? ';visibility:hidden;height:0;padding:0;border:0' : '' ?>">
-                  <span style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#9ca3af;display:block;margin-bottom:.2rem">Package Includes</span>
+                <div id="acc-display" style="display:none;border:1.5px solid var(--black);padding:.75rem 1rem;background:var(--off-white, #f8f8f6)<?= $pickerOn ? ';visibility:hidden;height:0;padding:0;border:0' : '' ?>">
+                  <span style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--text-muted, #6b6b63);display:block;margin-bottom:.2rem">Package Includes</span>
                   <span id="acc-label" style="font-size:.9rem;font-weight:700;color:var(--black)"></span>
                 </div>
-                <p id="acc-placeholder" style="font-size:.8rem;color:#9ca3af;font-style:italic;padding:.5rem 0">
+                <p id="acc-placeholder" style="font-size:.8rem;color:var(--text-muted, #6b6b63);font-style:italic;padding:.5rem 0">
                   Select a package above to see accommodation.
                 </p>
               </div>
@@ -279,7 +279,7 @@ try {
               <select id="trip-extension" name="trip_extension" class="form-control-sz" style="display:none">
                 <option value="">No extension — book as shown</option>
               </select>
-              <p id="trip-extension-placeholder" style="font-size:.8rem;color:#9ca3af;font-style:italic;padding:.5rem 0">
+              <p id="trip-extension-placeholder" style="font-size:.8rem;color:var(--text-muted, #6b6b63);font-style:italic;padding:.5rem 0">
                 Select a package above to see extension options.
               </p>
             </div>
@@ -301,12 +301,12 @@ try {
           <div class="sz-form-section">
             <p class="sz-form-section-title">03 — Price Preview</p>
             <div class="sz-price-preview" id="price-preview" style="display:none" aria-live="polite">
-              <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#9ca3af;margin-bottom:.35rem">Estimated Total</p>
+              <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted, #6b6b63);margin-bottom:.35rem">Estimated Total</p>
               <div class="sz-price-preview-total" id="preview-total">—</div>
               <div class="sz-price-breakdown" id="preview-breakdown"></div>
-              <p style="font-size:.7rem;color:#9ca3af;margin-top:.75rem">An estimate: your planner checks it and sends a confirmed quotation within <?= (int)\App\Services\PlannerAssignment::deadlineHours() ?> hours. Nothing is payable until then. Balance due 45 days before departure.</p>
+              <p style="font-size:.7rem;color:var(--text-muted, #6b6b63);margin-top:.75rem">An estimate: your planner checks it and sends a confirmed quotation within <?= (int)\App\Services\PlannerAssignment::deadlineHours() ?> hours. Nothing is payable until then. Balance due 45 days before departure.</p>
             </div>
-            <p id="price-placeholder" style="font-size:.85rem;color:#9ca3af;font-style:italic">
+            <p id="price-placeholder" style="font-size:.85rem;color:var(--text-muted, #6b6b63);font-style:italic">
               Select a package and enter travelers to see price estimate.
             </p>
           </div>
@@ -324,10 +324,10 @@ try {
             <p class="bk-action-note">Hold these dates now. Your planner confirms the booking.</p>
           </div>
           <p style="font-size:.78rem;text-align:center;margin-top:.5rem;line-height:1.6">Both are reviewed personally by a planner within <?= (int)\App\Services\PlannerAssignment::deadlineHours() ?> hours, and you see the approved quotation before paying anything.</p>
-          <p style="font-size:.7rem;color:#9ca3af;text-align:center;margin-top:.65rem;line-height:1.6">
+          <p style="font-size:.7rem;color:var(--text-muted, #6b6b63);text-align:center;margin-top:.65rem;line-height:1.6">
             By submitting you agree to our
-          <a href="<?= BASE_PATH ?>/terms.php" style="color:#9ca3af;text-decoration:underline">Booking Terms &amp; Conditions</a>
-          and <a href="<?= BASE_PATH ?>/privacy-policy.php" style="color:#9ca3af;text-decoration:underline">Privacy Policy</a>
+          <a href="<?= BASE_PATH ?>/terms.php" style="color:var(--text-muted, #6b6b63);text-decoration:underline">Booking Terms &amp; Conditions</a>
+          and <a href="<?= BASE_PATH ?>/privacy-policy.php" style="color:var(--text-muted, #6b6b63);text-decoration:underline">Privacy Policy</a>
           · No card required to reserve · After confirmation you'll receive a secure payment link (card, PayPal or bank transfer)
           </p>
           <div class="form-message" id="booking-msg"></div>
@@ -348,10 +348,10 @@ try {
             Send Email
           </a>
           <div style="border-top:1px solid var(--gray-2);padding-top:1.25rem">
-            <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#9ca3af;margin-bottom:.75rem">Why Book Direct</p>
+            <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted, #6b6b63);margin-bottom:.75rem">Why Book Direct</p>
             <?php foreach (['Direct-booking rates','Private vehicle included','24h expert support','Free itinerary changes','Personal review within ' . (int)\App\Services\PlannerAssignment::deadlineHours() . ' hours'] as $benefit): ?>
             <p style="font-size:.78rem;font-weight:500;color:var(--black);margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem">
-              <span style="color:#16a34a;font-size:.8rem">✓</span> <?= $benefit ?>
+              <span style="color:var(--ok, #16a34a);font-size:.8rem">✓</span> <?= $benefit ?>
             </p>
             <?php endforeach; ?>
           </div>

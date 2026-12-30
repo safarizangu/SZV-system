@@ -152,7 +152,7 @@ ob_start();
         </div>
 
         <!-- Why new = accessible -->
-        <div style="background:#f7f7f5;border:1px solid var(--gray-2);padding:2rem;margin-top:1.5rem">
+        <div style="background:var(--off-white, #f8f8f6);border:1px solid var(--gray-2);padding:2rem;margin-top:1.5rem">
           <h4 style="font-family:var(--font-display);font-size:1rem;margin-bottom:.75rem">Why book with a newer operator?</h4>
           <p style="font-size:.85rem;color:var(--black);line-height:1.75;font-weight:400;margin-bottom:.65rem">
             Large operators handle hundreds of bookings simultaneously. We handle a handful — which means the founder is personally involved in yours. You have a direct line to the decision-maker, not a customer service queue.

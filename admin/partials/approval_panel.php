@@ -19,10 +19,10 @@ foreach (array_filter([(int)($q['prepared_by'] ?? 0), (int)($q['approved_by'] ??
     $apNames[$uid] = $u ? ($u['full_name'] ?: $u['username']) : '#' . $uid;
 }
 $apLabels = [
-    'draft' => ['Draft', '#6b7280'], 'awaiting_approval' => ['Awaiting approval', '#92400e'],
-    'changes_needed' => ['Changes needed', '#991b1b'], 'approved' => ['Approved', '#166534'],
+    'draft' => ['Draft', 'var(--text-muted, #6b6b63)'], 'awaiting_approval' => ['Awaiting approval', 'var(--warn-text, #92400e)'],
+    'changes_needed' => ['Changes needed', 'var(--err-text, #991b1b)'], 'approved' => ['Approved', 'var(--ok-text, #166534)'],
 ];
-[$apLabel, $apColor] = $apLabels[$q['approval_status']] ?? [$q['approval_status'], '#374151'];
+[$apLabel, $apColor] = $apLabels[$q['approval_status']] ?? [$q['approval_status'], 'var(--gray-5, #48483e)'];
 $apSent = QuoteApproval::isSentToTraveller($q);
 $apIsSelf = (int)($q['prepared_by'] ?: $q['created_by']) === (int)$myId;
 ?>
@@ -33,11 +33,11 @@ $apIsSelf = (int)($q['prepared_by'] ?: $q['created_by']) === (int)$myId;
     <span>Version <?= (int)$q['version'] ?></span>
     <?php if (!empty($q['prepared_by'])): ?><span>Prepared by <?= htmlspecialchars($apNames[(int)$q['prepared_by']] ?? '') ?></span><?php endif; ?>
     <?php if (!empty($q['approved_by'])): ?><span>Approved by <?= htmlspecialchars($apNames[(int)$q['approved_by']] ?? '') ?> <?= $q['approved_at'] ? 'on ' . date('d M Y H:i', strtotime($q['approved_at'])) : '' ?></span><?php endif; ?>
-    <?php if (!empty($q['is_legacy_approval'])): ?><span style="color:#6b7280">Legacy: sent before the approval gate existed</span><?php endif; ?>
+    <?php if (!empty($q['is_legacy_approval'])): ?><span style="color:var(--text-muted, #6b6b63)">Legacy: sent before the approval gate existed</span><?php endif; ?>
   </div>
 
   <?php if (!empty($q['approval_notes']) && $q['approval_status'] === 'changes_needed'): ?>
-  <p style="margin:.75rem 0 0;padding:.6rem .8rem;background:#fef2f2;border-left:3px solid #991b1b;font-size:.85rem">
+  <p style="margin:.75rem 0 0;padding:.6rem .8rem;background:var(--err-bg, #fef2f2);border-left:3px solid var(--err-text, #991b1b);font-size:.85rem">
     <strong>Changes requested:</strong> <?= nl2br(htmlspecialchars($q['approval_notes'])) ?>
   </p>
   <?php endif; ?>
@@ -87,7 +87,7 @@ $apIsSelf = (int)($q['prepared_by'] ?: $q['created_by']) === (int)$myId;
     <?php endif; ?>
   </div>
   <?php elseif (!$apSent): ?>
-  <p style="margin:.75rem 0 0;font-size:.82rem;color:#6b7280">
+  <p style="margin:.75rem 0 0;font-size:.82rem;color:var(--text-muted, #6b6b63)">
     <?= $q['approval_status'] === 'awaiting_approval' ? 'Waiting for an approver. You cannot approve this quotation.' : 'No actions available to you.' ?>
   </p>
   <?php endif; ?>
@@ -105,7 +105,7 @@ $apIsSelf = (int)($q['prepared_by'] ?: $q['created_by']) === (int)$myId;
           <td><?= htmlspecialchars($ev['actor_name'] ?? 'System') ?></td>
           <td><?= nl2br(htmlspecialchars((string)$ev['notes'])) ?><?php
             $docs = json_decode((string)$ev['documents'], true) ?: [];
-            if ($docs) echo '<br><span style="color:#6b7280">Sent: ' . htmlspecialchars(implode(', ', array_column($docs, 'file'))) . '</span>';
+            if ($docs) echo '<br><span style="color:var(--text-muted, #6b6b63)">Sent: ' . htmlspecialchars(implode(', ', array_column($docs, 'file'))) . '</span>';
           ?></td>
         </tr>
       <?php endforeach; ?>

@@ -63,7 +63,7 @@ ob_start();
       <p style="font-size:.9rem;color:var(--black);line-height:1.85;font-weight:400"><?= $body ?></p>
     </div>
     <?php endforeach; ?>
-    <p style="font-size:.78rem;color:#9ca3af">
+    <p style="font-size:.78rem;color:var(--text-muted, #6b6b63)">
       Safari Zangu Ventures Ltd · Registration No. 179228971 · TALA Licence No. 037129 · Arusha, Tanzania
     </p>
   </div>

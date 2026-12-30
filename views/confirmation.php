@@ -99,18 +99,18 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
     </div>
     <div>
       <?php if ($booking): ?>
-      <div style="background:#f0f8f0;border:1.5px solid #2d7a2d;padding:1.1rem 1.25rem;display:flex;align-items:center;gap:.85rem">
+      <div style="background:var(--ok-bg, #f0fdf4);border:1.5px solid var(--ok, #16a34a);padding:1.1rem 1.25rem;display:flex;align-items:center;gap:.85rem">
         <span style="font-size:1.4rem;line-height:1">✓</span>
         <div>
           <?php if ($confirmed): ?>
-          <p style="font-weight:700;font-size:.9rem;color:#1a4d1a;margin-bottom:.15rem">Deposit received</p>
-          <p style="font-size:.8rem;color:#2a5e2a;font-weight:500">Your booking is confirmed. Details were emailed to <?= htmlspecialchars($booking['email']) ?></p>
+          <p style="font-weight:700;font-size:.9rem;color:var(--ok-text, #166534);margin-bottom:.15rem">Deposit received</p>
+          <p style="font-size:.8rem;color:var(--ok-text, #166534);font-weight:500">Your booking is confirmed. Details were emailed to <?= htmlspecialchars($booking['email']) ?></p>
           <?php elseif ($released): ?>
-          <p style="font-weight:700;font-size:.9rem;color:#1a4d1a;margin-bottom:.15rem">Ready for your deposit</p>
-          <p style="font-size:.8rem;color:#2a5e2a;font-weight:500">Your booking is confirmed when the deposit is received.</p>
+          <p style="font-weight:700;font-size:.9rem;color:var(--ok-text, #166534);margin-bottom:.15rem">Ready for your deposit</p>
+          <p style="font-size:.8rem;color:var(--ok-text, #166534);font-weight:500">Your booking is confirmed when the deposit is received.</p>
           <?php else: ?>
-          <p style="font-weight:700;font-size:.9rem;color:#1a4d1a;margin-bottom:.15rem">Request received</p>
-          <p style="font-size:.8rem;color:#2a5e2a;font-weight:500">Personal review within <?= (int)$reviewHours ?> hours. We emailed <?= htmlspecialchars($booking['email']) ?></p>
+          <p style="font-weight:700;font-size:.9rem;color:var(--ok-text, #166534);margin-bottom:.15rem">Request received</p>
+          <p style="font-size:.8rem;color:var(--ok-text, #166534);font-weight:500">Personal review within <?= (int)$reviewHours ?> hours. We emailed <?= htmlspecialchars($booking['email']) ?></p>
           <?php endif; ?>
         </div>
       </div>
@@ -138,7 +138,7 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
 
         <?php if ($trackPwd): ?>
         <!-- Track Booking password — shown once, also emailed -->
-        <div style="margin-bottom:2rem;background:#f7f7f5;border-left:4px solid var(--black);padding:1.1rem 1.5rem">
+        <div style="margin-bottom:2rem;background:var(--off-white, #f8f8f6);border-left:4px solid var(--black);padding:1.1rem 1.5rem">
           <p style="font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--black);margin-bottom:.4rem">Your Track Booking Password</p>
           <div style="font-family:monospace;font-size:1.4rem;font-weight:700;letter-spacing:.08em;color:var(--black);margin-bottom:.4rem"><?= htmlspecialchars($trackPwd) ?></div>
           <p style="font-size:.72rem;color:var(--black);line-height:1.6">Shown once — also in your confirmation email. You'll need both this and your Booking Reference above to use Track Booking later.</p>
@@ -424,14 +424,14 @@ document.addEventListener('DOMContentLoaded', function () {
     onSuccess: function () {
       var el = document.getElementById('paypal-button-container');
       var note = document.createElement('div');
-      note.style.cssText = 'background:#f0fdf4;border:1.5px solid #86efac;padding:.85rem;color:#166534;font-size:.78rem;margin-top:.6rem';
+      note.style.cssText = 'background:var(--ok-bg, #f0fdf4);border:1.5px solid var(--ok-border, #86efac);padding:.85rem;color:var(--ok-text, #166534);font-size:.78rem;margin-top:.6rem';
       note.textContent = 'Payment received — thank you! Refresh this page to see your updated status.';
       el.appendChild(note);
     },
     onError: function (message) {
       var el = document.getElementById('paypal-button-container');
       var note = document.createElement('div');
-      note.style.cssText = 'background:#fef2f2;border:1.5px solid #fca5a5;padding:.85rem;color:#991b1b;font-size:.78rem;margin-top:.6rem';
+      note.style.cssText = 'background:var(--err-bg, #fef2f2);border:1.5px solid var(--err-border, #fca5a5);padding:.85rem;color:var(--err-text, #991b1b);font-size:.78rem;margin-top:.6rem';
       note.textContent = message;
       el.appendChild(note);
     },

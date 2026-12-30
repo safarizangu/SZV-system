@@ -150,8 +150,8 @@ ob_start();
     // point; adjust here if the business wants different cutoffs.
     $spend = (float)$c['total_spent'];
     $bookings = (int)$c['booking_count'];
-    if ($bookings >= 3 || $spend >= 10000) { $tier = ['Gold', '#92400e', '#fef3e2']; }
-    elseif ($bookings >= 2 || $spend >= 4000) { $tier = ['Silver', '#374151', '#f3f4f6']; }
+    if ($bookings >= 3 || $spend >= 10000) { $tier = ['Gold', 'var(--warn-text, #92400e)', 'var(--warn-bg, #fffbeb)']; }
+    elseif ($bookings >= 2 || $spend >= 4000) { $tier = ['Silver', 'var(--gray-5, #48483e)', 'var(--gray-1, #f3f3f1)']; }
     else { $tier = null; }
     if ($tier): ?>
       <span style="background:<?= $tier[2] ?>;color:<?= $tier[1] ?>;font-size:.62rem;font-weight:700;letter-spacing:.04em;padding:.1rem .45rem;margin-left:.35rem;border-radius:2px" title="Informational loyalty tier — based on booking count / total spend"><?= $tier[0] ?></span>

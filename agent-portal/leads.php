@@ -180,13 +180,13 @@ try {
 $stages = ['lead','qualified','quoted','negotiation','booked','travelled','completed','lost'];
 $stageColors = [
     'lead'        => ['bg'=>'var(--gray-100)',   'text'=>'var(--gray-700)', 'badge'=>'gray'],
-    'qualified'   => ['bg'=>'var(--blue-light)',  'text'=>'#1e40af',        'badge'=>'blue'],
-    'quoted'      => ['bg'=>'var(--amber-light)', 'text'=>'#92400e',        'badge'=>'amber'],
-    'negotiation' => ['bg'=>'var(--amber-light)', 'text'=>'#92400e',        'badge'=>'amber'],
-    'booked'      => ['bg'=>'var(--green-light)', 'text'=>'#166534',        'badge'=>'green'],
-    'travelled'   => ['bg'=>'var(--green-light)', 'text'=>'#166534',        'badge'=>'green'],
+    'qualified'   => ['bg'=>'var(--blue-light)',  'text'=>'var(--info-text, #1e40af)',        'badge'=>'blue'],
+    'quoted'      => ['bg'=>'var(--amber-light)', 'text'=>'var(--warn-text, #92400e)',        'badge'=>'amber'],
+    'negotiation' => ['bg'=>'var(--amber-light)', 'text'=>'var(--warn-text, #92400e)',        'badge'=>'amber'],
+    'booked'      => ['bg'=>'var(--green-light)', 'text'=>'var(--ok-text, #166534)',        'badge'=>'green'],
+    'travelled'   => ['bg'=>'var(--green-light)', 'text'=>'var(--ok-text, #166534)',        'badge'=>'green'],
     'completed'   => ['bg'=>'var(--black)',       'text'=>'var(--white)',   'badge'=>'dark'],
-    'lost'        => ['bg'=>'var(--red-light)',   'text'=>'#991b1b',        'badge'=>'red'],
+    'lost'        => ['bg'=>'var(--red-light)',   'text'=>'var(--err-text, #991b1b)',        'badge'=>'red'],
 ];
 $stageCounts = array_fill_keys($stages, 0);
 try {
@@ -248,7 +248,7 @@ ob_start();
       <td>
         <a href="mailto:<?= htmlspecialchars($r['email']) ?>" style="color:inherit;font-size:.78rem"><?= htmlspecialchars($r['email']) ?></a>
         <?php if (!empty($r['phone'])): ?>
-        <div style="font-size:.72rem"><a href="https://wa.me/<?= preg_replace('/[^0-9]/','',($r['phone'])) ?>" target="_blank" style="color:#166534"><?= htmlspecialchars($r['phone']) ?></a></div>
+        <div style="font-size:.72rem"><a href="https://wa.me/<?= preg_replace('/[^0-9]/','',($r['phone'])) ?>" target="_blank" style="color:var(--ok-text, #166534)"><?= htmlspecialchars($r['phone']) ?></a></div>
         <?php endif; ?>
       </td>
       <td style="font-size:.82rem"><?= htmlspecialchars($r['country'] ?? '—') ?></td>

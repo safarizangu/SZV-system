@@ -380,7 +380,7 @@ try {
             <?php endforeach; ?>
           </ul>
         </div>
-        <div style="margin-top:var(--space-6);padding:.85rem var(--space-4);background:#f7f7f5;border-left:3px solid var(--black);font-size:.78rem;font-weight:500;line-height:1.8">
+        <div style="margin-top:var(--space-6);padding:.85rem var(--space-4);background:var(--off-white, #f8f8f6);border-left:3px solid var(--black);font-size:.78rem;font-weight:500;line-height:1.8">
           <strong style="display:block;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.35rem">Average response time</strong>
           WhatsApp: under 1 hour &nbsp;·&nbsp; Email: within 24 hours
         </div>
@@ -542,21 +542,21 @@ try {
             <!-- Trigger button -->
             <button type="button" id="cs-dest-trigger" onclick="openDestModal()"
                     style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem;border:1.5px solid var(--gray-2);background:#fff;cursor:pointer;font-family:inherit;font-size:.85rem;transition:border-color .15s">
-              <span style="display:flex;align-items:center;gap:.6rem;color:#9ca3af" id="cs-trigger-label">
+              <span style="display:flex;align-items:center;gap:.6rem;color:var(--text-muted, #6b6b63)" id="cs-trigger-label">
                 <svg style="width:18px;height:18px;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
                 </svg>
                 <span id="cs-trigger-text">Choose destinations…</span>
               </span>
               <span id="cs-trigger-badge" style="display:none;background:#0a0a0a;color:#fff;font-size:.65rem;font-weight:700;padding:.2rem .6rem;letter-spacing:.08em;border-radius:99px">0 selected</span>
-              <svg style="width:16px;height:16px;color:#9ca3af;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg>
+              <svg style="width:16px;height:16px;color:var(--text-muted, #6b6b63);flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg>
             </button>
 
             <!-- Selected chips preview -->
             <div id="cs-chips" style="display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.6rem"></div>
 
             <!-- Error -->
-            <div id="cs-dest-error" style="display:none;color:#dc2626;font-size:.7rem;font-weight:600;margin-top:.4rem">
+            <div id="cs-dest-error" style="display:none;color:var(--err, #dc2626);font-size:.7rem;font-weight:600;margin-top:.4rem">
               ⚠ Please select at least one destination
             </div>
 
@@ -730,7 +730,7 @@ try {
                   style="width:100%;justify-content:center;padding:1.1rem;font-size:.78rem;letter-spacing:.1em">
             Send My Safari Request &rarr;
           </button>
-          <p style="font-size:.7rem;color:#9ca3af;text-align:center;margin-top:.6rem;line-height:1.6">
+          <p style="font-size:.7rem;color:var(--text-muted, #6b6b63);text-align:center;margin-top:.6rem;line-height:1.6">
             No payment required &nbsp;·&nbsp; Free personalised proposal within 24 hours
           </p>
           <div class="form-message mt-3" id="cs-form-msg"></div>
@@ -750,26 +750,26 @@ try {
        style="background:#fff;width:100%;max-width:720px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 -4px 40px rgba(0,0,0,.2);transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);will-change:transform">
 
     <!-- Modal header -->
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem;border-bottom:1px solid #e5e7eb;flex-shrink:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem;border-bottom:1px solid var(--gray-2, #e6e6e2);flex-shrink:0">
       <div>
         <h3 style="font-family:var(--font-display,Georgia,serif);font-size:1.05rem;font-weight:500">Choose Your Destinations</h3>
-        <p style="font-size:.72rem;color:#9ca3af;margin-top:.1rem">Select all parks &amp; islands you'd like to visit</p>
+        <p style="font-size:.72rem;color:var(--text-muted, #6b6b63);margin-top:.1rem">Select all parks &amp; islands you'd like to visit</p>
       </div>
       <button onclick="closeDestModal()" aria-label="Close"
-              style="width:34px;height:34px;border:1.5px solid #e5e7eb;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#6b7280;flex-shrink:0">
+              style="width:34px;height:34px;border:1.5px solid var(--gray-2, #e6e6e2);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:var(--text-muted, #6b6b63);flex-shrink:0">
         ✕
       </button>
     </div>
 
     <!-- Search bar -->
-    <div style="padding:.85rem 1.5rem;border-bottom:1px solid #f3f4f6;flex-shrink:0">
+    <div style="padding:.85rem 1.5rem;border-bottom:1px solid var(--gray-1, #f3f3f1);flex-shrink:0">
       <div style="position:relative">
-        <svg style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#9ca3af" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted, #6b6b63)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
         </svg>
         <input type="text" id="dest-search" placeholder="Search destinations…"
                oninput="filterDests(this.value)"
-               style="width:100%;padding:.6rem .75rem .6rem 2.25rem;border:1.5px solid #e5e7eb;font-family:inherit;font-size:.85rem;outline:none">
+               style="width:100%;padding:.6rem .75rem .6rem 2.25rem;border:1.5px solid var(--gray-2, #e6e6e2);font-family:inherit;font-size:.85rem;outline:none">
       </div>
     </div>
 
@@ -836,7 +836,7 @@ try {
 
       <?php foreach ($__grouped as $__country => $__countryParks): ?>
       <div class="dest-group" style="margin-bottom:var(--space-5)">
-        <p style="font-size:.58rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#9ca3af;margin-bottom:.65rem;padding-bottom:.4rem;border-bottom:1px solid #f3f4f6">
+        <p style="font-size:.58rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted, #6b6b63);margin-bottom:.65rem;padding-bottom:.4rem;border-bottom:1px solid var(--gray-1, #f3f3f1)">
           <?= htmlspecialchars($__country) ?> &nbsp;·&nbsp; <?= count($__countryParks) ?> destination<?= count($__countryParks)!==1?'s':'' ?>
         </p>
         <div class="dest-card-grid">
@@ -901,19 +901,19 @@ try {
       <?php endif; ?>
 
       <!-- No results -->
-      <p id="dest-no-results" style="display:none;text-align:center;color:#9ca3af;font-size:.85rem;padding:var(--space-6)">
+      <p id="dest-no-results" style="display:none;text-align:center;color:var(--text-muted, #6b6b63);font-size:.85rem;padding:var(--space-6)">
         No destinations match your search.
       </p>
     </div>
 
     <!-- Modal footer -->
-    <div style="padding:var(--space-4) var(--space-5);border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fafaf9">
-      <p style="font-size:.78rem;font-weight:600;color:#6b7280">
+    <div style="padding:var(--space-4) var(--space-5);border-top:1px solid var(--gray-2, #e6e6e2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--off-white, #f8f8f6)">
+      <p style="font-size:.78rem;font-weight:600;color:var(--text-muted, #6b6b63)">
         <span id="dest-selected-count">0</span> destination(s) selected
       </p>
       <div style="display:flex;gap:var(--space-2)">
         <button type="button" onclick="clearAllDests()"
-                style="padding:.55rem 1.1rem;border:1.5px solid #e5e7eb;background:#fff;font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;color:#6b7280">
+                style="padding:.55rem 1.1rem;border:1.5px solid var(--gray-2, #e6e6e2);background:#fff;font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer;color:var(--text-muted, #6b6b63)">
           Clear All
         </button>
         <button type="button" onclick="confirmDests()"
@@ -955,14 +955,14 @@ try {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) .85rem;
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid var(--gray-2, #e6e6e2);
   background: #fff;
   cursor: pointer;
   transition: border-color .12s, background .12s;
   position: relative;
   user-select: none;
 }
-.dest-modal-card:hover { border-color: #9ca3af; background: #f9f9f8; }
+.dest-modal-card:hover { border-color: var(--text-muted, #6b6b63); background: var(--off-white, #f8f8f6); }
 .dest-modal-card.selected {
   border-color: #0a0a0a;
   background: #0a0a0a;
@@ -994,7 +994,7 @@ try {
 .dest-modal-sub {
   display: block;
   font-size: .62rem;
-  color: #9ca3af;
+  color: var(--text-muted, #6b6b63);
   font-weight: 500;
   line-height: 1.3;
   margin-top: .1rem;
@@ -1244,7 +1244,7 @@ try {
     var n = Object.keys(selected).length;
     if (!trigText) return;
     if (n === 0) {
-      trigText.style.color = '#9ca3af';
+      trigText.style.color = 'var(--text-muted, #6b6b63)';
       trigText.textContent = 'Choose destinations…';
       if (trigBadge) trigBadge.style.display = 'none';
       if (trigger)   trigger.style.borderColor = '';
@@ -1336,7 +1336,7 @@ try {
   display: inline-flex;
   align-items: center;
   padding: .38rem .8rem;
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid var(--gray-2, #e6e6e2);
   background: #fff;
   font-size: .72rem;
   font-weight: 600;
@@ -1345,7 +1345,7 @@ try {
   user-select: none;
   letter-spacing: .02em;
 }
-.cs-exp-tag:hover { border-color: #9ca3af; background: #f9f9f8; }
+.cs-exp-tag:hover { border-color: var(--text-muted, #6b6b63); background: var(--off-white, #f8f8f6); }
 .cs-exp-tag.selected {
   border-color: #0a0a0a;
   background: #0a0a0a;
@@ -1438,7 +1438,7 @@ document.addEventListener('DOMContentLoaded', function () {
         btn.disabled = false;
         btn.classList.remove('is-loading');
         btn.innerHTML = '✓ Request Sent';
-        btn.style.cssText = 'width:100%;justify-content:center;padding:1.1rem;font-size:.78rem;letter-spacing:.1em;background:#16a34a;border-color:#16a34a;color:#fff';
+        btn.style.cssText = 'width:100%;justify-content:center;padding:1.1rem;font-size:.78rem;letter-spacing:.1em;background:var(--ok, #16a34a);border-color:var(--ok, #16a34a);color:#fff';
       } else {
         showMsg(data.message || 'Something went wrong.', 'error');
         reset();

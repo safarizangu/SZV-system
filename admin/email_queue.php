@@ -99,7 +99,7 @@ ob_start();
       ['sent',    'Sent',    $stats['sent'],    'green'],
       ['failed',  'Failed',  $stats['failed'],  'red'],
     ];
-    $tintColors = ['amber'=>['bg'=>'var(--amber-light)','color'=>'#92400e'], 'green'=>['bg'=>'var(--green-light)','color'=>'#166534'], 'red'=>['bg'=>'var(--red-light)','color'=>'#991b1b']];
+    $tintColors = ['amber'=>['bg'=>'var(--amber-light)','color'=>'var(--warn-text, #92400e)'], 'green'=>['bg'=>'var(--green-light)','color'=>'var(--ok-text, #166534)'], 'red'=>['bg'=>'var(--red-light)','color'=>'var(--err-text, #991b1b)']];
     $curTint = null;
     foreach ($statusOpts as $o) { if ($o[0]===$statusF) $curTint = $o[3]; }
     ?>
@@ -260,7 +260,7 @@ function viewEmail(id, row) {
     var modalBody = document.getElementById('modal-body');
     modalBody.innerHTML = '';
     modalBody.appendChild(iframe);
-    iframe.srcdoc = e.body || '<p style="padding:2rem;color:#9ca3af">No HTML body.</p>';
+    iframe.srcdoc = e.body || '<p style="padding:2rem;color:var(--text-muted, #6b6b63)">No HTML body.</p>';
     document.getElementById('emailModal').classList.add('open');
 }
 function closeEmailModal() { document.getElementById('emailModal').classList.remove('open'); }

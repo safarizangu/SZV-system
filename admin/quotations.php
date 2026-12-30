@@ -208,7 +208,7 @@ $flash = trim((string)($_GET['msg'] ?? ''));
 <!-- Toolbar: status filter + search, one row -->
 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem">
   <form style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-    <?php $badgeColors = ['gray'=>['bg'=>'var(--gray-100)','color'=>'var(--gray-700)'],'blue'=>['bg'=>'var(--blue-light)','color'=>'#1e40af'],'amber'=>['bg'=>'var(--amber-light)','color'=>'#92400e'],'green'=>['bg'=>'var(--green-light)','color'=>'#166534'],'red'=>['bg'=>'var(--red-light)','color'=>'#991b1b'],'dark'=>['bg'=>'var(--black)','color'=>'var(--white)']];
+    <?php $badgeColors = ['gray'=>['bg'=>'var(--gray-100)','color'=>'var(--gray-700)'],'blue'=>['bg'=>'var(--blue-light)','color'=>'var(--info-text, #1e40af)'],'amber'=>['bg'=>'var(--amber-light)','color'=>'var(--warn-text, #92400e)'],'green'=>['bg'=>'var(--green-light)','color'=>'var(--ok-text, #166534)'],'red'=>['bg'=>'var(--red-light)','color'=>'var(--err-text, #991b1b)'],'dark'=>['bg'=>'var(--black)','color'=>'var(--white)']];
     $curBadge = $statusFilter && isset($statusColors[$statusFilter]) ? $statusColors[$statusFilter]['badge'] : null; ?>
     <select name="status" class="admin-input" onchange="this.form.submit()"
             style="max-width:190px;font-weight:700;<?= $curBadge && isset($badgeColors[$curBadge]) ? 'background:'.$badgeColors[$curBadge]['bg'].';color:'.$badgeColors[$curBadge]['color'].';' : '' ?>">
@@ -272,7 +272,7 @@ $flash = trim((string)($_GET['msg'] ?? ''));
   <td>
     <span class="badge-status badge-status--<?= $sc['badge'] ?>"><?= $sc['label'] ?></span>
     <?php $apSt = $q['approval_status'] ?? 'draft'; $apRel = \App\Services\QuoteApproval::isReleased($q); ?>
-    <br><span style="font-size:.64rem;font-weight:700;color:<?= $apRel ? '#166534' : ($apSt === 'changes_needed' ? 'var(--red)' : '#92400e') ?>">
+    <br><span style="font-size:.64rem;font-weight:700;color:<?= $apRel ? 'var(--ok-text, #166534)' : ($apSt === 'changes_needed' ? 'var(--red)' : 'var(--warn-text, #92400e)') ?>">
       v<?= (int)$q['version'] ?> · <?= $apRel ? 'approved' : htmlspecialchars(str_replace('_', ' ', $apSt)) ?><?= !empty($q['is_legacy_approval']) ? ' (legacy)' : '' ?>
     </span>
     <?php if ($expired): ?>

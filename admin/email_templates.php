@@ -63,7 +63,7 @@ ob_start();
 <style>
 .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem;margin-bottom:2rem}
 .tpl-card{border:1.5px solid var(--gray-200);background:var(--white);padding:1.1rem;position:relative}
-.tpl-card.custom-override{border-color:var(--gold);background:#fffbeb}
+.tpl-card.custom-override{border-color:var(--gold);background:var(--warn-bg, #fffbeb)}
 .tpl-badge{position:absolute;top:.65rem;right:.65rem;font-size:.55rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.15rem .4rem;background:var(--gold);color:var(--white)}
 .tpl-key{font-size:.6rem;font-family:monospace;color:var(--gray-500);margin-bottom:.35rem}
 .tpl-label{font-weight:700;font-size:.9rem;margin-bottom:.2rem}
@@ -166,8 +166,8 @@ function updatePreview() {
   var preview = '<html><head><style>body{font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#0a0a0a;max-width:600px;margin:20px auto;padding:20px}</style></head><body>'
     + '<div style="background:#0a0a0a;color:#fff;padding:1rem 1.5rem;margin-bottom:1.5rem">'
     + '<div style="font-size:1.1rem;font-weight:500;font-style:italic">Safari Zangu Ventures</div></div>'
-    + html.replace(/{(\w+)}/g, '<span style="background:#fef3e2;color:#92400e;padding:.1rem .3rem;border-radius:2px;font-size:.8em">{$1}</span>')
-    + '<div style="margin-top:2rem;padding-top:1rem;border-top:1px solid #e5e7eb;font-size:.75rem;color:#9ca3af;text-align:center">Safari Zangu Ventures · Arusha, Tanzania · safarizanguven.com</div>'
+    + html.replace(/{(\w+)}/g, '<span style="background:var(--warn-bg, #fffbeb);color:var(--warn-text, #92400e);padding:.1rem .3rem;border-radius:2px;font-size:.8em">{$1}</span>')
+    + '<div style="margin-top:2rem;padding-top:1rem;border-top:1px solid var(--gray-2, #e6e6e2);font-size:.75rem;color:var(--text-muted, #6b6b63);text-align:center">Safari Zangu Ventures · Arusha, Tanzania · safarizanguven.com</div>'
     + '</body></html>';
   frame.srcdoc = preview;
 }
@@ -187,7 +187,7 @@ document.getElementById('body_html').addEventListener('input', updatePreview);
   <span style="font-size:.72rem;color:var(--gray-500)"><?= count($customTemplates) ?> custom override<?= count($customTemplates)!==1?'s':'' ?> active</span>
 </div>
 
-<div style="background:#fffbeb;border:1.5px solid #fde68a;padding:.85rem 1rem;margin-bottom:1.25rem;font-size:.8rem;color:#92400e">
+<div style="background:var(--warn-bg, #fffbeb);border:1.5px solid var(--warn-border, #fcd34d);padding:.85rem 1rem;margin-bottom:1.25rem;font-size:.8rem;color:var(--warn-text, #92400e)">
   <b>How templates work:</b> Default templates are defined in <code>app/Mail/EmailTemplate.php</code>.
   Saving a custom override here stores it in the database and takes priority over the default.
   Click Reset to Default to remove the override and revert to the code template.

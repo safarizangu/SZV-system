@@ -60,7 +60,7 @@ ob_start();
     </div>
     <?php endforeach; ?>
 
-    <p style="font-size:.78rem;color:#9ca3af;margin-top:1rem">
+    <p style="font-size:.78rem;color:var(--text-muted, #6b6b63);margin-top:1rem">
       This policy was last updated August 2026. We may update it periodically — the current version is always at safarizanguven.com/privacy-policy.php.
     </p>
   </div>

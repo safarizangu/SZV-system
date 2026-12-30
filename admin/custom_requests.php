@@ -118,9 +118,9 @@ try {
 // STATUS_META, same pattern as bookings.php's $statusColors.
 $statusColors = [
     'new'       => ['bg'=>'var(--black)',      'color'=>'var(--white)',    'badge'=>'dark',  'label'=>'New'],
-    'in_review' => ['bg'=>'var(--blue-light)',  'color'=>'#1e40af',        'badge'=>'blue',  'label'=>'In Review'],
-    'quoted'    => ['bg'=>'var(--amber-light)', 'color'=>'#92400e',        'badge'=>'amber', 'label'=>'Quoted'],
-    'converted' => ['bg'=>'var(--green-light)', 'color'=>'#166534',        'badge'=>'green', 'label'=>'Converted'],
+    'in_review' => ['bg'=>'var(--blue-light)',  'color'=>'var(--info-text, #1e40af)',        'badge'=>'blue',  'label'=>'In Review'],
+    'quoted'    => ['bg'=>'var(--amber-light)', 'color'=>'var(--warn-text, #92400e)',        'badge'=>'amber', 'label'=>'Quoted'],
+    'converted' => ['bg'=>'var(--green-light)', 'color'=>'var(--ok-text, #166534)',        'badge'=>'green', 'label'=>'Converted'],
     'closed'    => ['bg'=>'var(--gray-100)',    'color'=>'var(--gray-700)','badge'=>'gray',  'label'=>'Closed'],
 ];
 

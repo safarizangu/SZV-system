@@ -20,7 +20,7 @@
     <?php if (!$ref || !$booking): ?>
     <div class="fade-in" style="text-align:center;padding:3rem 1rem">
       <h3 class="font-display mb-4">We couldn't find that booking</h3>
-      <p style="color:#6b7280;margin-bottom:1.5rem">
+      <p style="color:var(--text-muted, #6b6b63);margin-bottom:1.5rem">
         This review link should include your booking reference. If you have it, try the link again, or
         <a href="<?= BASE_PATH ?>/contact.php">contact us</a> and we'll help you leave feedback directly.
       </p>
@@ -29,7 +29,7 @@
     <?php elseif ($alreadyReviewed): ?>
     <div class="fade-in" style="text-align:center;padding:3rem 1rem">
       <h3 class="font-display mb-4">Thank you — we've already received your review</h3>
-      <p style="color:#6b7280">We appreciate you taking the time. If you'd like to add anything, just
+      <p style="color:var(--text-muted, #6b6b63)">We appreciate you taking the time. If you'd like to add anything, just
         <a href="<?= BASE_PATH ?>/contact.php">contact us</a> directly.</p>
     </div>
 

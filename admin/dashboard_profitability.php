@@ -114,8 +114,8 @@ ob_start();
     <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem"><?= $avgMargin !== null ? $avgMargin.'%' : '—' ?></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
-    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $needsCosting ? '#991b1b' : 'var(--gray-500)' ?>">Needs Costing</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $needsCosting ? '#991b1b' : 'inherit' ?>"><?= count($needsCosting) ?></div>
+    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $needsCosting ? 'var(--err-text, #991b1b)' : 'var(--gray-500)' ?>">Needs Costing</div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $needsCosting ? 'var(--err-text, #991b1b)' : 'inherit' ?>"><?= count($needsCosting) ?></div>
   </div></div>
 </div>
 
@@ -123,14 +123,14 @@ ob_start();
   <div class="admin-card-header"><h3>Realized Profit — Last 90 Days</h3></div>
   <div class="admin-card-body">
     <?php if ($uncostedBookings > 0): ?>
-    <div class="admin-alert" style="background:#fef3e2;color:#92400e;margin-bottom:1rem">
+    <div class="admin-alert" style="background:var(--warn-bg, #fffbeb);color:var(--warn-text, #92400e);margin-bottom:1rem">
       <?= $uncostedBookings ?> of <?= $costedBookings + $uncostedBookings ?> bookings in this window are for packages with no operational cost on file — their revenue counts below, but they're excluded from the cost/profit total, so profit is understated, not overstated.
     </div>
     <?php endif; ?>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
       <div><div style="font-size:.65rem;text-transform:uppercase;color:var(--gray-500)">Revenue (All Bookings)</div><div style="font-size:1.5rem;font-weight:700">$<?= number_format($realizedRevenue,0) ?></div></div>
       <div><div style="font-size:.65rem;text-transform:uppercase;color:var(--gray-500)">Est. Cost (Costed Bookings Only)</div><div style="font-size:1.5rem;font-weight:700">$<?= number_format($realizedCost,0) ?></div></div>
-      <div><div style="font-size:.65rem;text-transform:uppercase;color:var(--gray-500)">Est. Profit (Partial Coverage)</div><div style="font-size:1.5rem;font-weight:700;color:<?= $realizedProfit >= 0 ? '#16a34a' : '#dc2626' ?>">$<?= number_format($realizedProfit,0) ?></div></div>
+      <div><div style="font-size:.65rem;text-transform:uppercase;color:var(--gray-500)">Est. Profit (Partial Coverage)</div><div style="font-size:1.5rem;font-weight:700;color:<?= $realizedProfit >= 0 ? 'var(--ok, #16a34a)' : 'var(--err, #dc2626)' ?>">$<?= number_format($realizedProfit,0) ?></div></div>
     </div>
   </div>
 </div>
@@ -147,12 +147,12 @@ ob_start();
   <?php foreach ($rows as $r):
       $costed = (float)$r['operational_cost'] > 0;
       $margin = (float)$r['profit_margin_percent'];
-      $mColor = !$costed ? '#9ca3af' : ($margin < 20 ? '#dc2626' : ($margin < 40 ? '#b45309' : '#16a34a'));
+      $mColor = !$costed ? 'var(--text-muted, #6b6b63)' : ($margin < 20 ? 'var(--err, #dc2626)' : ($margin < 40 ? 'var(--warn-text, #92400e)' : 'var(--ok, #16a34a)'));
   ?>
   <tr>
     <td><a href="package_edit.php?id=<?= $r['package_id'] ?>"><?= htmlspecialchars($r['package_name']) ?></a></td>
     <td>$<?= number_format($r['selling_price'],0) ?></td>
-    <td><?= $costed ? '$'.number_format($r['operational_cost'],0) : '<span style="color:#991b1b">Not set</span>' ?></td>
+    <td><?= $costed ? '$'.number_format($r['operational_cost'],0) : '<span style="color:var(--err-text, #991b1b)">Not set</span>' ?></td>
     <td>$<?= number_format($r['profit_amount'],0) ?></td>
     <td style="color:<?= $mColor ?>;font-weight:700"><?= $costed ? number_format($margin,1).'%' : '—' ?></td>
   </tr>

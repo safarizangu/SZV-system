@@ -67,7 +67,7 @@ ob_start();
 <!-- Messages list -->
 <div class="admin-cards-stack">
 <?php foreach($msgs as $m): ?>
-<div style="border:1.5px solid <?= !$m['is_read']?'#fcd34d':'var(--gray-200)' ?>;background:<?= !$m['is_read']?'#fffbeb':'var(--white)' ?>;padding:1.25rem 1.5rem">
+<div style="border:1.5px solid <?= !$m['is_read']?'var(--warn-border, #fcd34d)':'var(--gray-200)' ?>;background:<?= !$m['is_read']?'var(--warn-bg, #fffbeb)':'var(--white)' ?>;padding:1.25rem 1.5rem">
   <div style="display:flex;align-items:start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
     <div style="flex:1;min-width:0">
       <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.35rem">

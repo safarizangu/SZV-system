@@ -138,30 +138,30 @@ ob_start();
     <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem"><?= count($upcoming) ?></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
-    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= count($unassigned) ? '#991b1b' : 'var(--gray-500)' ?>">Unassigned</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= count($unassigned) ? '#991b1b' : 'inherit' ?>"><?= count($unassigned) ?></div>
+    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= count($unassigned) ? 'var(--err-text, #991b1b)' : 'var(--gray-500)' ?>">Unassigned</div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= count($unassigned) ? 'var(--err-text, #991b1b)' : 'inherit' ?>"><?= count($unassigned) ?></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
-    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $overdueReminders ? '#991b1b' : 'var(--gray-500)' ?>">Overdue Reminders</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $overdueReminders ? '#991b1b' : 'inherit' ?>"><?= $overdueReminders ?></div>
+    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $overdueReminders ? 'var(--err-text, #991b1b)' : 'var(--gray-500)' ?>">Overdue Reminders</div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $overdueReminders ? 'var(--err-text, #991b1b)' : 'inherit' ?>"><?= $overdueReminders ?></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
     <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500)">Active Roster</div>
     <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem"><?= $activeStaffCount ?> <span style="font-size:1rem;color:var(--gray-500)">guides · <?= $activeVehicleCount ?> vehicles</span></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
-    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $openIncidents ? '#991b1b' : 'var(--gray-500)' ?>">Open Incidents</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $openIncidents ? '#991b1b' : 'inherit' ?>"><?= $openIncidents ?></div>
+    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $openIncidents ? 'var(--err-text, #991b1b)' : 'var(--gray-500)' ?>">Open Incidents</div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $openIncidents ? 'var(--err-text, #991b1b)' : 'inherit' ?>"><?= $openIncidents ?></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
     <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500)">Trips In Progress</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:#166534"><?= $inProgressCount ?></div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:var(--ok-text, #166534)"><?= $inProgressCount ?></div>
   </div></div>
 </div>
 
 <?php if ($unassigned): ?>
 <div class="admin-card" style="margin-bottom:1.25rem">
-  <div class="admin-card-header"><h3 style="color:#991b1b">Needs a Guide/Vehicle — Next 30 Days</h3><a href="operations_calendar.php" class="admin-btn admin-btn--outline" style="font-size:.68rem">Open Calendar →</a></div>
+  <div class="admin-card-header"><h3 style="color:var(--err-text, #991b1b)">Needs a Guide/Vehicle — Next 30 Days</h3><a href="operations_calendar.php" class="admin-btn admin-btn--outline" style="font-size:.68rem">Open Calendar →</a></div>
   <div class="admin-table-wrap">
   <table class="admin-table">
   <thead><tr><th>Departs</th><th>Booking</th><th>Guest</th><th>Pax</th><th>Missing</th></tr></thead>
@@ -174,7 +174,7 @@ ob_start();
     <td><?= (int)$u['adults'] ?>A<?= $u['children'] ? '+'.(int)$u['children'].'C' : '' ?></td>
     <td>
       <?php $missing = []; if (empty($u['staff_id'])) $missing[] = 'Guide'; if (empty($u['vehicle_id'])) $missing[] = 'Vehicle'; ?>
-      <span style="color:#991b1b;font-weight:600;font-size:.78rem"><?= implode(' + ', $missing) ?></span>
+      <span style="color:var(--err-text, #991b1b);font-weight:600;font-size:.78rem"><?= implode(' + ', $missing) ?></span>
     </td>
   </tr>
   <?php endforeach; ?>

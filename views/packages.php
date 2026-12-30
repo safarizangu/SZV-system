@@ -220,7 +220,7 @@ try {
             <div class="mt-3 mb-4 p-3"
                 style="
                 border:1px solid var(--gray-2);
-                background:#fafafa;
+                background:var(--off-white, #f8f8f6);
                 border-radius:12px;">
 
               <div style="

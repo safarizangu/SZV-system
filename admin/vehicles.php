@@ -185,7 +185,7 @@ function vehUsageCount(array $blobs, string $name): int {
             </div>
           </div>
           <input type="hidden" name="images_json" id="images_json_input" value="<?= htmlspecialchars(implode(',', $galleryImgs)) ?>">
-          <div id="selected-gallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.5rem;min-height:70px;padding:.5rem;background:#f9f9f8;border:1.5px dashed #e5e7eb"></div>
+          <div id="selected-gallery" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:.5rem;min-height:70px;padding:.5rem;background:var(--off-white, #f8f8f6);border:1.5px dashed var(--gray-2, #e6e6e2)"></div>
         </div>
 
         <div style="margin-top:1rem;display:flex;gap:.5rem">

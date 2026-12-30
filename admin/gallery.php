@@ -171,9 +171,9 @@ ob_start();
   padding:.35rem .5rem;
   font-size:.65rem;
   font-weight:700;
-  border:1.5px solid #fde68a;
-  background:#fffbeb;
-  color:#92400e;
+  border:1.5px solid var(--warn-border, #fcd34d);
+  background:var(--warn-bg, #fffbeb);
+  color:var(--warn-text, #92400e);
   cursor:pointer;
   transition:all .15s;
   white-space:nowrap;
@@ -183,7 +183,7 @@ ob_start();
 .btn-delete {
   padding:.35rem .5rem;
   font-size:.65rem;
-  border:1.5px solid #fee2e2;
+  border:1.5px solid var(--err-bg, #fef2f2);
   background:var(--red-light);
   color:var(--red);
   cursor:pointer;
@@ -205,7 +205,7 @@ ob_start();
   pointer-events:none;
 }
 .upload-zone {
-  border:2px dashed #d1d5db;
+  border:2px dashed var(--gray-3, #c4c4be);
   padding:2rem;
   text-align:center;
   cursor:pointer;
@@ -215,7 +215,7 @@ ob_start();
 }
 .upload-zone:hover, .upload-zone.drag-over {
   border-color:var(--gold);
-  background:#fffbeb;
+  background:var(--warn-bg, #fffbeb);
 }
 .upload-progress-bar {
   background:var(--gray-100);
@@ -279,7 +279,7 @@ ob_start();
   animation:toast-in .2s ease;
 }
 @keyframes toast-in { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
-.toast.ok  { background:#166534; }
+.toast.ok  { background:var(--ok-text, #166534); }
 .toast.err { background:var(--red); }
 .toast.inf { background:var(--blue); }
 .gallery-header {

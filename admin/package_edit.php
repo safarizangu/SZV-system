@@ -341,14 +341,14 @@ ob_start();
     <input type="hidden" name="gallery_images" id="gallery_images_input"
            value="<?= htmlspecialchars(implode(',', $galleryImgs)) ?>">
     <div id="selected-gallery"
-         style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;min-height:80px;padding:.5rem;background:#f9f9f8;border:1.5px dashed #e5e7eb">
+         style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.6rem;min-height:80px;padding:.5rem;background:var(--off-white, #f8f8f6);border:1.5px dashed var(--gray-2, #e6e6e2)">
       <?php if(empty($galleryImgs)): ?>
-      <div id="gallery-placeholder" style="grid-column:1/-1;text-align:center;padding:1.5rem;color:#9ca3af;font-size:.78rem">
+      <div id="gallery-placeholder" style="grid-column:1/-1;text-align:center;padding:1.5rem;color:var(--text-muted, #6b6b63);font-size:.78rem">
         No images selected. Click "Select Images" to pick from gallery.
       </div>
       <?php else: ?>
       <?php foreach($galleryImgs as $imgUrl): ?>
-      <div class="selected-img-item" data-url="<?= htmlspecialchars($imgUrl) ?>" style="position:relative;border:1.5px solid #e5e7eb;background:#fff">
+      <div class="selected-img-item" data-url="<?= htmlspecialchars($imgUrl) ?>" style="position:relative;border:1.5px solid var(--gray-2, #e6e6e2);background:#fff">
         <img src="<?= htmlspecialchars(BASE_PATH . $imgUrl) ?>" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy">
         <button type="button" onclick="removeSelectedImg(this)"
                 style="position:absolute;top:3px;right:3px;background:rgba(220,38,38,.9);border:none;color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.6rem;display:flex;align-items:center;justify-content:center">✕</button>
@@ -356,7 +356,7 @@ ob_start();
       <?php endforeach; ?>
       <?php endif; ?>
     </div>
-    <p style="font-size:.68rem;color:#9ca3af;margin-top:.5rem">First image = hero image · remove and re-select in the order you want to reorder</p>
+    <p style="font-size:.68rem;color:var(--text-muted, #6b6b63);margin-top:.5rem">First image = hero image · remove and re-select in the order you want to reorder</p>
   </div>
 </div>
 
@@ -484,7 +484,7 @@ ob_start();
 
           <!-- Accommodation -->
           <div class="itin-panel itin-panel--blue">
-            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#1d4ed8"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>
+            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--info, #1d4ed8)"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>
             <input type="hidden" name="day_acc_id[]" class="day-acc-id" value="<?= (int)($day['accommodation_id']??0) ?>">
             <div style="margin-bottom:.45rem"><label class="admin-label" for="day_acc_name-<?= $i ?>">Property</label>
               <input id="day_acc_name-<?= $i ?>" name="day_acc_name[]" class="admin-input day-acc-name" list="pe-acc-list-<?= $i ?>"
@@ -509,7 +509,7 @@ ob_start();
 
           <!-- Vehicle -->
           <div class="itin-panel itin-panel--green">
-            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#166534"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>
+            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--ok-text, #166534)"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>
             <input type="hidden" name="day_veh_id[]" class="day-veh-id" value="<?= (int)($day['vehicle_id']??0) ?>">
             <div style="margin-bottom:.45rem"><label class="admin-label" for="day_veh_name-<?= $i ?>">Vehicle</label>
               <input id="day_veh_name-<?= $i ?>" name="day_veh_name[]" class="admin-input day-veh-name" list="pe-veh-list-<?= $i ?>"
@@ -529,7 +529,7 @@ ob_start();
 
           <!-- Park + Meals -->
           <div class="itin-panel itin-panel--amber">
-            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#92400e"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>
+            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--warn-text, #92400e)"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>
             <input type="hidden" name="day_park_id[]" value="<?= (int)($day['park_fee_id']??0) ?>">
             <div style="margin-bottom:.45rem"><label class="admin-label" for="day_park_name-<?= $i ?>">Park / Area</label>
               <input id="day_park_name-<?= $i ?>" name="day_park_name[]" class="admin-input" list="pe-park-list-<?= $i ?>"
@@ -637,9 +637,9 @@ ob_start();
   </div>
   <div class="admin-card-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:#166534" for="includes_ta"><?= \App\Helpers\AdminIcon::render('check', 11) ?> Included</label>
+      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:var(--ok-text, #166534)" for="includes_ta"><?= \App\Helpers\AdminIcon::render('check', 11) ?> Included</label>
         <textarea name="includes" id="includes_ta" class="admin-input" rows="8"><?= htmlspecialchars($includes) ?></textarea></div>
-      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:#991b1b" for="excludes_ta"><?= \App\Helpers\AdminIcon::render('close', 11) ?> Not Included</label>
+      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:var(--err-text, #991b1b)" for="excludes_ta"><?= \App\Helpers\AdminIcon::render('close', 11) ?> Not Included</label>
         <textarea name="excludes" id="excludes_ta" class="admin-input" rows="8"><?= htmlspecialchars($excludes) ?></textarea></div>
     </div>
     <p style="font-size:.68rem;color:var(--gray-500);margin-top:.5rem">Sync pulls the linked itinerary template's own list when linked<?php if(!$isLinked): ?>, or builds a starting Includes list from what's actually in the Day-by-Day Itinerary above — Excludes still needs typing, since things like visas or insurance aren't part of the itinerary<?php endif; ?>. Edit the result freely afterward.</p>
@@ -1133,7 +1133,7 @@ function calcMargin() {
   if (total <= 0) { el.textContent = '—'; return; }
   var margin = ((total - cost) / total) * 100;
   el.textContent = margin.toFixed(1) + '%';
-  el.style.color = margin < 20 ? '#dc2626' : (margin < 40 ? '#b45309' : '#16a34a');
+  el.style.color = margin < 20 ? 'var(--err, #dc2626)' : (margin < 40 ? 'var(--warn-text, #92400e)' : 'var(--ok, #16a34a)');
 }
 
 
@@ -1265,7 +1265,7 @@ function peDayBlockHtml(i) {
       +'</div>'
       +'<div class="day-resource-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem">'
         +'<div class="itin-panel itin-panel--blue">'
-          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#1d4ed8"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>'
+          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--info, #1d4ed8)"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>'
           +'<input type="hidden" name="day_acc_id[]" class="day-acc-id" value="0">'
           +'<div style="margin-bottom:.45rem"><label class="admin-label" for="day_acc_name-2-'+i+'">Property</label>'
             +'<input id="day_acc_name-2-'+i+'" name="day_acc_name[]" class="admin-input day-acc-name" list="pe-acc-list-'+i+'" oninput="calcItinTotal()" onchange="fillDayAcc(this,'+i+')" placeholder="Select or type">'
@@ -1277,7 +1277,7 @@ function peDayBlockHtml(i) {
           +'</div>'
         +'</div>'
         +'<div class="itin-panel itin-panel--green">'
-          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#166534"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>'
+          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--ok-text, #166534)"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>'
           +'<input type="hidden" name="day_veh_id[]" class="day-veh-id" value="0">'
           +'<div style="margin-bottom:.45rem"><label class="admin-label" for="day_veh_name-2-'+i+'">Vehicle</label>'
             +'<input id="day_veh_name-2-'+i+'" name="day_veh_name[]" class="admin-input day-veh-name" list="pe-veh-list-'+i+'" oninput="calcItinTotal()" onchange="fillDayVeh(this,'+i+')" placeholder="Select or type">'
@@ -1286,7 +1286,7 @@ function peDayBlockHtml(i) {
           +'<div><label class="admin-label" for="day_veh_rate-2-'+i+'">Daily Rate (incl. fuel+driver)</label><input id="day_veh_rate-2-'+i+'" name="day_veh_rate[]" type="number" step="1" class="admin-input day-veh-rate" value="0" oninput="calcItinTotal()"></div>'
         +'</div>'
         +'<div class="itin-panel itin-panel--amber">'
-          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#92400e"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>'
+          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--warn-text, #92400e)"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>'
           +'<input type="hidden" name="day_park_id[]" value="0">'
           +'<div style="margin-bottom:.45rem"><label class="admin-label" for="day_park_name-2-'+i+'">Park / Area</label>'
             +'<input id="day_park_name-2-'+i+'" name="day_park_name[]" class="admin-input" list="pe-park-list-'+i+'" oninput="calcItinTotal()" onchange="fillDayPark(this,'+i+')" placeholder="Select or leave blank">'
@@ -1523,7 +1523,7 @@ function renderPickerTabs() {
     var active = f === currentFolder;
     tab.style.cssText='padding:.5rem 1rem;font-size:.7rem;font-weight:600;background:none;border:none;'
       +'border-bottom:2px solid '+(active?'#0a0a0a':'transparent')+';cursor:pointer;white-space:nowrap;'
-      +'letter-spacing:.06em;text-transform:uppercase;color:'+(active?'#0a0a0a':'#9ca3af');
+      +'letter-spacing:.06em;text-transform:uppercase;color:'+(active?'#0a0a0a':'var(--text-muted, #6b6b63)');
     tab.onclick = function(){
       currentFolder = f;
       renderPickerTabs();
@@ -1548,18 +1548,18 @@ function renderPickerGrid() {
   filtered.forEach(function(img) {
     var isSelected = pickerSelected.has(img.url);
     var div = document.createElement('div');
-    div.style.cssText='position:relative;cursor:pointer;border:2.5px solid '+(isSelected?'#0a0a0a':'#e5e7eb')+';overflow:hidden;transition:border-color .15s';
+    div.style.cssText='position:relative;cursor:pointer;border:2.5px solid '+(isSelected?'#0a0a0a':'var(--gray-2, #e6e6e2)')+';overflow:hidden;transition:border-color .15s';
     div.dataset.url = img.url;
     div.innerHTML = '<img src="'+(window.BASE_PATH||'')+img.url+'" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy">'
-      +'<div style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:'+(isSelected?'#0a0a0a':'rgba(255,255,255,.8)')+';border:2px solid '+(isSelected?'#0a0a0a':'#e5e7eb')+';display:flex;align-items:center;justify-content:center;font-size:.65rem;color:white;transition:all .15s" class="chk">'
+      +'<div style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:'+(isSelected?'#0a0a0a':'rgba(255,255,255,.8)')+';border:2px solid '+(isSelected?'#0a0a0a':'var(--gray-2, #e6e6e2)')+';display:flex;align-items:center;justify-content:center;font-size:.65rem;color:white;transition:all .15s" class="chk">'
       +(isSelected?'✓':'')+'</div>'
       +'<div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:.58rem;padding:.2rem .4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+img.filename+'</div>';
     div.onclick = function() {
       if (pickerSelected.has(img.url)) {
         pickerSelected.delete(img.url);
-        div.style.borderColor='#e5e7eb';
+        div.style.borderColor='var(--gray-2, #e6e6e2)';
         div.querySelector('.chk').style.background='rgba(255,255,255,.8)';
-        div.querySelector('.chk').style.borderColor='#e5e7eb';
+        div.querySelector('.chk').style.borderColor='var(--gray-2, #e6e6e2)';
         div.querySelector('.chk').textContent='';
       } else {
         pickerSelected.add(img.url);
@@ -1593,14 +1593,14 @@ function applyGallerySelection() {
     var div = document.createElement('div');
     div.className='selected-img-item';
     div.dataset.url=url;
-    div.style.cssText='position:relative;border:1.5px solid #e5e7eb;background:#fff';
+    div.style.cssText='position:relative;border:1.5px solid var(--gray-2, #e6e6e2);background:#fff';
     div.innerHTML='<img src="'+(window.BASE_PATH||'')+url+'" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy">'
       +'<button type="button" onclick="removeSelectedImg(this)" style="position:absolute;top:3px;right:3px;background:rgba(220,38,38,.9);border:none;color:#fff;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:.6rem;display:flex;align-items:center;justify-content:center">✕</button>';
     container.appendChild(div);
   });
 
   if (urls.length === 0) {
-    container.innerHTML = '<div id="gallery-placeholder" style="grid-column:1/-1;text-align:center;padding:1.5rem;color:#9ca3af;font-size:.78rem">No images selected.</div>';
+    container.innerHTML = '<div id="gallery-placeholder" style="grid-column:1/-1;text-align:center;padding:1.5rem;color:var(--text-muted, #6b6b63);font-size:.78rem">No images selected.</div>';
   }
 
   document.getElementById('galleryPickerModal').style.display='none';

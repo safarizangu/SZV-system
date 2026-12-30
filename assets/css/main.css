@@ -24,6 +24,28 @@
   --gray-4:     #888880;
   --gray-5:     #48483e;
 
+  /* Semantic tokens, declared with the same names in admin/css/admin.css
+     so page markup can use one vocabulary on both sides. --text-muted is
+     the warm secondary-text gray (5.3:1 on white, passes AA). Status
+     colors are the only non-monochrome hues besides --gold. */
+  --text-muted:  #6b6b63;
+  --ok:          #16a34a;
+  --ok-text:     #166534;
+  --ok-bg:       #f0fdf4;
+  --ok-border:   #86efac;
+  --err:         #dc2626;
+  --err-text:    #991b1b;
+  --err-bg:      #fef2f2;
+  --err-border:  #fca5a5;
+  --warn:        #d97706;
+  --warn-text:   #92400e;
+  --warn-bg:     #fffbeb;
+  --warn-border: #fcd34d;
+  --info:        #1d4ed8;
+  --info-text:   #1e40af;
+  --info-bg:     #eff6ff;
+  --info-border: #93c5fd;
+
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body:    'Jost', system-ui, Helvetica, sans-serif;
 
@@ -1369,7 +1391,7 @@ textarea.form-control-sz { resize: vertical; min-height: 130px; line-height: 1.6
   color: var(--black);
   white-space: nowrap;
 }
-.trust-stars { color: #f59e0b; font-size: 0.8rem; letter-spacing: 0.05em; }
+.trust-stars { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.05em; }
 .trust-divider { width: 1px; height: 24px; background: var(--gray-2); flex-shrink: 0; }
 @media (max-width: 640px) { .trust-divider { display: none; } .trust-strip-inner { gap: 1rem; justify-content: flex-start; } }
 

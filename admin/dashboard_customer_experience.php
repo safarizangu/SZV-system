@@ -103,7 +103,7 @@ ob_start();
   <div class="admin-card">
     <div class="admin-card-header"><h3>Loyalty Tiers <span style="font-weight:600;font-size:.7rem;color:var(--gray-500)">(informational)</span></h3></div>
     <div class="admin-card-body">
-      <?php $tierColors = ['Gold'=>['#92400e','#fef3e2'],'Silver'=>['#374151','#f3f4f6'],'Standard'=>['#6b7280','#fafaf9']]; ?>
+      <?php $tierColors = ['Gold'=>['var(--warn-text, #92400e)','var(--warn-bg, #fffbeb)'],'Silver'=>['var(--gray-5, #48483e)','var(--gray-1, #f3f3f1)'],'Standard'=>['var(--text-muted, #6b6b63)','var(--off-white, #f8f8f6)']]; ?>
       <?php foreach ($tierCounts as $tier => $count): [$c,$bg] = $tierColors[$tier]; ?>
       <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--gray-100)">
         <span style="background:<?= $bg ?>;color:<?= $c ?>;font-size:.7rem;font-weight:700;padding:.15rem .55rem;border-radius:2px"><?= $tier ?></span>

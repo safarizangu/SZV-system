@@ -71,10 +71,10 @@ try {
 } catch (\Exception $e) {}
 
 $statusColors = [
-    'pending'      => ['bg' => 'var(--amber-light)', 'color' => '#92400e', 'badge' => 'amber', 'label' => 'Pending'],
-    'deposit_paid' => ['bg' => 'var(--blue-light)',  'color' => '#1e40af', 'badge' => 'blue',  'label' => 'Deposit Paid'],
+    'pending'      => ['bg' => 'var(--amber-light)', 'color' => 'var(--warn-text, #92400e)', 'badge' => 'amber', 'label' => 'Pending'],
+    'deposit_paid' => ['bg' => 'var(--blue-light)',  'color' => 'var(--info-text, #1e40af)', 'badge' => 'blue',  'label' => 'Deposit Paid'],
     'fully_paid'   => ['bg' => 'var(--black)',       'color' => 'var(--white)', 'badge' => 'dark', 'label' => 'Fully Paid'],
-    'cancelled'    => ['bg' => 'var(--red-light)',   'color' => '#991b1b', 'badge' => 'red',   'label' => 'Cancelled'],
+    'cancelled'    => ['bg' => 'var(--red-light)',   'color' => 'var(--err-text, #991b1b)', 'badge' => 'red',   'label' => 'Cancelled'],
 ];
 
 // Portfolio totals — invoiced (every non-cancelled charge), collected

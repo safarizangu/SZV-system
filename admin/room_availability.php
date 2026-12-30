@@ -43,8 +43,8 @@ ob_start();
     <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem"><?= $tracked ?></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
-    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $overCapacity ? '#991b1b' : 'var(--gray-500)' ?>">Over Capacity (60d)</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $overCapacity ? '#991b1b' : 'inherit' ?>"><?= count($overCapacity) ?></div>
+    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $overCapacity ? 'var(--err-text, #991b1b)' : 'var(--gray-500)' ?>">Over Capacity (60d)</div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $overCapacity ? 'var(--err-text, #991b1b)' : 'inherit' ?>"><?= count($overCapacity) ?></div>
   </div></div>
 </div>
 
@@ -61,16 +61,16 @@ ob_start();
   <thead><tr><th>Property</th><th>Available Rooms</th><th>Peak Committed</th><th>Peak Date</th><th>Status</th><th></th></tr></thead>
   <tbody>
   <?php foreach ($summary as $s): ?>
-  <tr style="<?= $s['over_capacity'] ? 'background:#fef2f2' : '' ?>">
+  <tr style="<?= $s['over_capacity'] ? 'background:var(--err-bg, #fef2f2)' : '' ?>">
     <td><?= htmlspecialchars($s['name']) ?></td>
     <td><?= $s['available_rooms'] ?></td>
     <td style="font-weight:700"><?= $s['peak_committed'] ?></td>
     <td><?= $s['peak_date'] ? date('d M Y', strtotime($s['peak_date'])) : '—' ?></td>
     <td>
       <?php if ($s['over_capacity']): ?>
-      <span style="background:#fef2f2;color:#991b1b;font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:2px">Over Capacity</span>
+      <span style="background:var(--err-bg, #fef2f2);color:var(--err-text, #991b1b);font-size:.68rem;font-weight:700;padding:.15rem .5rem;border-radius:2px">Over Capacity</span>
       <?php elseif ($s['peak_committed'] > 0): ?>
-      <span style="background:#f0fdf4;color:#166534;font-size:.68rem;padding:.15rem .5rem;border-radius:2px">OK</span>
+      <span style="background:var(--ok-bg, #f0fdf4);color:var(--ok-text, #166534);font-size:.68rem;padding:.15rem .5rem;border-radius:2px">OK</span>
       <?php else: ?>
       <span style="color:var(--gray-400);font-size:.68rem">No bookings</span>
       <?php endif; ?>
@@ -100,11 +100,11 @@ ob_start();
       </tr></thead>
       <tbody>
       <?php foreach ($dayByDay as $date => $rooms): $over = $rooms > $selectedRow['available_rooms']; ?>
-      <tr style="border-bottom:1px solid var(--gray-100);<?= $over ? 'background:#fef2f2' : '' ?>">
+      <tr style="border-bottom:1px solid var(--gray-100);<?= $over ? 'background:var(--err-bg, #fef2f2)' : '' ?>">
         <td style="padding:.5rem 0"><?= date('l, d M Y', strtotime($date)) ?></td>
         <td style="padding:.5rem 0;font-weight:700"><?= $rooms ?></td>
         <td style="padding:.5rem 0"><?= $selectedRow['available_rooms'] ?></td>
-        <td style="padding:.5rem 0"><?= $over ? '<span style="color:#991b1b;font-weight:700">Over by ' . ($rooms - $selectedRow['available_rooms']) . '</span>' : '<span style="color:#166534">OK</span>' ?></td>
+        <td style="padding:.5rem 0"><?= $over ? '<span style="color:var(--err-text, #991b1b);font-weight:700">Over by ' . ($rooms - $selectedRow['available_rooms']) . '</span>' : '<span style="color:var(--ok-text, #166534)">OK</span>' ?></td>
       </tr>
       <?php endforeach; ?>
       </tbody>

@@ -44,7 +44,7 @@ $_wa = defined('WHATSAPP_NUMBER') ? WHATSAPP_NUMBER : '255663430934';
                 style="padding:.9rem;font-size:.72rem;letter-spacing:.14em" id="track-submit">
           Search My Booking
         </button>
-        <p style="font-size:.7rem;color:#9ca3af;margin-top:.65rem;text-align:center;line-height:1.6">
+        <p style="font-size:.7rem;color:var(--text-muted, #6b6b63);margin-top:.65rem;text-align:center;line-height:1.6">
           Both were emailed to you when your booking was confirmed · The password is shown only once, so check your inbox
         </p>
       </form>
@@ -104,7 +104,7 @@ function szvStages(stage) {
   return '<ol aria-label="Booking progress" style="list-style:none;padding:0;margin:0 0 1rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em">' +
     SZV_STAGES.map(function (st, i) {
       var done = i <= at;
-      return '<li' + (i === at ? ' aria-current="step"' : '') + ' style="border-top:3px solid ' + (done ? '#0a0a0a' : '#d1d5db') + ';padding-top:.4rem;font-weight:' + (i === at ? '700' : '500') + ';color:' + (done ? '#0a0a0a' : '#6b7280') + '">' + szvEsc(st[1]) + '</li>';
+      return '<li' + (i === at ? ' aria-current="step"' : '') + ' style="border-top:3px solid ' + (done ? '#0a0a0a' : 'var(--gray-3, #c4c4be)') + ';padding-top:.4rem;font-weight:' + (i === at ? '700' : '500') + ';color:' + (done ? '#0a0a0a' : 'var(--text-muted, #6b6b63)') + '">' + szvEsc(st[1]) + '</li>';
     }).join('') + '</ol>';
 }
 
@@ -128,27 +128,27 @@ document.addEventListener('DOMContentLoaded', function () {
         var data = await resp.json();
 
         if (data.locked) {
-          result.innerHTML = '<div style="background:#fef2f2;border:1.5px solid #fca5a5;padding:1.25rem;color:#991b1b;font-size:.85rem;line-height:1.7">' +
+          result.innerHTML = '<div style="background:var(--err-bg, #fef2f2);border:1.5px solid var(--err-border, #fca5a5);padding:1.25rem;color:var(--err-text, #991b1b);font-size:.85rem;line-height:1.7">' +
             '<strong>Account temporarily locked.</strong><br>' + data.message + '</div>';
         } else if (!data.success) {
-          result.innerHTML = '<div style="background:#fef3e2;border:1.5px solid #fcd34d;padding:1.25rem;color:#92400e;font-size:.85rem;line-height:1.7">' +
+          result.innerHTML = '<div style="background:var(--warn-bg, #fffbeb);border:1.5px solid var(--warn-border, #fcd34d);padding:1.25rem;color:var(--warn-text, #92400e);font-size:.85rem;line-height:1.7">' +
             data.message + '</div>';
         } else if (data.released === false) {
           var r = data;
           result.innerHTML =
-            '<div style="background:#f7f7f5;border-left:4px solid #0a0a0a;padding:1.5rem;margin-bottom:1rem">' +
+            '<div style="background:var(--off-white, #f8f8f6);border-left:4px solid #0a0a0a;padding:1.5rem;margin-bottom:1rem">' +
               '<div style="font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem">' + szvEsc(r.stage_label) + '</div>' +
               '<div style="font-family:var(--font-display,Georgia),serif;font-size:1.4rem;margin-bottom:.25rem">' + szvEsc(r.booking_ref) + '</div>' +
               '<div style="font-size:.8rem">Hello, ' + szvEsc(r.client_name) + '!</div>' +
             '</div>' +
             (r.review_stage !== 'cancelled' ? szvStages(r.review_stage) : '') +
             '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:1rem">' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280;width:40%">Package</td><td style="font-weight:600">' + szvEsc(r.package_name) + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Accommodation</td><td>' + szvEsc(r.accommodation) + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travel Date</td><td style="font-weight:600">' + szvEsc(r.travel_date) + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travelers</td><td>' + Number(r.travelers) + '</td></tr>' +
-              (r.planner_first_name ? '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Your planner</td><td>' + szvEsc(r.planner_first_name) + '</td></tr>' : '') +
-              '<tr><td style="padding:.65rem 0;color:#6b7280">Estimate</td><td>' + (r.estimate_total ? '$' + Number(r.estimate_total).toLocaleString() + ' (estimate)' : 'Price on request') + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63);width:40%">Package</td><td style="font-weight:600">' + szvEsc(r.package_name) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Accommodation</td><td>' + szvEsc(r.accommodation) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Travel Date</td><td style="font-weight:600">' + szvEsc(r.travel_date) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Travelers</td><td>' + Number(r.travelers) + '</td></tr>' +
+              (r.planner_first_name ? '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Your planner</td><td>' + szvEsc(r.planner_first_name) + '</td></tr>' : '') +
+              '<tr><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Estimate</td><td>' + (r.estimate_total ? '$' + Number(r.estimate_total).toLocaleString() + ' (estimate)' : 'Price on request') + '</td></tr>' +
             '</table>' +
             (r.payment_note ? '<p style="font-size:.82rem;line-height:1.7;margin-bottom:1rem">' + szvEsc(r.payment_note) + ' Personal review within ' + Number(r.review_hours) + ' hours of your request.</p>' : '') +
             '<a href="https://wa.me/' + window.WHATSAPP_NUMBER + '?text=' + encodeURIComponent('Hi Safari Zangu, I am following up on booking ' + r.booking_ref + '.') + '" target="_blank" rel="noopener" class="btn-sz-dark" style="font-size:.68rem;padding:.75rem;text-align:center;justify-content:center">Continue on WhatsApp</a>';
@@ -157,34 +157,34 @@ document.addEventListener('DOMContentLoaded', function () {
           var pwd = fd.get('password');
 
           var html =
-            '<div style="background:#f0fdf4;border:1.5px solid #86efac;padding:1.75rem;margin-bottom:1rem">' +
-              '<div style="font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#166534;margin-bottom:.75rem">Booking Found</div>' +
+            '<div style="background:var(--ok-bg, #f0fdf4);border:1.5px solid var(--ok-border, #86efac);padding:1.75rem;margin-bottom:1rem">' +
+              '<div style="font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ok-text, #166534);margin-bottom:.75rem">Booking Found</div>' +
               '<div style="font-family:var(--font-display,Georgia),serif;font-size:1.4rem;margin-bottom:.25rem">' + szvEsc(d.booking_ref) + '</div>' +
-              '<div style="font-size:.8rem;color:#166534">Hello, ' + szvEsc(d.client_name) + '!</div>' +
+              '<div style="font-size:.8rem;color:var(--ok-text, #166534)">Hello, ' + szvEsc(d.client_name) + '!</div>' +
             '</div>' +
             '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:1rem">' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280;width:40%">Package</td><td style="font-weight:600">' + szvEsc(d.package_name) + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Accommodation</td><td>' + szvEsc(d.accommodation) + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travel Date</td><td style="font-weight:600">' + szvEsc(d.travel_date) + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travelers</td><td>' + d.travelers + ' guest' + (d.travelers !== 1 ? 's' : '') + (d.children > 0 ? ' (' + d.adults + ' adults, ' + d.children + ' children)' : '') + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Booked On</td><td>' + szvEsc(d.booked_on) + '</td></tr>' +
-              '<tr><td style="padding:.65rem 0;color:#6b7280">Payment Status</td><td><span style="background:' + d.status_color + '20;color:' + d.status_color + ';padding:.15rem .5rem;font-weight:700;font-size:.75rem">' + szvEsc(d.status_label) + '</span></td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63);width:40%">Package</td><td style="font-weight:600">' + szvEsc(d.package_name) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Accommodation</td><td>' + szvEsc(d.accommodation) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Travel Date</td><td style="font-weight:600">' + szvEsc(d.travel_date) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Travelers</td><td>' + d.travelers + ' guest' + (d.travelers !== 1 ? 's' : '') + (d.children > 0 ? ' (' + d.adults + ' adults, ' + d.children + ' children)' : '') + '</td></tr>' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Booked On</td><td>' + szvEsc(d.booked_on) + '</td></tr>' +
+              '<tr><td style="padding:.65rem 0;color:var(--text-muted, #6b6b63)">Payment Status</td><td><span style="background:' + d.status_color + '20;color:' + d.status_color + ';padding:.15rem .5rem;font-weight:700;font-size:.75rem">' + szvEsc(d.status_label) + '</span></td></tr>' +
             '</table>' +
             szvStages(d.review_stage) +
-            '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:1rem;background:#f9fafb;border:1px solid #e5e7eb">' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 1rem;color:#6b7280">Total Cost</td><td style="padding:.65rem 1rem;font-weight:700;text-align:right">$' + Number(d.total_amount).toLocaleString() + '</td></tr>' +
+            '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:1rem;background:var(--off-white, #f8f8f6);border:1px solid var(--gray-2, #e6e6e2)">' +
+              '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 1rem;color:var(--text-muted, #6b6b63)">Total Cost</td><td style="padding:.65rem 1rem;font-weight:700;text-align:right">$' + Number(d.total_amount).toLocaleString() + '</td></tr>' +
               (d.payment_status === 'pending'
-                ? '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 1rem;color:#6b7280">Deposit Due</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.deposit_amount).toLocaleString() + '</td></tr>'
-                : '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 1rem;color:#6b7280">Amount Paid</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.amount_paid).toLocaleString() + '</td></tr>') +
-              '<tr><td style="padding:.65rem 1rem;color:#6b7280">Balance Due</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.balance_due).toLocaleString() + '</td></tr>' +
+                ? '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 1rem;color:var(--text-muted, #6b6b63)">Deposit Due</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.deposit_amount).toLocaleString() + '</td></tr>'
+                : '<tr style="border-bottom:1px solid var(--gray-2, #e6e6e2)"><td style="padding:.65rem 1rem;color:var(--text-muted, #6b6b63)">Amount Paid</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.amount_paid).toLocaleString() + '</td></tr>') +
+              '<tr><td style="padding:.65rem 1rem;color:var(--text-muted, #6b6b63)">Balance Due</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.balance_due).toLocaleString() + '</td></tr>' +
             '</table>' +
-            (d.payment_note ? '<div style="background:#eff6ff;border:1.5px solid #bfdbfe;padding:1rem;font-size:.82rem;color:#1d4ed8;margin-bottom:1rem">' + szvEsc(d.payment_note) + '</div>' : '') +
-            (d.special_request ? '<div style="border:1.5px solid var(--gray-2);padding:1rem;margin-bottom:1rem"><p style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;color:#6b7280">Your Special Requests</p><p style="font-size:.85rem;line-height:1.7">' + szvEsc(d.special_request) + '</p></div>' : '');
+            (d.payment_note ? '<div style="background:var(--info-bg, #eff6ff);border:1.5px solid #bfdbfe;padding:1rem;font-size:.82rem;color:var(--info, #1d4ed8);margin-bottom:1rem">' + szvEsc(d.payment_note) + '</div>' : '') +
+            (d.special_request ? '<div style="border:1.5px solid var(--gray-2);padding:1rem;margin-bottom:1rem"><p style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;color:var(--text-muted, #6b6b63)">Your Special Requests</p><p style="font-size:.85rem;line-height:1.7">' + szvEsc(d.special_request) + '</p></div>' : '');
 
           if (d.itinerary && d.itinerary.day_titles && d.itinerary.day_titles.length) {
             html += '<div style="border:1.5px solid var(--gray-2);padding:1.25rem;margin-bottom:1rem">' +
               '<p style="font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.85rem">' + d.itinerary.duration_days + '-Day Itinerary</p>' +
-              '<ol style="padding-left:1.1rem;font-size:.82rem;line-height:2;color:#374151">' +
+              '<ol style="padding-left:1.1rem;font-size:.82rem;line-height:2;color:var(--gray-5, #48483e)">' +
               d.itinerary.day_titles.map(function(t){ return '<li>' + szvEsc(t) + '</li>'; }).join('') +
               '</ol></div>';
           }
@@ -219,13 +219,13 @@ document.addEventListener('DOMContentLoaded', function () {
               csrfToken: window.CSRF_TOKEN,
               onSuccess: function () {
                 var note = document.createElement('div');
-                note.style.cssText = 'background:#f0fdf4;border:1.5px solid #86efac;padding:1rem;color:#166534;font-size:.82rem;margin-top:.75rem';
+                note.style.cssText = 'background:var(--ok-bg, #f0fdf4);border:1.5px solid var(--ok-border, #86efac);padding:1rem;color:var(--ok-text, #166534);font-size:.82rem;margin-top:.75rem';
                 note.textContent = 'Payment received — thank you! Refresh to see your updated status.';
                 document.getElementById('paypal-button-container').appendChild(note);
               },
               onError: function (message) {
                 var note = document.createElement('div');
-                note.style.cssText = 'background:#fef2f2;border:1.5px solid #fca5a5;padding:1rem;color:#991b1b;font-size:.82rem;margin-top:.75rem';
+                note.style.cssText = 'background:var(--err-bg, #fef2f2);border:1.5px solid var(--err-border, #fca5a5);padding:1rem;color:var(--err-text, #991b1b);font-size:.82rem;margin-top:.75rem';
                 note.textContent = message;
                 document.getElementById('paypal-button-container').appendChild(note);
               },
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
           }
         }
       } catch(err) {
-        result.innerHTML = '<div style="background:#fef2f2;border:1.5px solid #fca5a5;padding:1.25rem;color:#991b1b;font-size:.85rem">Network error. Please try again or contact us on WhatsApp.</div>';
+        result.innerHTML = '<div style="background:var(--err-bg, #fef2f2);border:1.5px solid var(--err-border, #fca5a5);padding:1.25rem;color:var(--err-text, #991b1b);font-size:.85rem">Network error. Please try again or contact us on WhatsApp.</div>';
       }
 
       btn.disabled = false;

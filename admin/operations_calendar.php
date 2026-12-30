@@ -133,10 +133,10 @@ $assignConflict = trim($_GET['amsg'] ?? '');
 // Same status colors as admin/bookings.php, so a payment_status pill
 // reads identically wherever it appears.
 $statusColors = [
-    'pending'      => ['bg'=>'var(--amber-light)','color'=>'#92400e','label'=>'Pending'],
-    'deposit_paid' => ['bg'=>'var(--blue-light)', 'color'=>'#1e40af','label'=>'Deposit Paid'],
+    'pending'      => ['bg'=>'var(--amber-light)','color'=>'var(--warn-text, #92400e)','label'=>'Pending'],
+    'deposit_paid' => ['bg'=>'var(--blue-light)', 'color'=>'var(--info-text, #1e40af)','label'=>'Deposit Paid'],
     'fully_paid'   => ['bg'=>'var(--black)',       'color'=>'var(--white)','label'=>'Fully Paid'],
-    'cancelled'    => ['bg'=>'var(--red-light)',  'color'=>'#991b1b','label'=>'Cancelled'],
+    'cancelled'    => ['bg'=>'var(--red-light)',  'color'=>'var(--err-text, #991b1b)','label'=>'Cancelled'],
 ];
 
 // ── Selected day detail ──────────────────────────────────────
@@ -207,7 +207,7 @@ ob_start();
         </div>
         <?php endif; ?>
         <?php if ($rems): ?>
-        <div style="margin-top:.25rem;background:#fef3c7;color:#92400e;font-size:.62rem;padding:.15rem .35rem;display:inline-block;border-radius:2px">
+        <div style="margin-top:.25rem;background:var(--warn-bg, #fffbeb);color:var(--warn-text, #92400e);font-size:.62rem;padding:.15rem .35rem;display:inline-block;border-radius:2px">
           <?= count($rems) ?> due
         </div>
         <?php endif; ?>

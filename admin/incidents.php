@@ -20,10 +20,10 @@ $typeLabels = [
     'other'               => 'Other',
 ];
 $severityColors = [
-    'low'      => ['#374151', '#f3f4f6'],
-    'medium'   => ['#92400e', '#fef3e2'],
+    'low'      => ['var(--gray-5, #48483e)', 'var(--gray-1, #f3f3f1)'],
+    'medium'   => ['var(--warn-text, #92400e)', 'var(--warn-bg, #fffbeb)'],
     'high'     => ['#9a3412', '#ffedd5'],
-    'critical' => ['#991b1b', '#fef2f2'],
+    'critical' => ['var(--err-text, #991b1b)', 'var(--err-bg, #fef2f2)'],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
@@ -100,8 +100,8 @@ ob_start();
 
 <div class="admin-stats-grid" style="grid-template-columns:repeat(2,1fr);max-width:400px">
   <div class="admin-card"><div class="admin-card-body">
-    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $openCount ? '#991b1b' : 'var(--gray-500)' ?>">Open</div>
-    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $openCount ? '#991b1b' : 'inherit' ?>"><?= $openCount ?></div>
+    <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:<?= $openCount ? 'var(--err-text, #991b1b)' : 'var(--gray-500)' ?>">Open</div>
+    <div style="font-family:var(--font-disp);font-size:1.8rem;margin-top:.25rem;color:<?= $openCount ? 'var(--err-text, #991b1b)' : 'inherit' ?>"><?= $openCount ?></div>
   </div></div>
   <div class="admin-card"><div class="admin-card-body">
     <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500)">Total Logged</div>

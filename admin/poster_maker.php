@@ -36,8 +36,8 @@ ob_start();
   --pm-border: #2a2a2a;
   --pm-text: #e8e8e8;
   --pm-muted: #666;
-  --pm-accent: #d4af7a;
-  --pm-active: #d4af7a;
+  --pm-accent: var(--gold, #c8963e);
+  --pm-active: var(--gold, #c8963e);
 }
 .pm-wrap {
   display: grid;

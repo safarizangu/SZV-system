@@ -100,7 +100,7 @@ $_csrf = generateCsrfToken();
                   style="width:100%;justify-content:center;padding:1rem">
             Send Message
           </button>
-          <p style="font-size:.7rem;color:#9ca3af;text-align:center;margin-top:.5rem">
+          <p style="font-size:.7rem;color:var(--text-muted, #6b6b63);text-align:center;margin-top:.5rem">
             We respond within 24 hours · Your data is never shared
           </p>
           <div class="form-message" id="contact-msg" style="margin-top:.75rem"></div>
@@ -113,7 +113,7 @@ $_csrf = generateCsrfToken();
         <div style="display:grid;gap:2rem">
 
           <div style="padding-bottom:2rem;border-bottom:1px solid var(--gray-2)">
-            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:#9ca3af">WhatsApp — Fastest Response</p>
+            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:var(--text-muted, #6b6b63)">WhatsApp — Fastest Response</p>
             <a href="https://wa.me/<?= defined('WHATSAPP_NUMBER') ? WHATSAPP_NUMBER : '255663430934' ?>?text=Hi!%20I%20have%20a%20question%20about%20a%20Tanzania%20safari."
                target="_blank" class="btn-sz-dark"
                style="font-size:.72rem;padding:.75rem 1.5rem;display:inline-flex;gap:.5rem;background:#25D366;border-color:#25D366;margin-bottom:.6rem">
@@ -124,13 +124,13 @@ $_csrf = generateCsrfToken();
           </div>
 
           <div style="padding-bottom:2rem;border-bottom:1px solid var(--gray-2)">
-            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:#9ca3af">Email</p>
+            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:var(--text-muted, #6b6b63)">Email</p>
             <a href="mailto:info@safarizanguven.com" style="font-family:var(--font-display);font-size:1rem;color:var(--black);text-decoration:none">info@safarizanguven.com</a>
-            <p style="font-size:.8rem;color:#6b7280;margin-top:.25rem">Response typically within 24 hours</p>
+            <p style="font-size:.8rem;color:var(--text-muted, #6b6b63);margin-top:.25rem">Response typically within 24 hours</p>
           </div>
 
           <div style="padding-bottom:2rem;border-bottom:1px solid var(--gray-2)">
-            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:#9ca3af">Office</p>
+            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:var(--text-muted, #6b6b63)">Office</p>
             <p style="font-size:.9rem;line-height:1.8;font-weight:500">
               Safari Zangu Ventures<br>
               Njiro Road, Arusha<br>
@@ -139,17 +139,17 @@ $_csrf = generateCsrfToken();
           </div>
 
           <div style="padding-bottom:2rem;border-bottom:1px solid var(--gray-2)">
-            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:#9ca3af">UK Contact</p>
+            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:var(--text-muted, #6b6b63)">UK Contact</p>
             <p style="font-size:.9rem;font-weight:600;color:var(--black);margin-bottom:.35rem">Anthony Reed — Sales Agent, UK</p>
             <a href="tel:+447885975593" style="display:block;font-family:var(--font-display);font-size:1rem;color:var(--black);text-decoration:none">+44 7885 975593</a>
-            <a href="mailto:rtony99@gmail.com" style="display:block;font-size:.85rem;color:#6b7280;text-decoration:none;margin-top:.2rem">rtony99@gmail.com</a>
+            <a href="mailto:rtony99@gmail.com" style="display:block;font-size:.85rem;color:var(--text-muted, #6b6b63);text-decoration:none;margin-top:.2rem">rtony99@gmail.com</a>
           </div>
 
           <div>
-            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:#9ca3af">Response Times</p>
+            <p style="font-size:.62rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem;color:var(--text-muted, #6b6b63)">Response Times</p>
             <div style="font-size:.82rem;font-weight:500;line-height:2;color:var(--black)">
               <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--gray-2);padding:.2rem 0">
-                <span>WhatsApp <small style="opacity:.6">(EAT / Tanzania)</small></span><span style="color:#16a34a;font-weight:700">Under 1 hour</span>
+                <span>WhatsApp <small style="opacity:.6">(EAT / Tanzania)</small></span><span style="color:var(--ok, #16a34a);font-weight:700">Under 1 hour</span>
               </div>
               <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--gray-2);padding:.2rem 0">
                 <span>Email / Form</span><span>Within 24 hours</span>
@@ -163,7 +163,7 @@ $_csrf = generateCsrfToken();
 
         <!-- Njiro Road, Arusha — embedded map -->
         <div style="margin-top:2rem">
-          <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#9ca3af;margin-bottom:.65rem">Our Office — Njiro Road, Arusha</p>
+          <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted, #6b6b63);margin-bottom:.65rem">Our Office — Njiro Road, Arusha</p>
           <div style="position:relative;width:100%;padding-bottom:56%;overflow:hidden;border:1px solid var(--gray-2)">
             <iframe
               src="https://www.google.com/maps?q=-3.4538,36.7065&output=embed"
@@ -175,7 +175,7 @@ $_csrf = generateCsrfToken();
           </div>
           <a href="https://www.google.com/maps?q=-3.4538,36.7065(Safari+Zangu+Ventures)"
              target="_blank" rel="noopener"
-             style="display:inline-block;margin-top:.5rem;font-size:.7rem;color:#6b7280;text-decoration:underline">
+             style="display:inline-block;margin-top:.5rem;font-size:.7rem;color:var(--text-muted, #6b6b63);text-decoration:underline">
             Open in Google Maps ↗
           </a>
         </div>

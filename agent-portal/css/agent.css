@@ -60,7 +60,7 @@
    Sign Out is still reachable on small screens — see the (max-width:900px)
    block below for why the standalone top-right one can't be relied on
    there. Hidden here on desktop, where the top-right one already works. */
-.agent-nav-link--signout { display: none; color: #ff8080; }
+.agent-nav-link--signout { display: none; color: var(--red-border); }
 .agent-nav-link--signout:hover { color: var(--white); background: rgba(255,80,80,.15); }
 
 .agent-navbar-right { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
@@ -73,12 +73,12 @@
 }
 .agent-signout {
   font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: #ff8080; text-decoration: none; padding: .4rem .7rem;
+  color: var(--red-border); text-decoration: none; padding: .4rem .7rem;
   border: 1.5px solid rgba(255,80,80,.4); border-radius: var(--radius);
   background: rgba(255,80,80,.08);
   transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
-.agent-signout:hover { background: #ff5050; border-color: #ff5050; color: var(--white); }
+.agent-signout:hover { background: var(--red); border-color: var(--red); color: var(--white); }
 
 /* Hamburger (mobile) */
 .agent-hamburger {

@@ -410,7 +410,7 @@ ob_start();
 .theme-option--active .theme-swatch { border-color: var(--black); }
 .theme-swatch-bar  { display: block; height: 10px; margin-bottom: .4rem; }
 .theme-swatch-card { display: block; height: 28px; }
-.theme-swatch--light { background: #f9f9f8; }
+.theme-swatch--light { background: var(--off-white, #f8f8f6); }
 .theme-swatch--light .theme-swatch-bar  { background: #0a0a0a; }
 .theme-swatch--light .theme-swatch-card { background: #ffffff; border: 1px solid #e6e6e2; }
 .theme-swatch--dark  { background: #141414; }

@@ -708,7 +708,7 @@ if (is_array($__prefs) && !empty($__prefs['level'])): ?>
 
           <!-- Accommodation -->
           <div style="border:1px solid var(--gray-200);padding:.85rem;background:#eff6ff20">
-            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#1d4ed8"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>
+            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--info, #1d4ed8)"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>
             <input type="hidden" name="day_acc_id[]" class="day-acc-id" value="<?= (int)($day['accommodation_id']??0) ?>">
             <div style="margin-bottom:.45rem"><label class="admin-label" for="day_acc_name-<?= $i ?>">Property</label>
               <input id="day_acc_name-<?= $i ?>" name="day_acc_name[]" class="admin-input day-acc-name" list="qn-acc-list-<?= $i ?>"
@@ -733,7 +733,7 @@ if (is_array($__prefs) && !empty($__prefs['level'])): ?>
 
           <!-- Vehicle -->
           <div style="border:1px solid var(--gray-200);padding:.85rem;background:#f0fdf420">
-            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#166534"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>
+            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--ok-text, #166534)"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>
             <input type="hidden" name="day_veh_id[]" class="day-veh-id" value="<?= (int)($day['vehicle_id']??0) ?>">
             <div style="margin-bottom:.45rem"><label class="admin-label" for="day_veh_name-<?= $i ?>">Vehicle</label>
               <input id="day_veh_name-<?= $i ?>" name="day_veh_name[]" class="admin-input day-veh-name" list="qn-veh-list-<?= $i ?>"
@@ -753,7 +753,7 @@ if (is_array($__prefs) && !empty($__prefs['level'])): ?>
 
           <!-- Park + Meals -->
           <div style="border:1px solid var(--gray-200);padding:.85rem;background:#fef3e220">
-            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#92400e"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>
+            <p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--warn-text, #92400e)"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>
             <input type="hidden" name="day_park_id[]" value="<?= (int)($day['park_fee_id']??0) ?>">
             <div style="margin-bottom:.45rem"><label class="admin-label" for="day_park_name-<?= $i ?>">Park / Area</label>
               <input id="day_park_name-<?= $i ?>" name="day_park_name[]" class="admin-input" list="qn-park-list-<?= $i ?>"
@@ -860,9 +860,9 @@ if (is_array($__prefs) && !empty($__prefs['level'])): ?>
   </div>
   <div class="admin-card-body">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:#166534" for="includes_ta"><?= \App\Helpers\AdminIcon::render('check', 11) ?> Included</label>
+      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:var(--ok-text, #166534)" for="includes_ta"><?= \App\Helpers\AdminIcon::render('check', 11) ?> Included</label>
         <textarea name="includes" id="includes_ta" class="admin-input" rows="8"><?= htmlspecialchars($qIncludes) ?></textarea></div>
-      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:#991b1b" for="excludes_ta"><?= \App\Helpers\AdminIcon::render('close', 11) ?> Not Included</label>
+      <div><label class="admin-label" style="display:flex;align-items:center;gap:.3rem;color:var(--err-text, #991b1b)" for="excludes_ta"><?= \App\Helpers\AdminIcon::render('close', 11) ?> Not Included</label>
         <textarea name="excludes" id="excludes_ta" class="admin-input" rows="8"><?= htmlspecialchars($qExcludes) ?></textarea></div>
     </div>
     <p style="font-size:.68rem;color:var(--gray-500);margin-top:.5rem">Sync pulls the linked itinerary template's own list when linked, or builds a starting Includes list from what's actually in the Day-by-Day Itinerary above — Excludes still needs typing, since things like visas or insurance aren't part of the itinerary. Edit the result freely afterward.</p>
@@ -904,12 +904,12 @@ if (is_array($__prefs) && !empty($__prefs['level'])): ?>
             <tr><td colspan="4" style="padding:.6rem 0 0">
               <div style="background:var(--green-light);border:1px solid var(--green-border);padding:.75rem">
                 <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.25rem">
-                  <span style="color:#166534">Deposit (<?= (int)$depositPct ?>%) — due within 48h</span>
-                  <span id="qs-deposit" style="font-weight:700;color:#166534">$0</span>
+                  <span style="color:var(--ok-text, #166534)">Deposit (<?= (int)$depositPct ?>%) — due within 48h</span>
+                  <span id="qs-deposit" style="font-weight:700;color:var(--ok-text, #166534)">$0</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;font-size:.82rem">
-                  <span style="color:#166534">Balance (<?= 100 - (int)$depositPct ?>%) — due 45 days before</span>
-                  <span id="qs-balance" style="font-weight:700;color:#166534">$0</span>
+                  <span style="color:var(--ok-text, #166534)">Balance (<?= 100 - (int)$depositPct ?>%) — due 45 days before</span>
+                  <span id="qs-balance" style="font-weight:700;color:var(--ok-text, #166534)">$0</span>
                 </div>
               </div>
             </td></tr>
@@ -994,7 +994,7 @@ if (is_array($__prefs) && !empty($__prefs['level'])): ?>
                 Send Approved Quote to Client
             </button>
             <?php else: ?>
-            <p style="font-size:.75rem;color:var(--gray-6,#6b7280);margin:.25rem 0 0">
+            <p style="font-size:.75rem;color:var(--text-muted, #6b6b63);margin:.25rem 0 0">
                 <?= \App\Services\QuoteApproval::isSentToTraveller($q) ? 'This version has been sent.' : 'Sending unlocks once this version is approved (see Approval, above the form).' ?>
             </p>
             <?php endif; ?>
@@ -1379,7 +1379,7 @@ function peDayBlockHtml(i) {
       +'</div>'
       +'<div class="day-resource-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem">'
         +'<div style="border:1px solid var(--gray-200);padding:.85rem;background:#eff6ff20">'
-          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#1d4ed8"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>'
+          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--info, #1d4ed8)"><?= \App\Helpers\AdminIcon::render('accommodations', 13) ?> Accommodation</p>'
           +'<input type="hidden" name="day_acc_id[]" class="day-acc-id" value="0">'
           +'<div style="margin-bottom:.45rem"><label class="admin-label" for="day_acc_name-2-'+i+'">Property</label>'
             +'<input id="day_acc_name-2-'+i+'" name="day_acc_name[]" class="admin-input day-acc-name" list="qn-acc-list-'+i+'" oninput="calcItinTotal()" onchange="fillDayAcc(this,'+i+')" placeholder="Select or type">'
@@ -1391,7 +1391,7 @@ function peDayBlockHtml(i) {
           +'</div>'
         +'</div>'
         +'<div style="border:1px solid var(--gray-200);padding:.85rem;background:#f0fdf420">'
-          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#166534"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>'
+          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--ok-text, #166534)"><?= \App\Helpers\AdminIcon::render('fleet', 13) ?> Vehicle</p>'
           +'<input type="hidden" name="day_veh_id[]" class="day-veh-id" value="0">'
           +'<div style="margin-bottom:.45rem"><label class="admin-label" for="day_veh_name-2-'+i+'">Vehicle</label>'
             +'<input id="day_veh_name-2-'+i+'" name="day_veh_name[]" class="admin-input day-veh-name" list="qn-veh-list-'+i+'" oninput="calcItinTotal()" onchange="fillDayVeh(this,'+i+')" placeholder="Select or type">'
@@ -1400,7 +1400,7 @@ function peDayBlockHtml(i) {
           +'<div><label class="admin-label" for="day_veh_rate-2-'+i+'">Daily Rate (incl. fuel+driver)</label><input id="day_veh_rate-2-'+i+'" name="day_veh_rate[]" type="number" step="1" class="admin-input day-veh-rate" value="0" oninput="calcItinTotal()"></div>'
         +'</div>'
         +'<div style="border:1px solid var(--gray-200);padding:.85rem;background:#fef3e220">'
-          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:#92400e"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>'
+          +'<p style="display:flex;align-items:center;gap:.4rem;font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.65rem;color:var(--warn-text, #92400e)"><?= \App\Helpers\AdminIcon::render('park-fees', 13) ?> Park &amp; Meals</p>'
           +'<input type="hidden" name="day_park_id[]" value="0">'
           +'<div style="margin-bottom:.45rem"><label class="admin-label" for="day_park_name-2-'+i+'">Park / Area</label>'
             +'<input id="day_park_name-2-'+i+'" name="day_park_name[]" class="admin-input" list="qn-park-list-'+i+'" oninput="calcItinTotal()" onchange="fillDayPark(this,'+i+')" placeholder="Select or leave blank">'

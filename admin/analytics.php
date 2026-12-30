@@ -223,12 +223,12 @@ ob_start();
   <div class="admin-card-body">
     <?php
     $funnelSteps = [
-        ['Unique Visitors',       $funnel['page_views'],          'var(--gray-500)'],
-        ['Viewed a Package',      $funnel['package_views'],        '#3b82f6'],
-        ['Clicked Book Now',      $funnel['book_now_clicks'],      '#8b5cf6'],
+        ['Unique Visitors',       $funnel['page_views'],          'var(--gray-300)'],
+        ['Viewed a Package',      $funnel['package_views'],        'var(--gray-500)'],
+        ['Clicked Book Now',      $funnel['book_now_clicks'],      'var(--gold)'],
         ['WhatsApp Enquiry',      $funnel['whatsapp_clicks'],      '#25d366'],
-        ['Custom Safari Request', $funnel['custom_submissions'],   '#f59e0b'],
-        ['Contact Form Sent',     $funnel['contact_submissions'],  '#06b6d4'],
+        ['Custom Safari Request', $funnel['custom_submissions'],   'var(--gold)'],
+        ['Contact Form Sent',     $funnel['contact_submissions'],  'var(--gray-700)'],
         ['Booking Completed',     $funnel['bookings_completed'],   'var(--green)'],
     ];
     $maxVal = max(1, $funnelSteps[0][1]);
@@ -243,7 +243,7 @@ ob_start();
         <div style="width:<?= $pct ?>%;height:100%;background:<?= $color ?>;border-radius:5px;transition:width .5s ease"></div>
       </div>
       <span style="font-size:.85rem;font-weight:700;text-align:right"><?= number_format($val) ?></span>
-      <span style="font-size:.72rem;color:<?= $color ?>;font-weight:700;text-align:right"><?= $pct ?>%</span>
+      <span style="font-size:.72rem;color:var(--text-muted, #6b6b63);font-weight:700;text-align:right"><?= $pct ?>%</span>
     </div>
     <?php endforeach; ?>
 
@@ -421,7 +421,7 @@ ob_start();
       <div class="admin-card-body" style="display:flex;gap:1.5rem;flex-wrap:wrap">
         <?php
         $totalDev = array_sum(array_column($devices,'cnt')) ?: 1;
-        $devColors= ['Desktop'=>'var(--black)','Mobile'=>'#3b82f6','Tablet'=>'#8b5cf6','Bot'=>'var(--gray-500)'];
+        $devColors= ['Desktop'=>'var(--black)','Mobile'=>'var(--gold)','Tablet'=>'var(--gray-700)','Bot'=>'var(--gray-500)'];
         foreach ($devices as $d):
           $pct = round(($d['cnt'] / $totalDev) * 100);
           $col = $devColors[$d['device']] ?? 'var(--gray-500)';
@@ -451,7 +451,7 @@ ob_start();
           $slotTotal = 0;
           for($i=$from;$i<$to;$i++) $slotTotal += $hrLookup[$i] ?? 0;
           $pct = round(($slotTotal / max(1, array_sum($hrLookup))) * 100);
-          $col = $pct > 30 ? 'var(--black)' : ($pct > 15 ? '#3b82f6' : 'var(--gray-200)');
+          $col = $pct > 30 ? 'var(--black)' : ($pct > 15 ? 'var(--info, #1d4ed8)' : 'var(--gray-200)');
         ?>
         <div style="display:grid;grid-template-columns:80px 1fr 50px;align-items:center;gap:.5rem;margin-bottom:.5rem">
           <span style="font-size:.75rem;font-weight:500"><?= $label ?></span>
@@ -509,14 +509,14 @@ ob_start();
 
       // Conversion insight
       $conv = $funnel['page_views'] > 0 ? round(($funnel['bookings_completed']/$funnel['page_views'])*100,1) : 0;
-      if ($conv < 1) $insights[] = [\App\Helpers\AdminIcon::render('alert', 14), 'Low conversion rate ('.$conv.'%). Add stronger CTAs and pricing transparency to package pages.', 'var(--amber-light)','#92400e'];
+      if ($conv < 1) $insights[] = [\App\Helpers\AdminIcon::render('alert', 14), 'Low conversion rate ('.$conv.'%). Add stronger CTAs and pricing transparency to package pages.', 'var(--amber-light)','var(--warn-text, #92400e)'];
       elseif ($conv < 3) $insights[] = [\App\Helpers\AdminIcon::render('analytics', 14), 'Conversion rate is '.$conv.'% — industry average is 2–4%. Test adding urgency (limited availability) to booking page.', 'var(--blue-light)','var(--blue)'];
-      else $insights[] = ['', 'Strong conversion rate of '.$conv.'%. Focus on driving more top-of-funnel traffic.', 'var(--green-light)','#166534'];
+      else $insights[] = ['', 'Strong conversion rate of '.$conv.'%. Focus on driving more top-of-funnel traffic.', 'var(--green-light)','var(--ok-text, #166534)'];
 
       // WhatsApp insight
       $waRatio = $funnel['page_views'] > 0 ? round(($funnel['whatsapp_clicks']/$funnel['page_views'])*100,1) : 0;
-      if ($waRatio > 5) $insights[] = [\App\Helpers\AdminIcon::render('messages', 14), 'High WhatsApp engagement ('.$waRatio.'%). Respond quickly — these are warm leads. Consider WhatsApp Business automation.', 'var(--green-light)','#166534'];
-      else $insights[] = [\App\Helpers\AdminIcon::render('messages', 14), 'WhatsApp engagement is '.$waRatio.'%. Make the WhatsApp button more prominent on mobile — it\'s your fastest conversion path.', 'var(--amber-light)','#92400e'];
+      if ($waRatio > 5) $insights[] = [\App\Helpers\AdminIcon::render('messages', 14), 'High WhatsApp engagement ('.$waRatio.'%). Respond quickly — these are warm leads. Consider WhatsApp Business automation.', 'var(--green-light)','var(--ok-text, #166534)'];
+      else $insights[] = [\App\Helpers\AdminIcon::render('messages', 14), 'WhatsApp engagement is '.$waRatio.'%. Make the WhatsApp button more prominent on mobile — it\'s your fastest conversion path.', 'var(--amber-light)','var(--warn-text, #92400e)'];
 
       // Device insight
       $mobileEvents = 0; $totalDevE = 0;
@@ -527,19 +527,19 @@ ob_start();
       // Top package insight
       if (!empty($topPackages)) {
         $top = $topPackages[0];
-        $insights[] = ['', '"'.ucwords(str_replace('-',' ',$top['package_slug'])).'" gets the most interest ('.number_format($top['views']).' views). Make sure its images, pricing, and itinerary are fully up to date.', 'var(--green-light)','#166534'];
+        $insights[] = ['', '"'.ucwords(str_replace('-',' ',$top['package_slug'])).'" gets the most interest ('.number_format($top['views']).' views). Make sure its images, pricing, and itinerary are fully up to date.', 'var(--green-light)','var(--ok-text, #166534)'];
       }
 
       // Peak day insight
       if (!empty($peakDays)) {
         usort($peakDays, fn($a,$b) => $b['events'] <=> $a['events']);
-        $insights[] = ['', 'Most activity happens on '.$peakDays[0]['day_name'].'s. Schedule social posts and email campaigns for '.($peakDays[0]['day_name'] === 'Sunday' || $peakDays[0]['day_name'] === 'Saturday' ? 'Friday afternoons' : 'the day before').'.', '#faf5ff','#6d28d9'];
+        $insights[] = ['', 'Most activity happens on '.$peakDays[0]['day_name'].'s. Schedule social posts and email campaigns for '.($peakDays[0]['day_name'] === 'Sunday' || $peakDays[0]['day_name'] === 'Saturday' ? 'Friday afternoons' : 'the day before').'.', 'var(--gold-light)','var(--gold-text, #7a5a10)'];
       }
 
       // Traffic source insight
       $directPct = 0;
       foreach ($referrers as $r) { if ($r['source']==='Direct / None') $directPct = round($r['visits']/max(1,array_sum(array_column($referrers,'visits')))*100); }
-      if ($directPct > 70) $insights[] = [\App\Helpers\AdminIcon::render('search', 14), $directPct.'% of traffic is direct. Invest in SEO and social media to diversify traffic sources and reduce dependency on word-of-mouth.', 'var(--amber-light)','#92400e'];
+      if ($directPct > 70) $insights[] = [\App\Helpers\AdminIcon::render('search', 14), $directPct.'% of traffic is direct. Invest in SEO and social media to diversify traffic sources and reduce dependency on word-of-mouth.', 'var(--amber-light)','var(--warn-text, #92400e)'];
 
       foreach ($insights as [$icon, $text, $bg, $color]):
       ?>

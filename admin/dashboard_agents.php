@@ -101,7 +101,7 @@ ob_start();
     </div>
     <?php if ($a['target_monthly'] > 0): $pct = min(100, round($a['value_mtd'] / $a['target_monthly'] * 100)); ?>
     <div style="background:var(--gray-100);height:10px;border-radius:5px;overflow:hidden">
-      <div style="width:<?= $pct ?>%;background:<?= $pct >= 100 ? '#16a34a' : (($pct >= 60) ? 'var(--black)' : '#b45309') ?>;height:100%"></div>
+      <div style="width:<?= $pct ?>%;background:<?= $pct >= 100 ? 'var(--ok, #16a34a)' : (($pct >= 60) ? 'var(--black)' : 'var(--warn-text, #92400e)') ?>;height:100%"></div>
     </div>
     <div style="font-size:.72rem;color:var(--gray-500);margin-top:.3rem"><?= $pct ?>% of monthly target</div>
     <?php endif; ?>

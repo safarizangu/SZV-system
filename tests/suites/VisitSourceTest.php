@@ -47,7 +47,7 @@ test('KPIs: legacy rows excluded; requests split by kind; small bases show "not 
     $db->exec("DELETE FROM attribution_visits");
     $db->exec("UPDATE bookings SET attribution_tracked = 0");
     $db->exec("UPDATE custom_safari_requests SET attribution_tracked = 0");
-    $day = date('Y-m-d');
+    $day = (string)$db->query('SELECT CURDATE()')->fetchColumn(); // DB clock: PHP may run on another timezone
     $db->prepare("INSERT INTO custom_safari_requests (full_name, email, created_at) VALUES ('Legacy', ?, NOW())")->execute(["legacy-$tg@example.test"]);
     $empty = VisitSourceKpi::report($db, $day, $day);
     assertFalse($empty['has_data']);
@@ -58,7 +58,7 @@ test('KPIs: legacy rows excluded; requests split by kind; small bases show "not 
     $iv = $db->prepare("INSERT INTO attribution_visits (page, utm_source, utm_medium, utm_campaign) VALUES ('/book.php', 'instagram', 'social', 'booknow')");
     for ($i = 0; $i < 12; $i++) $iv->execute();
     $cr = $db->prepare("INSERT INTO custom_safari_requests (full_name, email, request_type, utm_source, utm_medium, utm_campaign, attribution_tracked, created_at, first_response_at)
-                        VALUES ('K', ?, ?, 'instagram', 'social', 'booknow', 1, NOW() - INTERVAL 3 HOUR, NOW())");
+                        VALUES ('K', ?, ?, 'instagram', 'social', 'booknow', 1, NOW(), NOW() + INTERVAL 3 HOUR)");
     $cr->execute(["k1-$tg@example.test", 'package_quote']);
     $cr->execute(["k2-$tg@example.test", 'package_quote']);
     $cr->execute(["k3-$tg@example.test", 'custom']);

@@ -57,6 +57,34 @@
   --space-5: 1.5rem;  /* 24px */
   --space-6: 2rem;    /* 32px */
   --space-7: 3rem;    /* 48px */
+
+  /* Shared vocabulary with assets/css/main.css: the same names on both
+     sides, so page markup reads the same everywhere. The gray aliases
+     point at this file's own grays (no color shifts); the semantic
+     tokens follow dark mode below. */
+  --gray-1: var(--gray-100);
+  --gray-2: var(--gray-200);
+  --gray-3: var(--gray-300);
+  --gray-4: var(--gray-500);
+  --gray-5: var(--gray-700);
+  --off-white: var(--gray-50);
+  --text-muted:  #6b6b63;
+  --ok:          var(--green);
+  --ok-text:     #166534;
+  --ok-bg:       var(--green-light);
+  --ok-border:   var(--green-border);
+  --err:         var(--red);
+  --err-text:    #991b1b;
+  --err-bg:      var(--red-light);
+  --err-border:  var(--red-border);
+  --warn:        var(--amber);
+  --warn-text:   #92400e;
+  --warn-bg:     var(--amber-light);
+  --warn-border: var(--amber-border);
+  --info:        var(--blue);
+  --info-text:   #1e40af;
+  --info-bg:     var(--blue-light);
+  --info-border: var(--blue-border);
 }
 
 /* ── DARK MODE ──────────────────────────────────────────────────
@@ -92,6 +120,12 @@
 
   --shadow-sm:   0 1px 3px rgba(0,0,0,.35);
   --shadow-md:   0 4px 16px rgba(0,0,0,.5);
+
+  --text-muted:  #9c9c94;
+  --ok-text:     #4ade80;
+  --err-text:    #f87171;
+  --warn-text:   #fbbf24;
+  --info-text:   #60a5fa;
 }
 
 html, body { height: 100%; }
