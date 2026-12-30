@@ -19,7 +19,6 @@
   var sidebar = document.getElementById('adminSidebar');
   var overlay = document.getElementById('sidebarOverlay');
   var hamburger = document.getElementById('adminHamburger');
-  var closeBtn = document.getElementById('sidebarClose');
   var wide = window.matchMedia('(min-width: 1025px)');
   var FOLD_KEY = 'szv_nav_folded';
 
@@ -32,7 +31,6 @@
     sidebar.classList.add('open'); overlay && overlay.classList.add('open');
     hamburger && hamburger.setAttribute('aria-expanded', 'true');
     body.style.overflow = 'hidden';
-    var first = sidebar.querySelector('a, button'); first && first.focus();
   }
   function closeDrawer() {
     if (!sidebar || !sidebar.classList.contains('open')) return;
@@ -50,7 +48,6 @@
     if (wide.matches) setFolded(!body.classList.contains('nav-folded'));
     else sidebar.classList.contains('open') ? closeDrawer() : openDrawer();
   });
-  closeBtn && closeBtn.addEventListener('click', closeDrawer);
   overlay && overlay.addEventListener('click', closeDrawer);
   document.querySelectorAll('[data-open-menu]').forEach(function (b) { b.addEventListener('click', openDrawer); });
   if (sidebar) sidebar.querySelectorAll('.admin-nav-link').forEach(function (a) {
@@ -60,6 +57,96 @@
   if (sidebar) sidebar.addEventListener('click', function (e) {
     if (body.classList.contains('nav-folded') && e.target.closest('.admin-nav-group')) setFolded(false);
   });
+
+  // ── Find anything (top of the side menu) ───────────────────────
+  // Suggestions: the pages in this person's menu (by name, group and common
+  // words), then "Search <list> for …" on the lists they can open.
+  (function () {
+    var form = document.querySelector('[data-find]');
+    var input = document.getElementById('global-search');
+    var box = document.getElementById('find-suggest');
+    var dataEl = document.getElementById('find-data');
+    if (!form || !input || !box || !dataEl) return;
+    var data; try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+    var WORDS = {
+      'Overview': 'dashboard home', 'Dashboard': 'home overview', 'Review Queue': 'approvals approve deadline planner',
+      'Bookings': 'reservations trips safaris', 'Requests': 'custom safari enquiries enquiry quote requests',
+      'Leads': 'pipeline prospects', 'Quotations': 'quotes proposals', 'Invoices': 'payments balance deposit',
+      'Customers': 'clients guests travellers', 'Messages': 'contact inbox enquiries', 'Incidents': 'problems issues',
+      'Email Templates': 'emails', 'Email Queue': 'emails outbox sent failed', 'Reminders': 'emails schedule',
+      'Packages': 'safaris tours trips', 'Itineraries': 'days routes', 'Accommodations': 'lodges hotels camps',
+      'Activities': 'add-ons extras', 'Fleet': 'vehicles cars land cruiser', 'Park Fees': 'parks fees conservation',
+      'Seasons': 'seasonal rates high low', 'Emergency Contacts': 'hospital police', 'Team': 'staff people',
+      'Suppliers': 'partners', 'Guides & Drivers': 'staff guides drivers', 'Profitability': 'margin profit costs',
+      'Customer Experience': 'reviews nps rating', 'Reviews': 'ratings feedback', 'Sales & Pipeline': 'revenue funnel',
+      'Visit Sources': 'utm instagram marketing campaigns traffic', 'Agent Performance': 'agents targets',
+      'Commissions': 'agents payouts', 'Poster Maker': 'social posts images', 'Image Gallery': 'photos uploads',
+      'General': 'settings theme deposit vat business rules', 'Level Picker': 'accommodation level budget luxury',
+      'Currencies': 'exchange rates gbp eur', 'Users': 'accounts roles planner approver passwords',
+      'Activity Log': 'audit history changes', 'Profile': 'account password'
+    };
+    var items = [], active = -1;
+    function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    // Name starts with the words typed, then a word of the name starts like them, then the rest.
+    function rank(label) {
+      var l = label.toLowerCase(), q = input.value.trim().toLowerCase(), stem = q.slice(0, 4);
+      if (l.indexOf(q) === 0) return 0;
+      if (l.split(/[\s&]+/).some(function (w) { return w.indexOf(q) === 0 || (stem.length > 2 && w.indexOf(stem) === 0); })) return 1;
+      return 2;
+    }
+    function render() {
+      var q = input.value.trim().toLowerCase();
+      items = []; active = -1;
+      if (!q) { box.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+      var terms = q.split(/\s+/);
+      var pages = data.pages.filter(function (p) {
+        var hay = (p.label + ' ' + p.group + ' ' + (WORDS[p.label] || '')).toLowerCase();
+        return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+      }).sort(function (a, b) { return rank(a.label) - rank(b.label); }).slice(0, 6);
+      var html = '';
+      if (pages.length) {
+        html += '<p class="find-title">Pages</p>';
+        pages.forEach(function (p) { items.push(p.href); html += '<a class="find-item" role="option" href="' + esc(p.href) + '"><span class="find-label">' + esc(p.label) + '</span><span class="find-detail">' + esc(p.group) + '</span></a>'; });
+      }
+      if (data.search.length) {
+        html += '<p class="find-title">Search for “' + esc(input.value.trim()) + '”</p>';
+        data.search.forEach(function (s) {
+          var href = s.href + (s.href.indexOf('?') === -1 ? '?' : '&') + encodeURIComponent(s.param) + '=' + encodeURIComponent(input.value.trim());
+          items.push(href); html += '<a class="find-item" role="option" href="' + esc(href) + '"><span class="find-label">' + esc(s.label) + '</span></a>';
+        });
+      }
+      if (!items.length) html = '<p class="find-none">Nothing found.</p>';
+      box.innerHTML = html; box.hidden = false; input.setAttribute('aria-expanded', 'true');
+    }
+    function mark() {
+      box.querySelectorAll('.find-item').forEach(function (a, i) { a.classList.toggle('is-active', i === active); a.setAttribute('aria-selected', i === active ? 'true' : 'false'); });
+      var cur = box.querySelectorAll('.find-item')[active]; cur && cur.scrollIntoView({ block: 'nearest' });
+    }
+    input.addEventListener('input', render);
+    input.addEventListener('focus', function () { if (input.value.trim()) render(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!items.length) return; e.preventDefault();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark();
+      } else if (e.key === 'Escape') { input.value = ''; render(); input.blur(); }
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!items.length) render();
+      var to = items[active >= 0 ? active : 0]; if (to) location.href = to;
+    });
+    document.addEventListener('click', function (e) { if (!form.contains(e.target)) { box.hidden = true; input.setAttribute('aria-expanded', 'false'); } });
+    function focusFind() {
+      var wait = !wide.matches || body.classList.contains('nav-folded');
+      if (!wide.matches) openDrawer(); else if (wait) setFolded(false);
+      if (!wait) { input.focus(); input.select(); return; }
+      setTimeout(function () { input.focus(); input.select(); }, 60);
+    }
+    document.querySelectorAll('[data-find-open]').forEach(function (b) { b.addEventListener('click', focusFind); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); focusFind(); }
+    });
+  })();
 
   // ── Menu groups: accordion; the current page's group stays open ─
   (function () {

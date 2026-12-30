@@ -175,21 +175,6 @@ html, body { height: 100%; }
   transition: transform var(--transition), width var(--transition);
   overflow: hidden;
 }
-.admin-logo {
-  height: var(--topbar-h);
-  padding: 0 1.1rem 0 1.25rem;
-  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
-  flex-shrink: 0;
-  border-bottom: 1px solid rgba(255,255,255,.08);
-}
-.admin-logo-left { display: flex; align-items: baseline; gap: .55rem; text-decoration: none; min-width: 0; }
-.admin-logo-mark { font-family: var(--font-disp); font-size: 1.3rem; font-weight: 700; color: #fff; letter-spacing: .06em; }
-.admin-logo-sub  { font-size: .78rem; color: #a8a8a0; white-space: nowrap; }
-.sidebar-close {
-  display: none; background: none; border: none; color: #c4c4be; cursor: pointer;
-  width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 6px;
-}
-.sidebar-close:hover { background: rgba(255,255,255,.08); color: #fff; }
 
 .admin-nav {
   flex: 1;
@@ -252,9 +237,42 @@ button.admin-nav-group {
 }
 
 /* Folded to icons (wide screens; the menu button toggles it) */
+/* Find anything: the search box at the top of the side menu */
+.sidebar-head { padding: 1rem .75rem .75rem; border-bottom: 1px solid rgba(255,255,255,.07); }
+.side-search { position: relative; margin: 0; }
+.side-search > svg { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,.5); pointer-events: none; }
+.side-search input {
+  width: 100%; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.07); color: #fff; font: inherit; font-size: .85rem;
+  padding: 0 3.6rem 0 2.1rem; outline: none; -webkit-appearance: none; appearance: none;
+}
+.side-search input::placeholder { color: rgba(255,255,255,.5); }
+.side-search input::-webkit-search-cancel-button { display: none; }
+.side-search input:focus { border-color: var(--gold); background: rgba(255,255,255,.1); }
+.side-search-key {
+  position: absolute; right: .5rem; top: 50%; transform: translateY(-50%);
+  font-family: inherit; font-size: .65rem; font-weight: 600; line-height: 1; background: none; box-shadow: none;
+  color: rgba(255,255,255,.55); padding: .2rem .35rem;
+  border: 1px solid rgba(255,255,255,.15); border-radius: 4px; pointer-events: none;
+}
+.side-search input:focus ~ .side-search-key { display: none; }
+.side-search-open { display: none; width: 100%; background: none; border: 0; cursor: pointer; }
+.find-suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 300;
+  background: var(--white); color: var(--black); border: 1px solid var(--gray-200);
+  border-radius: 10px; box-shadow: var(--shadow-lg); padding: .35rem; max-height: 60vh; overflow-y: auto;
+}
+.find-title { margin: .4rem .5rem .2rem; font-size: .7rem; font-weight: 600; color: var(--text-muted); }
+.find-item { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .45rem .55rem; border-radius: 6px; color: var(--black); text-decoration: none; font-size: .85rem; }
+.find-item:hover, .find-item.is-active { background: var(--gold-light); }
+.find-detail { font-size: .72rem; color: var(--text-muted); white-space: nowrap; }
+.find-none { margin: .5rem; font-size: .85rem; color: var(--text-muted); }
+.admin-topbar .top-search-open { display: none; }
+
 .nav-folded { --sidebar-w: 68px; }
-.nav-folded .admin-logo { justify-content: center; padding: 0; }
-.nav-folded .admin-logo-sub,
+.nav-folded .side-search { display: none; }
+.nav-folded .side-search-open { display: flex; }
+.nav-folded .sidebar-head { padding: .75rem .5rem; }
 .nav-folded .admin-nav-label,
 .nav-folded .admin-nav-group span:first-child { display: none; }
 .nav-folded button.admin-nav-group { justify-content: center; padding: .55rem 0 .2rem; border-top: 1px solid rgba(255,255,255,.08); border-radius: 0; margin-top: .35rem; }
@@ -1112,9 +1130,11 @@ div[style*="display:grid"] > * {
 @media (max-width: 1024px) {
   .admin-sidebar { transform: translateX(-100%); width: 280px; box-shadow: none; }
   .admin-sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
-  .sidebar-close { display: inline-flex; }
   .admin-main, .nav-folded .admin-main { margin-left: 0; }
   .nav-folded { --sidebar-w: 256px; }
+  .admin-topbar .top-search-open { display: inline-flex; }
+  .nav-folded .side-search { display: block; }
+  .nav-folded .side-search-open { display: none; }
   .admin-topbar { padding: 0 1rem; }
   .admin-content { padding: 1.25rem 1.25rem 2.5rem; }
 }

@@ -225,8 +225,9 @@ $isAdminNav = in_array($myNavRole, ['admin', 'superadmin'], true);
 $shell = [
   'cur'     => $cur,
   'home'    => 'index.php',
-  'sub'     => 'Admin panel',
   'groups'  => $groups,
+  'search'  => [['bookings.php', 'Bookings', 'search'], ['customers.php', 'Customers', 'q'], ['quotations.php', 'Quotations', 'q'],
+                ['custom_requests.php', 'Requests', 'search'], ['invoices.php', 'Invoices', 'search']],
   'bottom'  => $myNavRole === 'agent'
       ? [['index.php', 'Home', 'dashboard', ''], ['leads.php', 'Leads', 'leads', $newLeadsCount ?: ''], ['quotations.php', 'Quotes', 'quotations', ''], ['commissions.php', 'Commissions', 'commissions', '']]
       : [['index.php', 'Home', 'dashboard', ''], ['review_queue.php', 'Review', 'clock', $reviewOpen ?: ''], ['bookings.php', 'Bookings', 'bookings', ''], ['custom_requests.php', 'Requests', 'requests', $newRequests ?: '']],

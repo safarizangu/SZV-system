@@ -23,7 +23,6 @@ $cur = basename($_SERVER['PHP_SELF']);
 $shell = [
   'cur'    => $cur,
   'home'   => $agentBase . 'index.php',
-  'sub'    => 'Agent portal',
   'groups' => [
     'Dashboard' => [[$agentBase . 'index.php', 'Dashboard', 'dashboard', '']],
     'My work'   => [

@@ -12,7 +12,7 @@
  * Expects $shell from layouts/admin.php or layouts/agent.php:
  *   cur       basename of the current script
  *   home      URL of the dashboard
- *   sub       small word under the brand ("Admin", "Agent")
+ *   search    [[list href, label, query parameter], ...] for Find anything
  *   groups    [label => [[href, label, icon, badge], ...]]  (href may be absolute)
  *   bottom    [[href, label, icon, badge], ...]  up to four; Menu is added
  *   account   ['name', 'detail', 'links' => [[href, label, icon]], 'theme' => bool, 'signout' => URL]
@@ -30,17 +30,29 @@ foreach ($shell['groups'] as $links) {
     foreach ($links as $l) if ($is($l[0])) { $tabs = count($links) > 1 ? $links : []; break 2; }
 }
 $theme = ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark' : 'light';
+// "Find anything": the menu's pages (already filtered for this role) and the
+// list searches whose pages are in this person's menu.
+$findPages = [];
+foreach ($shell['groups'] as $gl => $links) {
+    foreach ($links as $l) $findPages[] = ['href' => $l[0], 'label' => html_entity_decode(strip_tags($l[1])), 'group' => html_entity_decode(strip_tags($gl))];
+}
+$inMenu = array_map(fn($x) => basename(parse_url($x['href'], PHP_URL_PATH) ?: ''), $findPages);
+$findSearch = array_values(array_filter($shell['search'] ?? [], fn($x) => in_array(basename(parse_url($x[0], PHP_URL_PATH) ?: ''), $inMenu, true)));
 ?>
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
 <aside class="admin-sidebar" id="adminSidebar" aria-label="Main navigation">
-  <div class="admin-logo">
-    <a href="<?= $e($shell['home']) ?>" class="admin-logo-left" title="Safari Zangu Ventures">
-      <span class="admin-logo-mark">SZV</span>
-      <span class="admin-logo-sub"><?= $e($shell['sub']) ?></span>
-    </a>
-    <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close menu"><?= $icon('close', 18) ?></button>
+  <div class="sidebar-head">
+    <form class="side-search" role="search" action="#" data-find autocomplete="off">
+      <label for="global-search" class="sr-only">Find anything</label>
+      <?= $icon('search', 15) ?>
+      <input id="global-search" type="search" placeholder="Find anything…" title="Find pages and records (Ctrl+K)"
+             role="combobox" aria-expanded="false" aria-controls="find-suggest" aria-autocomplete="list" aria-keyshortcuts="Control+K">
+      <kbd class="side-search-key" aria-hidden="true">Ctrl K</kbd>
+      <div id="find-suggest" class="find-suggest" role="listbox" hidden></div>
+    </form>
+    <button type="button" class="admin-nav-link side-search-open" data-find-open aria-label="Find anything" title="Find anything"><span class="admin-nav-icon"><?= $icon('search', 16) ?></span></button>
   </div>
   <nav class="admin-nav">
     <?php foreach ($shell['groups'] as $groupLabel => $links):
@@ -75,6 +87,7 @@ $theme = ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark' : 'light
     </button>
     <div class="admin-topbar-space"></div>
     <div class="admin-topbar-right">
+      <button type="button" class="admin-icon-btn top-search-open" data-find-open aria-label="Find anything"><?= $icon('search', 19) ?></button>
       <?= $shell['notif'] ?>
       <details class="account-menu" id="accountMenu">
         <summary class="account-btn" aria-haspopup="menu" title="<?= $e($shell['account']['name']) ?>">
@@ -141,6 +154,8 @@ $theme = ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark' : 'light
   <button type="button" class="bottom-nav-item" data-open-menu><?= $icon('menu', 20) ?><span>Menu</span></button>
 </nav>
 <?php endif; ?>
+
+<script type="application/json" id="find-data"><?= json_encode(['pages' => $findPages, 'search' => array_map(fn($x) => ['href' => $x[0], 'label' => $x[1], 'param' => $x[2]], $findSearch)], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?></script>
 
 <dialog class="sz-dialog" id="search-dialog" aria-labelledby="search-dialog-title">
   <div class="sz-dialog-head">
