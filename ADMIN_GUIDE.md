@@ -29,6 +29,7 @@
 21. [Cron Jobs & Automation](#21-cron-jobs--automation)
 22. [New Since September 2026](#22-new-since-september-2026)
 22a. [New Since October 2026](#22a-new-since-october-2026)
+22b. [New Since December 2026: approval, planners, level picker, AFCON 2027](#22b-new-since-december-2026-approval-planners-level-picker-afcon-2027)
 23. [Common Workflows](#23-common-workflows)
 24. [Security Notes](#24-security-notes)
 25. [Troubleshooting](#25-troubleshooting)
@@ -463,6 +464,7 @@ Overview of site traffic and booking performance. Connect Google Analytics 4 by 
 ```
 */2 * * * *  /usr/bin/php8.3 .../php/process_email_queue.php >> /var/log/szv_email.log
 0   * * * *  /usr/bin/php8.3 .../php/process_reminders.php   >> /var/log/szv_reminders.log
+0,15,30,45 * * * * /usr/bin/php8.3 .../api/cron/process_review_escalations.php   # overdue review emails (Dec 2026)
 ```
 
 ### Monitor cron status:
@@ -568,6 +570,79 @@ temporarily locking that visitor out), and Supplier Contract Max Size
 (the upload limit for Contract PDFs on the Suppliers page).
 
 ---
+
+## 22b. New Since December 2026: approval, planners, level picker, AFCON 2027
+
+### Nothing reaches a traveller until it is approved
+
+- Every website booking and custom request now creates a **draft** quotation.
+  The traveller sees "Request received", an estimate and the name of their
+  planner, but no payment button, no documents and no quotation until the
+  team has approved and sent it.
+- **Submit for approval → Approve (or Changes needed) → Send to client.** Only
+  users with **Approves quotes** (Users page) can approve. Approving your own
+  quotation asks for a reason, which is recorded.
+- Editing an approved quotation creates a new **version** and needs approval
+  again. The list shows "v2 · approved", "v3 · draft" and so on.
+- Quotations that were already sent before this release are marked
+  **approved (legacy)** so nothing already with a client changes.
+- Money is never refused: a PayPal payment or a manual "Deposit paid" is
+  always recorded. If the quotation was not yet sent, the booking is held for
+  review and you see a message saying so.
+- Vouchers can only be emailed once a booking is **confirmed**.
+
+### Planners and the 24-hour deadline
+
+- On the **Users** page, tick **Planner** for everyone who handles requests.
+  New bookings and requests are shared between planners in turn. If no one is
+  a planner, requests are unassigned and the Review Queue warns you.
+- Each request gets a deadline (default 24 hours, setting
+  `review_deadline_hours`). **Operations → Review Queue** lists everything
+  open, oldest first, with overdue items marked. From there you can start a
+  review or reassign it.
+- If a request passes its deadline, the escalation cron emails the admin once.
+
+### Level picker (off until you switch it on)
+
+**Settings → Level Picker.**
+- **Mapping**: which vehicle level and which extras go with each accommodation
+  level. It is seeded with a proposal marked *awaiting team confirmation*.
+  Extras are hidden from travellers until you set a level to **confirmed**.
+- **Data gaps**: lodges without a rate or park, parks with no lodge at a level,
+  missing vehicles, and packages without an itinerary. Where data is missing,
+  travellers see "Our team will propose a lodge here" and a partial estimate,
+  never an invented price.
+- **Accommodations**: tick **Recommended** on the lodge you want suggested for
+  its park and level. Until then the package's own lodge is the recommendation.
+- Use **Preview booking form** / **Preview custom form** (signed in) before
+  switching it on. What the traveller picked appears on **New Quotation** as
+  "Traveller's preferences", and the draft quotation is pre-filled from it.
+- Final lodges are always confirmed by the team ("or similar if one is full").
+
+### AFCON 2027 page
+
+**Settings → AFCON 2027** controls `/afcon-2027.php`. The page shows only what
+you enter here:
+- **Packages**: up to three. No package means no prices, only "Tell us your
+  dates".
+- **Matches**: add confirmed fixtures only (19 June to 17 July 2027). The
+  match-day picker stays hidden until there is at least one. Hide a match
+  rather than delete it once someone has chosen it.
+- **Add-ons**: balloon, Maasai visit, yacht, skydiving and scuba were created
+  **inactive with no price** where they did not exist. Price them and switch
+  them on in **Activities**. A price of 0 shows "Price on request".
+- **Host cities**: seeded from public reporting. Please confirm them.
+- **Reel**: a video file on this site plays on the page. Any other https link
+  becomes a "Watch our reel" button.
+- **Limited-capacity notice**: off by default. Turn it on only when it is true.
+
+### Visit sources (UTM) and KPIs
+
+- Use the tagged links in `docs/social-links.md` for every post.
+- **Analytics → Visit Sources**: visits, AFCON page views, requests, quotes sent
+  and deposits by source, for any date range, with a CSV download.
+- Only bookings and requests made after this release are counted. Small
+  numbers show "Not enough data" rather than a misleading rate.
 
 ## 23. Common Workflows
 

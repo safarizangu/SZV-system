@@ -69,6 +69,54 @@ Optional: add `ANTHROPIC_API_KEY=` to .env to enable the Poster Maker's
 AI Caption feature (admin/poster_maker.php) — it degrades to a clear
 "not configured" message without one, nothing breaks either way.
 
+**December 2026 release (approval gate, level picker, AFCON 2027)**
+
+1. **Back up first.** In phpMyAdmin: Export → Quick → SQL, and keep the file.
+   Or over SSH: `mysqldump --single-transaction DBNAME > pre-dec2026.sql`.
+2. Run these files **in this order**. Each one is idempotent: a second run
+   changes nothing.
+   - `sql/2026_12_repair_skipped_first_statements.sql`
+   - `sql/2026_12_approval_gate.sql` (marks quotations already sent as
+     approved (legacy), confirms paid bookings, gives admins
+     "Approves quotes")
+   - `sql/2026_12_level_picker.sql` (picker stays **off**)
+   - `sql/2026_12_afcon.sql` (no fixtures, no linked packages, notice off;
+     missing add-ons created inactive with no price)
+
+   Or run `php sql/migrate.php` (it applies whatever is not yet in
+   `schema_migrations`; `--dry-run` lists them first).
+   Run the migrations **before** uploading the new code: the admin sidebar
+   and the public pages read the new columns.
+   Database: MySQL 8, or MariaDB 10.6 or later (the escalation cron uses
+   `SKIP LOCKED`).
+3. New cron line (Step 6):
+   `0,15,30,45 * * * * php8.3 /home/u662187129/domains/safarizanguven.com/public_html/api/cron/process_review_escalations.php`
+4. After deploying, in the admin:
+   - **Users**: tick **Planner** for the people who handle requests. Check
+     who has **Approves quotes**.
+   - **Settings → Level Picker**: confirm the mapping, then switch it on when
+     ready.
+   - **Settings → AFCON 2027**: link packages, add fixtures, price the
+     add-ons, and confirm the host cities.
+   - Settings with defaults: `review_deadline_hours` = 24,
+     `approval_small_booking_bypass` = 0, `level_picker_enabled` = 0,
+     `afcon_capacity_notice_on` = 0.
+   - Optional `.env`: `PDF_STORAGE_DIR` (where versioned quotation PDFs are
+     written, if `storage/uploads/quotations` is not writable).
+5. Smoke test: `/afcon-2027.php` loads; a test booking with an `example.test`
+   address shows "Request Received" and appears in the Review Queue with no
+   payment button; the quotation can be approved and sent.
+6. **Rollback**: upload the previous release's files. The database changes
+   only add tables, columns and settings, so the old code keeps working with
+   them. Do not drop them: they hold approval history and visit sources.
+   Restore the backup from step 1 only if the data itself must go back.
+
+**Known (older) issue**: on a brand-new empty database, `baseline_schema.sql`
+followed by `migrate.php` stops at older files that repeat what the baseline
+already contains (for example `2026_09_audit_fixes.sql`), or that use
+MariaDB-only syntax (`2026_10_db1_booking_reminders_fk.sql`). This does not
+affect production, which already has those changes.
+
 ### STEP 4 — Set permissions
 chmod -R 755 /home/u662187129/domains/safarizanguven.com/public_html/
 chmod -R 775 /home/u662187129/domains/safarizanguven.com/public_html/assets/images/
@@ -85,6 +133,7 @@ composer install --no-dev --optimize-autoloader
 0 4 * * 0 php8.3 /home/u662187129/domains/safarizanguven.com/public_html/api/cron/prune_analytics_events.php
 0 5 * * 0 php8.3 /home/u662187129/domains/safarizanguven.com/public_html/api/cron/prune_old_records.php
 0 2 * * * /home/u662187129/domains/safarizanguven.com/public_html/cron/backup.sh
+0,15,30,45 * * * * php8.3 /home/u662187129/domains/safarizanguven.com/public_html/api/cron/process_review_escalations.php
 
 ### STEP 7 — Smoke test production
 curl -I https://safarizanguven.com/
