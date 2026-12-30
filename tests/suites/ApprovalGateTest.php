@@ -475,3 +475,42 @@ test('Customer-facing copy no longer promises instant confirmation or "pay withi
         assertFalse((bool)preg_match('/within 48 hours/i', $s), "$f");
     }
 });
+
+// ── Book Now: Request Quote (no booking) ─────────────────────────
+
+test('Request Quote creates a quote request + DRAFT quote, with a planner and deadline, and NO booking', function () use ($db, $package, $queued) {
+    $email = 'quote-' . bin2hex(random_bytes(3)) . '@example.test';
+    $bookingsBefore = (int)$db->query("SELECT COUNT(*) FROM bookings")->fetchColumn();
+    $r = BookingIntake::createQuoteRequest($db, $package, [
+        'full_name' => 'Quote Tester', 'email' => $email, 'adults' => 2, 'children' => 1,
+        'travel_date' => date('Y-m-d', strtotime('+120 days')), 'accommodation_level' => 'luxury',
+        'special_request' => 'Vegetarian meals',
+    ]);
+    assertSame($bookingsBefore, (int)$db->query("SELECT COUNT(*) FROM bookings")->fetchColumn(), 'no booking is created');
+    assertTrue((bool)preg_match('/^SZV-R\d{6}$/', $r['request_ref']));
+    $c = $db->query("SELECT * FROM custom_safari_requests WHERE id = " . (int)$r['request_id'])->fetch(\PDO::FETCH_ASSOC);
+    assertSame('package_quote', $c['request_type']);
+    assertSame((int)$package['id'], (int)$c['base_package_id']);
+    assertSame('luxury', $c['accommodation_standard']);
+    assertSame('received', $c['review_status']);
+    assertTrue($c['review_due_at'] !== null, 'has a review deadline');
+    assertTrue($c['assigned_to'] !== null, 'has a planner');
+    assertTrue(str_contains($c['message'], 'Vegetarian meals'));
+    $q = QuoteApproval::quote($db, (int)$r['quotation_id']);
+    assertSame((int)$r['request_id'], (int)$q['custom_request_id']);
+    assertSame(null, $q['booking_ref']);
+    assertSame('draft', $q['approval_status']);
+    assertSame(3, (int)$q['adults'] + (int)$q['children']);
+    assertFalse(QuoteApproval::isSentToTraveller($q), 'nothing reaches the traveller before approval');
+    assertSame(1, $queued('custom_request_ack', $email));
+    assertSame(0, $queued('booking_request_received', $email));
+});
+
+test('A browser-sent level outside the list falls back to the package level', function () use ($db, $package) {
+    $r = BookingIntake::createQuoteRequest($db, $package, [
+        'full_name' => 'Quote Level', 'email' => 'ql-' . bin2hex(random_bytes(3)) . '@example.test', 'adults' => 1,
+        'accommodation_level' => 'platinum',
+    ]);
+    $lvl = $db->query("SELECT accommodation_standard FROM custom_safari_requests WHERE id = " . (int)$r['request_id'])->fetchColumn();
+    assertSame('midrange', $lvl);
+});

@@ -150,9 +150,6 @@ CREATE TABLE `admin_users` (
   `is_active` tinyint(1) DEFAULT '1',
   `can_change_status` tinyint(1) NOT NULL DEFAULT '1',
   `can_delete_records` tinyint(1) NOT NULL DEFAULT '1',
-  `is_planner` tinyint(1) NOT NULL DEFAULT '0',
-  `can_approve_quotes` tinyint(1) NOT NULL DEFAULT '0',
-  `last_assigned_at` datetime(6) DEFAULT NULL,
   `theme_preference` enum('light','dark') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'light',
   `commission_rate` decimal(5,2) DEFAULT '10.00',
   `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -160,33 +157,11 @@ CREATE TABLE `admin_users` (
   `target_monthly` decimal(10,2) DEFAULT '0.00',
   `last_login` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `is_planner` tinyint(1) NOT NULL DEFAULT '0',
+  `can_approve_quotes` tinyint(1) NOT NULL DEFAULT '0',
+  `last_assigned_at` datetime(6) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Table structure for table `afcon_fixtures`
---
-
-DROP TABLE IF EXISTS `afcon_fixtures`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `afcon_fixtures` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `match_date` date NOT NULL,
-  `kickoff_time` time DEFAULT NULL,
-  `home_team` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `away_team` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `stage` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `city` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `venue` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `created_by` int DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  KEY `idx_afcon_fixture_date` (`is_active`,`match_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -266,7 +241,6 @@ DROP TABLE IF EXISTS `attribution_visits`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `attribution_visits` (
   `id` bigint NOT NULL AUTO_INCREMENT,
-  `kind` enum('landing','afcon_view') COLLATE utf8mb4_unicode_ci NOT NULL,
   `page` varchar(190) COLLATE utf8mb4_unicode_ci NOT NULL,
   `utm_source` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `utm_medium` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -276,7 +250,7 @@ CREATE TABLE `attribution_visits` (
   `referrer_host` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_attr_kind_created` (`kind`,`created_at`)
+  KEY `idx_attr_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -393,12 +367,6 @@ CREATE TABLE `bookings` (
   `deposit_amount` decimal(10,2) DEFAULT NULL,
   `amount_paid` decimal(10,2) NOT NULL DEFAULT '0.00',
   `payment_status` enum('pending','deposit_paid','fully_paid','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
-  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
-  `assigned_to` int DEFAULT NULL,
-  `assigned_at` datetime DEFAULT NULL,
-  `review_due_at` datetime DEFAULT NULL,
-  `escalated_at` datetime DEFAULT NULL,
-  `first_response_at` datetime DEFAULT NULL,
   `payment_method` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `paypal_order_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `confirmation_email_sent` tinyint(1) DEFAULT '0',
@@ -406,6 +374,12 @@ CREATE TABLE `bookings` (
   `reminder_sent_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
+  `assigned_to` int DEFAULT NULL,
+  `assigned_at` datetime DEFAULT NULL,
+  `review_due_at` datetime DEFAULT NULL,
+  `escalated_at` datetime DEFAULT NULL,
+  `first_response_at` datetime DEFAULT NULL,
   `level_preferences` json DEFAULT NULL,
   `utm_source` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `utm_medium` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -414,8 +388,6 @@ CREATE TABLE `bookings` (
   `utm_term` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `landing_page` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `referrer_host` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `afcon_interest` tinyint(1) NOT NULL DEFAULT '0',
-  `afcon_fixture_id` int DEFAULT NULL,
   `attribution_tracked` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `booking_ref` (`booking_ref`),
@@ -427,10 +399,9 @@ CREATE TABLE `bookings` (
   KEY `idx_bookings_created_at` (`created_at`),
   KEY `idx_bookings_payment_status` (`payment_status`),
   KEY `idx_travel_date` (`travel_date`),
-  KEY `fk_bookings_assigned_to` (`assigned_to`),
   KEY `idx_bookings_review` (`review_status`,`review_due_at`),
+  KEY `idx_bookings_assigned_to` (`assigned_to`),
   KEY `idx_attr_tracked_created` (`attribution_tracked`,`created_at`),
-  CONSTRAINT `fk_bookings_assigned_to` FOREIGN KEY (`assigned_to`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_itinerary` FOREIGN KEY (`itinerary_id`) REFERENCES `itineraries` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_package` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE SET NULL,
@@ -539,7 +510,6 @@ DROP TABLE IF EXISTS `custom_safari_requests`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `custom_safari_requests` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `request_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `customer_id` int DEFAULT NULL,
   `submitted_by_agent_id` int DEFAULT NULL,
   `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -557,11 +527,6 @@ CREATE TABLE `custom_safari_requests` (
   `destinations` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `status` enum('new','in_review','quoted','converted','closed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'new',
-  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
-  `assigned_to` int DEFAULT NULL,
-  `assigned_at` datetime DEFAULT NULL,
-  `review_due_at` datetime DEFAULT NULL,
-  `escalated_at` datetime DEFAULT NULL,
   `first_response_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `flexible_dates` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -573,6 +538,12 @@ CREATE TABLE `custom_safari_requests` (
   `accommodation_standard` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `total_budget` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `experiences` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
+  `assigned_to` int DEFAULT NULL,
+  `assigned_at` datetime DEFAULT NULL,
+  `review_due_at` datetime DEFAULT NULL,
+  `escalated_at` datetime DEFAULT NULL,
+  `request_ref` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `level_preferences` json DEFAULT NULL,
   `utm_source` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `utm_medium` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -581,19 +552,19 @@ CREATE TABLE `custom_safari_requests` (
   `utm_term` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `landing_page` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `referrer_host` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `afcon_interest` tinyint(1) NOT NULL DEFAULT '0',
-  `afcon_fixture_id` int DEFAULT NULL,
   `attribution_tracked` tinyint(1) NOT NULL DEFAULT '0',
+  `request_type` enum('custom','package_quote') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'custom',
+  `base_package_id` int DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_custom_request_ref` (`request_ref`),
   KEY `idx_customer_id` (`customer_id`),
   KEY `idx_submitted_by_agent` (`submitted_by_agent_id`),
-  KEY `fk_custom_s_assigned_to` (`assigned_to`),
   KEY `idx_custom_s_review` (`review_status`,`review_due_at`),
+  KEY `idx_custom_s_assigned_to` (`assigned_to`),
   KEY `idx_attr_tracked_created` (`attribution_tracked`,`created_at`),
+  KEY `idx_custom_s_type` (`request_type`,`created_at`),
   CONSTRAINT `fk_custom_requests_agent` FOREIGN KEY (`submitted_by_agent_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `fk_custom_requests_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `fk_custom_s_assigned_to` FOREIGN KEY (`assigned_to`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
+  CONSTRAINT `fk_custom_requests_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -777,10 +748,10 @@ DROP TABLE IF EXISTS `level_vehicle_map`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `level_vehicle_map` (
-  `level` enum('budget','midrange','highend','luxury','ultra_luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `vehicle_levels` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'standard',
-  `extras` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `status` enum('awaiting_confirmation','confirmed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'awaiting_confirmation',
+  `level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `vehicle_levels` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'standard',
+  `extras` text COLLATE utf8mb4_unicode_ci,
+  `status` enum('awaiting_confirmation','confirmed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'awaiting_confirmation',
   `updated_by` int DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`level`)
@@ -882,16 +853,13 @@ CREATE TABLE `quotation_approval_events` (
   `id` int NOT NULL AUTO_INCREMENT,
   `quotation_id` int NOT NULL,
   `version` int NOT NULL,
-  `action` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `action` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
   `actor_id` int DEFAULT NULL,
-  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `documents` json DEFAULT NULL,
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `documents` longtext COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `idx_qae_quotation` (`quotation_id`,`created_at`),
-  KEY `fk_qae_actor` (`actor_id`),
-  CONSTRAINT `fk_qae_actor` FOREIGN KEY (`actor_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `fk_qae_quotation` FOREIGN KEY (`quotation_id`) REFERENCES `quotations` (`id`) ON DELETE CASCADE
+  KEY `idx_qae_quotation` (`quotation_id`,`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -956,16 +924,6 @@ CREATE TABLE `quotations` (
   `balance_due` decimal(12,2) DEFAULT '0.00',
   `currency` varchar(5) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'USD',
   `status` enum('draft','sent','viewed','negotiating','accepted','declined','expired','converted') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `approval_status` enum('draft','awaiting_approval','changes_needed','approved') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `prepared_by` int DEFAULT NULL,
-  `submitted_at` datetime DEFAULT NULL,
-  `approved_by` int DEFAULT NULL,
-  `approved_at` datetime DEFAULT NULL,
-  `approved_version` int DEFAULT NULL,
-  `approval_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `self_approval_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
-  `last_sent_version` int DEFAULT NULL,
-  `is_legacy_approval` tinyint(1) NOT NULL DEFAULT '0',
   `valid_until` date DEFAULT NULL,
   `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
@@ -979,6 +937,16 @@ CREATE TABLE `quotations` (
   `view_count` int NOT NULL DEFAULT '0',
   `first_viewed_at` datetime DEFAULT NULL,
   `last_viewed_at` datetime DEFAULT NULL,
+  `approval_status` enum('draft','awaiting_approval','changes_needed','approved') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `prepared_by` int DEFAULT NULL,
+  `submitted_at` datetime DEFAULT NULL,
+  `approved_by` int DEFAULT NULL,
+  `approved_at` datetime DEFAULT NULL,
+  `approved_version` int DEFAULT NULL,
+  `approval_notes` text COLLATE utf8mb4_unicode_ci,
+  `self_approval_reason` text COLLATE utf8mb4_unicode_ci,
+  `last_sent_version` int DEFAULT NULL,
+  `is_legacy_approval` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `quote_ref` (`quote_ref`),
   UNIQUE KEY `public_token` (`public_token`),
@@ -993,10 +961,7 @@ CREATE TABLE `quotations` (
   KEY `fk_quotations_vehicle` (`vehicle_id`),
   KEY `fk_quotations_booking` (`booking_id`),
   KEY `fk_quotations_custom_request` (`custom_request_id`),
-  KEY `fk_quotations_prepared_by` (`prepared_by`),
-  KEY `fk_quotations_approved_by` (`approved_by`),
   KEY `idx_quotations_approval_status` (`approval_status`),
-  CONSTRAINT `fk_quotations_approved_by` FOREIGN KEY (`approved_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_created_by` FOREIGN KEY (`created_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_custom_request` FOREIGN KEY (`custom_request_id`) REFERENCES `custom_safari_requests` (`id`) ON DELETE SET NULL,
@@ -1004,7 +969,6 @@ CREATE TABLE `quotations` (
   CONSTRAINT `fk_quotations_itinerary` FOREIGN KEY (`itinerary_id`) REFERENCES `itineraries` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_lead` FOREIGN KEY (`lead_id`) REFERENCES `leads` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_package` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE SET NULL,
-  CONSTRAINT `fk_quotations_prepared_by` FOREIGN KEY (`prepared_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_vehicle` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicles` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

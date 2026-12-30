@@ -16,8 +16,9 @@
     // "leave blank if unsure") must not block the form; use required for that.
     min:       function (v, p) { return String(v).trim() === '' || parseFloat(v) >= parseFloat(p); },
     max:       function (v, p) { return String(v).trim() === '' || parseFloat(v) <= parseFloat(p); },
+    // An empty optional date passes; pair with required when a date is needed.
     future:    function (v) {
-      if (!v) return false;
+      if (!String(v).trim()) return true;
       var d = new Date(v); var t = new Date(); t.setHours(0,0,0,0);
       return d >= t;
     },

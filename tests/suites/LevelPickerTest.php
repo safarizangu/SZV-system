@@ -209,3 +209,12 @@ test('The picker is off by default', function () use ($db) {
     $db->exec("INSERT INTO settings (`key`, `value`) VALUES ('level_picker_enabled', '0')");
     assertFalse(LevelPicker::enabled($db));
 });
+
+test('"Start from a package" lists the package with its days, level and destinations', function () use ($db, $pkg, $parkA, $parkB, $parkC) {
+    $starts = array_column(BookingIntake::customStarts($db), null, 'id');
+    $s = $starts[(int)$pkg['id']] ?? null;
+    assertTrue($s !== null);
+    assertSame(4, $s['days']);
+    assertSame('midrange', $s['level']);
+    assertSame([$parkA, $parkB, $parkC], $s['parks']);
+});

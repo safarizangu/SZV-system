@@ -69,7 +69,7 @@ Optional: add `ANTHROPIC_API_KEY=` to .env to enable the Poster Maker's
 AI Caption feature (admin/poster_maker.php) — it degrades to a clear
 "not configured" message without one, nothing breaks either way.
 
-**December 2026 release (approval gate, level picker, AFCON 2027)**
+**December 2026 release (approval gate, level picker, quote requests)**
 
 1. **Back up first.** In phpMyAdmin: Export → Quick → SQL, and keep the file.
    Or over SSH: `mysqldump --single-transaction DBNAME > pre-dec2026.sql`.
@@ -80,8 +80,10 @@ AI Caption feature (admin/poster_maker.php) — it degrades to a clear
      approved (legacy), confirms paid bookings, gives admins
      "Approves quotes")
    - `sql/2026_12_level_picker.sql` (picker stays **off**)
-   - `sql/2026_12_afcon.sql` (no fixtures, no linked packages, notice off;
-     missing add-ons created inactive with no price)
+   - `sql/2026_12_visit_sources.sql` (UTM visit sources; replaces the
+     retired `2026_12_afcon.sql`, which must **not** be run)
+   - `sql/2026_12_quote_requests.sql` (quote requests and "start from a
+     package")
 
    Or run `php sql/migrate.php` (it applies whatever is not yet in
    `schema_migrations`; `--dry-run` lists them first).
@@ -96,16 +98,14 @@ AI Caption feature (admin/poster_maker.php) — it degrades to a clear
      who has **Approves quotes**.
    - **Settings → Level Picker**: confirm the mapping, then switch it on when
      ready.
-   - **Settings → AFCON 2027**: link packages, add fixtures, price the
-     add-ons, and confirm the host cities.
    - Settings with defaults: `review_deadline_hours` = 24,
-     `approval_small_booking_bypass` = 0, `level_picker_enabled` = 0,
-     `afcon_capacity_notice_on` = 0.
+     `approval_small_booking_bypass` = 0, `level_picker_enabled` = 0.
    - Optional `.env`: `PDF_STORAGE_DIR` (where versioned quotation PDFs are
      written, if `storage/uploads/quotations` is not writable).
-5. Smoke test: `/afcon-2027.php` loads; a test booking with an `example.test`
-   address shows "Request Received" and appears in the Review Queue with no
-   payment button; the quotation can be approved and sent.
+5. Smoke test: `/afcon-2027.php` forwards to Book Now; on Book Now, **Request
+   Quote** with an `example.test` address shows a reference and appears in
+   the Review Queue as a quote request; **Request Booking** shows "Request
+   Received" with no payment button; the quotation can be approved and sent.
 6. **Rollback**: upload the previous release's files. The database changes
    only add tables, columns and settings, so the old code keeps working with
    them. Do not drop them: they hold approval history and visit sources.

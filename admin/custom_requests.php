@@ -95,8 +95,10 @@ try {
 
     $rowStmt = $db->prepare(
         "SELECT custom_safari_requests.*, agent.full_name AS agent_name,
-                COALESCE(NULLIF(planner.full_name,''), planner.username) AS planner_name
+                COALESCE(NULLIF(planner.full_name,''), planner.username) AS planner_name,
+                basepkg.name AS base_package_name
          FROM custom_safari_requests
+         LEFT JOIN packages basepkg ON basepkg.id = custom_safari_requests.base_package_id
          LEFT JOIN admin_users agent ON agent.id = custom_safari_requests.submitted_by_agent_id
          LEFT JOIN admin_users planner ON planner.id = custom_safari_requests.assigned_to
          $whereSQL
@@ -205,6 +207,11 @@ ob_start();
       <strong style="font-size:.85rem"><?= htmlspecialchars($r['full_name']) ?></strong>
       <?php if (!empty($r['agent_name'])): ?>
       <span class="badge-status badge-status--blue" style="font-size:.58rem;margin-left:.3rem;vertical-align:middle" title="Submitted by agent <?= htmlspecialchars($r['agent_name']) ?>">Agent: <?= htmlspecialchars($r['agent_name']) ?></span>
+      <?php endif; ?>
+      <?php if (($r['request_type'] ?? '') === 'package_quote'): ?>
+      <span class="badge-status" style="font-size:.58rem;margin-left:.3rem;vertical-align:middle">Quote request<?= !empty($r['base_package_name']) ? ': ' . htmlspecialchars($r['base_package_name']) : '' ?></span>
+      <?php elseif (!empty($r['base_package_name'])): ?>
+      <span class="badge-status" style="font-size:.58rem;margin-left:.3rem;vertical-align:middle">From: <?= htmlspecialchars($r['base_package_name']) ?></span>
       <?php endif; ?>
       <br>
       <a href="mailto:<?= htmlspecialchars($r['email']) ?>" style="font-size:.72rem;color:var(--gray-500)"><?= htmlspecialchars($r['email']) ?></a><br>

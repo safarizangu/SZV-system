@@ -113,9 +113,17 @@ try {
 } catch (\Throwable $e) {
     error_log('[SZV Custom assign] ' . $e->getMessage());
 }
-// Visit source (UTM, from the session) and an AFCON match if it is an active fixture.
-\App\Services\Attribution::stamp($pdo, 'custom_safari_requests', (int)$id,
-    \App\Services\Attribution::fixtureId($pdo, $_POST['afcon_fixture_id'] ?? null));
+// Visit source (UTM, from the session).
+\App\Services\Attribution::stamp($pdo, 'custom_safari_requests', (int)$id);
+// "Start from a package": remember which one (active packages only).
+$basePkg = (int)($_POST['base_package_id'] ?? 0);
+if ($basePkg > 0) {
+    try {
+        $bp = $pdo->prepare("SELECT id FROM packages WHERE id = ? AND is_active = 1");
+        $bp->execute([$basePkg]);
+        if ($bp->fetchColumn()) $pdo->prepare("UPDATE custom_safari_requests SET base_package_id = ? WHERE id = ?")->execute([$basePkg, $id]);
+    } catch (\Throwable $e) { error_log('[SZV Custom base package] ' . $e->getMessage()); }
+}
 // Level picker preferences (optional). Only lodges that are active, at
 // the chosen level and in one of the chosen destinations are kept;
 // anything else the browser sent is ignored.

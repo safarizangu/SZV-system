@@ -60,9 +60,13 @@ if ($filter !== 'approve') {
     $mine = $filter === 'mine' ? ' AND c.assigned_to = ' . $myId : '';
     foreach ($db->query("
         SELECT 'custom_request' AS entity, c.id AS k, COALESCE(c.request_ref, CONCAT('#', c.id)) AS ref, c.full_name AS client,
-               'Custom safari' AS what, c.created_at, c.review_due_at, c.review_status, c.assigned_to, c.escalated_at,
+               CASE WHEN c.request_type = 'package_quote' THEN CONCAT('Quote request · ', COALESCE(bp.name, 'package'))
+                    WHEN bp.id IS NOT NULL THEN CONCAT('Custom safari (from ', bp.name, ')')
+                    ELSE 'Custom safari' END AS what,
+               c.request_type, c.created_at, c.review_due_at, c.review_status, c.assigned_to, c.escalated_at,
                q.id AS quote_id, q.quote_ref, q.approval_status, q.version
           FROM custom_safari_requests c
+          LEFT JOIN packages bp ON bp.id = c.base_package_id
           LEFT JOIN quotations q ON q.id = (SELECT MAX(id) FROM quotations WHERE custom_request_id = c.id)
          WHERE c.review_status IN $open AND c.status NOT IN ('closed','converted') $mine")->fetchAll(\PDO::FETCH_ASSOC) as $r) $rows[] = $r;
 }
@@ -128,7 +132,7 @@ ob_start();
             : ($r['entity'] === 'custom_request' ? 'custom_requests.php?search=' . rawurlencode($r['ref']) : 'quotation_new.php?id=' . (int)$r['k']);
     ?>
     <tr>
-      <td><a href="<?= $e($link) ?>" style="font-weight:700"><?= $e($r['ref']) ?></a><br><span style="font-size:.7rem;color:var(--gray-500)"><?= $e(['booking' => 'Booking', 'custom_request' => 'Custom request', 'quotation' => 'Quotation'][$r['entity']]) ?> · <?= $e($r['what']) ?></span></td>
+      <td><a href="<?= $e($link) ?>" style="font-weight:700"><?= $e($r['ref']) ?></a><br><span style="font-size:.7rem;color:var(--gray-500)"><?php if (($r['request_type'] ?? '') === 'package_quote'): ?><?= $e($r['what']) ?><?php else: ?><?= $e(['booking' => 'Booking', 'custom_request' => 'Custom request', 'quotation' => 'Quotation'][$r['entity']]) ?> · <?= $e($r['what']) ?><?php endif; ?></span></td>
       <td><?= $e($r['client']) ?></td>
       <td style="font-size:.78rem;white-space:nowrap"><?= $e(date('d M H:i', strtotime($r['created_at']))) ?></td>
       <td style="font-size:.78rem;white-space:nowrap<?= $overdue ? ';color:var(--red,#991b1b);font-weight:700' : '' ?>">

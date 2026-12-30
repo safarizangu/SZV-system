@@ -138,7 +138,7 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
         ['dashboard_customer_experience.php', 'Customer Experience', 'star', ''],
         ['reviews.php',          'Reviews',          'star', ''],
         ['dashboard_sales.php',  'Sales &amp; Pipeline', 'analytics', ''],
-        ['kpi_afcon.php',        'Visit Sources',    'analytics', ''],
+        ['visit_sources.php',    'Visit Sources',    'analytics', ''],
       ],
       'Agent' => [
         ['dashboard_agents.php', 'Agent Performance','target', ''],
@@ -151,7 +151,6 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
       'Settings' => [
         ['settings.php',          'General',          'moon', ''],
         ['level_settings.php',    'Level Picker',     'accommodations', ''],
-        ['afcon.php',             'AFCON 2027',       'calendar', ''],
         ['currency_rates.php',   'Currencies',       'currency', ''],
         ['users.php',             'Users',            'users', ''],
         ['activity_log.php',      'Activity Log',     'clock', ''],

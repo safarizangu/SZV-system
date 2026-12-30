@@ -149,6 +149,25 @@ if (\App\Services\LevelPicker::enabled($pdo) || (\App\Services\LevelPicker::prev
     }
 }
 
+// Request Quote (no booking yet) or Request Booking: which button was pressed.
+if (($_POST['intent'] ?? '') === 'quote') {
+    try {
+        $q = \App\Services\BookingIntake::createQuoteRequest($pdo, $package, $data, $intakeOpt);
+    } catch (\Throwable $e) {
+        error_log('[SZV Quote request] ' . $e->getMessage());
+        respond(['success' => false, 'message' => 'Your request could not be saved. Please try again or WhatsApp us.']);
+    }
+    \App\Services\Attribution::stamp($pdo, 'custom_safari_requests', (int)$q['request_id']);
+    respond([
+        'success'          => true,
+        'request_ref'      => $q['request_ref'],
+        'estimate_total'   => $q['total'],
+        'estimate_partial' => $q['estimate_partial'],
+        'message'          => 'Quote request received. Your reference is ' . $q['request_ref'] . '. A safari planner will check it and email you a confirmed quotation within '
+                              . \App\Services\PlannerAssignment::deadlineHours() . ' hours. Nothing is booked or payable until you accept it.',
+    ]);
+}
+
 try {
     $result = \App\Services\BookingIntake::createFromPackage($pdo, $package, $data, $intakeOpt);
 } catch (\Throwable $e) {
@@ -156,10 +175,8 @@ try {
     respond(['success' => false, 'message' => 'Your request could not be saved. Please try again or WhatsApp us.']);
 }
 $ref = $result['booking_ref'];
-// Visit source (UTM, from the session, never from the form) and an
-// AFCON match, only if it is an active fixture.
-\App\Services\Attribution::stamp($pdo, 'bookings', (int)$result['booking_id'],
-    \App\Services\Attribution::fixtureId($pdo, $_POST['afcon_fixture_id'] ?? null));
+// Visit source (UTM, from the session, never from the form).
+\App\Services\Attribution::stamp($pdo, 'bookings', (int)$result['booking_id']);
 
 // One-time flash so confirmation.php (next page, same browser) can show
 // the Track Booking password in case the email is delayed.

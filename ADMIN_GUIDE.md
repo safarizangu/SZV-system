@@ -29,7 +29,7 @@
 21. [Cron Jobs & Automation](#21-cron-jobs--automation)
 22. [New Since September 2026](#22-new-since-september-2026)
 22a. [New Since October 2026](#22a-new-since-october-2026)
-22b. [New Since December 2026: approval, planners, level picker, AFCON 2027](#22b-new-since-december-2026-approval-planners-level-picker-afcon-2027)
+22b. [New Since December 2026: approval, planners, level picker, quotes](#22b-new-since-december-2026-approval-planners-level-picker-quotes)
 23. [Common Workflows](#23-common-workflows)
 24. [Security Notes](#24-security-notes)
 25. [Troubleshooting](#25-troubleshooting)
@@ -571,7 +571,7 @@ temporarily locking that visitor out), and Supplier Contract Max Size
 
 ---
 
-## 22b. New Since December 2026: approval, planners, level picker, AFCON 2027
+## 22b. New Since December 2026: approval, planners, level picker, quotes
 
 ### Nothing reaches a traveller until it is approved
 
@@ -619,28 +619,37 @@ temporarily locking that visitor out), and Supplier Contract Max Size
   "Traveller's preferences", and the draft quotation is pre-filled from it.
 - Final lodges are always confirmed by the team ("or similar if one is full").
 
-### AFCON 2027 page
+### Book Now: Request Quote or Request Booking
 
-**Settings → AFCON 2027** controls `/afcon-2027.php`. The page shows only what
-you enter here:
-- **Packages**: up to three. No package means no prices, only "Tell us your
-  dates".
-- **Matches**: add confirmed fixtures only (19 June to 17 July 2027). The
-  match-day picker stays hidden until there is at least one. Hide a match
-  rather than delete it once someone has chosen it.
-- **Add-ons**: balloon, Maasai visit, yacht, skydiving and scuba were created
-  **inactive with no price** where they did not exist. Price them and switch
-  them on in **Activities**. A price of 0 shows "Price on request".
-- **Host cities**: seeded from public reporting. Please confirm them.
-- **Reel**: a video file on this site plays on the page. Any other https link
-  becomes a "Watch our reel" button.
-- **Limited-capacity notice**: off by default. Turn it on only when it is true.
+The Book Now form has two buttons. Both go to the **Review Queue** with a
+planner and a deadline, and the traveller sees nothing until the team approves
+and sends it.
+- **Request Quote** (on top): creates a **quote request** only. There is no
+  booking, no booking reference, no track password and no deposit step. In the
+  Review Queue and on **Requests** it shows as "Quote request · package name",
+  with a draft quotation already built from the package. When the traveller
+  accepts the sent quotation, it becomes a booking as usual.
+- **Request Booking**: works as before. It creates a booking held for review,
+  with a draft quotation.
+
+### Customize a safari: from scratch or from a package
+
+The custom form starts with **Start from scratch** or **Start from a
+package**. Choosing a package fills in its destinations, number of days and
+accommodation level; the traveller can change all of it. The request shows
+"Custom safari (from package name)" in the Review Queue and a "From:" label
+on **Requests**. The **Customize This Safari** button on each package opens
+the form with that package already chosen.
+
+The old `/afcon-2027.php` address now forwards to Book Now, keeping any
+tracking tags, so links already posted still work.
 
 ### Visit sources (UTM) and KPIs
 
 - Use the tagged links in `docs/social-links.md` for every post.
-- **Analytics → Visit Sources**: visits, AFCON page views, requests, quotes sent
-  and deposits by source, for any date range, with a CSV download.
+- **Analytics → Visit Sources**: visits, bookings, quote requests, custom
+  requests, quotes sent and deposits by source, for any date range, with a CSV
+  download.
 - Only bookings and requests made after this release are counted. Small
   numbers show "Not enough data" rather than a misleading rate.
 

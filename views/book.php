@@ -20,11 +20,10 @@ try {
         $pkgMap[$p["slug"]] = $p;
     }
     unset($p);
-    // AFCON 2027 page links here with ?package_id= and ?match= (an active fixture only).
+    // Links from package pages use ?package_id=.
     $prePkgId = empty($quoteData) ? (int)($_GET['package_id'] ?? 0) : 0;
-    $afconMatch = \App\Services\Afcon::fixture($db, $_GET['match'] ?? null);
 } catch (\Exception $e) {
-    $prePkgId = 0; $afconMatch = null;
+    $prePkgId = 0;
     $packages = []; $pkgMap = [];
     error_log("[view] " . $e->getMessage());
 }
@@ -72,13 +71,6 @@ try {
           <input type="hidden" name="_csrf" value="<?= generateCsrfToken() ?>">
           <input type="hidden" name="travelers" id="travelers-hidden" value="">
           <input type="hidden" name="package_name" id="package-name-hidden">
-          <?php if (!empty($afconMatch)): ?>
-          <input type="hidden" name="afcon_fixture_id" value="<?= (int)$afconMatch['id'] ?>">
-          <p class="form-group" style="font-size:.85rem;border-left:2px solid var(--black);padding-left:.75rem">
-            <strong>AFCON 2027 match:</strong> <?= htmlspecialchars(\App\Services\Afcon::fixtureLabel($afconMatch)) ?>.
-            Your planner will build the safari around it.
-          </p>
-          <?php endif; ?>
           <div class="hp-field" aria-hidden="true">
             <label for="bk-website">Website</label>
             <input type="text" id="bk-website" name="website" tabindex="-1" autocomplete="off">
@@ -319,10 +311,19 @@ try {
             </p>
           </div>
 
-          <button type="submit" class="btn-sz-dark" id="booking-submit"
-                  style="width:100%;justify-content:center;padding:1.1rem;font-size:.78rem;letter-spacing:.1em">
-            Request Booking &rarr;
-          </button>
+          <div class="bk-actions">
+            <button type="submit" name="intent" value="quote" class="btn-sz-outline" id="quote-submit"
+                    style="width:100%;justify-content:center;padding:1.1rem;font-size:.78rem;letter-spacing:.1em">
+              Request Quote &rarr;
+            </button>
+            <p class="bk-action-note">Get a checked quotation first. Nothing is booked.</p>
+            <button type="submit" name="intent" value="booking" class="btn-sz-dark" id="booking-submit"
+                    style="width:100%;justify-content:center;padding:1.1rem;font-size:.78rem;letter-spacing:.1em">
+              Request Booking &rarr;
+            </button>
+            <p class="bk-action-note">Hold these dates now. Your planner confirms the booking.</p>
+          </div>
+          <p style="font-size:.78rem;text-align:center;margin-top:.5rem;line-height:1.6">Both are reviewed personally by a planner within <?= (int)\App\Services\PlannerAssignment::deadlineHours() ?> hours, and you see the approved quotation before paying anything.</p>
           <p style="font-size:.7rem;color:#9ca3af;text-align:center;margin-top:.65rem;line-height:1.6">
             By submitting you agree to our
           <a href="<?= BASE_PATH ?>/terms.php" style="color:#9ca3af;text-decoration:underline">Booking Terms &amp; Conditions</a>

@@ -254,7 +254,7 @@ try {
                data-pkg-id="<?= $pkg['id'] ?>">
               Book This Safari
             </a>
-            <a href="<?= BASE_PATH ?>/#customize" class="btn-sz-outline w-100 justify-content-center" style="font-size:.65rem">Customize This Package</a>
+            <a href="<?= BASE_PATH ?>/?from_package=<?= (int)$pkg['id'] ?>#customize" class="btn-sz-outline w-100 justify-content-center" style="font-size:.65rem">Customize This Safari</a>
 
             <div class="mt-3 pt-3" style="border-top:1px solid var(--gray-2)">
               <p style="font-size:.72rem;color:var(--black);text-align:center;font-weight:500">Questions? <a href="https://wa.me/<?= WHATSAPP_NUMBER ?>" target="_blank" style="color:var(--black);font-weight:500">Chat on WhatsApp</a></p>

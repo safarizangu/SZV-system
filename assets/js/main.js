@@ -134,29 +134,38 @@ const bookingForm = document.querySelector('#booking-form');
 if (bookingForm) {
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btn    = bookingForm.querySelector('[type="submit"]');
+    // Request Quote or Request Booking: send which one was pressed.
+    const btn    = (e.submitter && e.submitter.type === 'submit') ? e.submitter : (bookingForm.querySelector('#booking-submit') || bookingForm.querySelector('[type="submit"]'));
     const msgEl  = bookingForm.querySelector('.form-message');
     const orig   = btn.innerHTML;
-    btn.disabled = true;
+    const all    = bookingForm.querySelectorAll('[type="submit"]');
+    all.forEach(b => { b.disabled = true; });
     btn.innerHTML = '<span class="spinner"></span>Processing…';
+    const fd = new FormData(bookingForm);
+    if (btn.name) fd.set(btn.name, btn.value);
 
     try {
       const res  = await fetch(bookingForm.dataset.action || 'api/book.php', {
         method: 'POST',
-        body: new FormData(bookingForm),
+        body: fd,
       });
       const data = await res.json();
 
       if (data.success && data.redirect) {
         window.location.href = data.redirect;
+      } else if (data.success) {
+        // Quote request saved: keep the buttons off so it is not sent twice.
+        showMsg(msgEl, data.message, 'success');
+        btn.innerHTML = 'Sent ✓';
+        msgEl && msgEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
-        showMsg(msgEl, data.message, data.success ? 'success' : 'error');
-        btn.disabled = false;
+        showMsg(msgEl, data.message, 'error');
+        all.forEach(b => { b.disabled = false; });
         btn.innerHTML = orig;
       }
     } catch {
       showMsg(msgEl, 'Network error. Please try again.', 'error');
-      btn.disabled = false;
+      all.forEach(b => { b.disabled = false; });
       btn.innerHTML = orig;
     }
   });

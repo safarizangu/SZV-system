@@ -36,7 +36,6 @@
           <li><a href="<?= BASE_PATH ?>/packages.php#luxury-safari">Luxury Safari</a></li>
           <li><a href="<?= BASE_PATH ?>/packages.php#safari-zanzibar">Safari + Zanzibar</a></li>
           <li><a href="<?= BASE_PATH ?>/packages.php#cultural-safari">Cultural Safari</a></li>
-          <li><a href="<?= BASE_PATH ?>/afcon-2027.php">AFCON 2027 &amp; Safari</a></li>
           <li><a href="<?= BASE_PATH ?>/#customize">Design My Safari</a></li>
         </ul>
       </div>

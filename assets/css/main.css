@@ -3169,28 +3169,16 @@ iframe[title*="Safari Zangu"] {
 .lp-extras { margin: .25rem 0 .5rem 1.1rem; font-size: .78rem; }
 @media (max-width: 400px) { .lp-cards { grid-template-columns: repeat(2, 1fr); } }
 
-/* ── AFCON 2027 page (public/afcon-2027.php) ─────────────────── */
-.af-notice { border: 1px solid var(--black); padding: .9rem 1.1rem; font-size: .9rem; font-weight: 500; max-width: 780px; }
-.af-reel video { width: 100%; max-width: 420px; aspect-ratio: 9 / 16; background: var(--black); display: block; }
-.af-match-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; max-width: 780px; }
-.af-match-form .form-label { flex-basis: 100%; margin: 0; }
-.af-match-form select { flex: 1 1 260px; min-width: 0; }
-.af-chosen { margin-top: 1rem; font-size: .9rem; }
-.af-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 1.25rem; }
-.af-card { border: 1px solid var(--black); padding: 1.5rem; display: flex; flex-direction: column; gap: .6rem; }
-.af-card h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; margin: 0; }
-.af-card p { font-size: .88rem; line-height: 1.7; margin: 0; }
-.af-card .af-meta { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
-.af-card .af-price { font-weight: 600; margin-top: auto; }
-.af-card .btn-sz-outline { align-self: flex-start; }
-.af-cities { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: .75rem; }
-.af-cities li { border-top: 1px solid var(--black); padding-top: .6rem; display: flex; flex-direction: column; }
-.af-cities strong { font-family: var(--font-display); font-weight: 500; font-size: 1.1rem; }
-.af-cities span { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
-.af-addons { list-style: none; padding: 0; margin: 0; max-width: 780px; }
-.af-addons li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--gray-2, #e5e5e5); }
-.af-addon-name { font-weight: 500; }
-.af-addon-price { font-size: .85rem; }
-.af-addon-desc { flex-basis: 100%; font-size: .82rem; line-height: 1.6; }
-.af-card a:focus-visible, .af-match-form :focus-visible, .af-reel a:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Book Now: Request Quote above Request Booking */
+.bk-actions { display: grid; gap: .35rem; }
+.bk-action-note { font-size: .74rem; text-align: center; margin: 0 0 .6rem; }
+/* Customize a safari: start from scratch or from a package */
+.cs-start { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
+.cs-start-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .6rem; margin-bottom: .75rem; }
+.cs-start-opt { position: relative; display: flex; gap: .6rem; align-items: flex-start; padding: .8rem .9rem; border: 1.5px solid var(--gray-2); background: #fff; cursor: pointer; }
+.cs-start-opt input { margin: .2rem 0 0; accent-color: var(--black); }
+.cs-start-opt span { display: flex; flex-direction: column; gap: .15rem; font-size: .85rem; }
+.cs-start-opt small { font-size: .74rem; }
+.cs-start-opt:has(input:checked) { border-color: var(--black); }
+.cs-start-opt:has(input:focus-visible) { outline: 2px solid var(--black); outline-offset: 2px; }

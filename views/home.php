@@ -389,21 +389,39 @@ try {
       <!-- ── Right: form ────────────────────────────────── -->
       <div class="fade-in fade-in-delay-1">
         <form id="custom-safari-form" data-validate-form novalidate>
-          <?php
-          $__afconMatch = null;
-          try { $__afconMatch = \App\Services\Afcon::fixture(\App\Models\Database::getInstance(), $_GET['match'] ?? null); } catch (\Throwable $e) {}
-          if ($__afconMatch): ?>
-          <input type="hidden" name="afcon_fixture_id" value="<?= (int)$__afconMatch['id'] ?>">
-          <p style="font-size:.85rem;border-left:2px solid var(--black);padding-left:.75rem;margin-bottom:1rem">
-            <strong>AFCON 2027 match:</strong> <?= htmlspecialchars(\App\Services\Afcon::fixtureLabel($__afconMatch)) ?>.
-            Your planner will build the safari around it.
-          </p>
-          <?php endif; ?>
           <input type="hidden" name="_csrf" value="<?= generateCsrfToken() ?>">
           <div class="hp-field" aria-hidden="true">
             <label for="cs-website">Website</label>
             <input type="text" id="cs-website" name="website" tabindex="-1" autocomplete="off">
           </div>
+
+          <?php
+          // Start from scratch, or from a package: the package only pre-fills
+          // destinations, days and level; everything stays editable.
+          $__starts = [];
+          try { $__starts = \App\Services\BookingIntake::customStarts(\App\Models\Database::getInstance()); } catch (\Throwable $e) { error_log('[home.php starts] ' . $e->getMessage()); }
+          $__fromPkg = (int)($_GET['from_package'] ?? 0);
+          if (!in_array($__fromPkg, array_column($__starts, 'id'), true)) $__fromPkg = 0;
+          if ($__starts): ?>
+          <fieldset class="sz-form-section cs-start" id="cs-start">
+            <legend class="sz-form-section-title">How would you like to start?</legend>
+            <div class="cs-start-opts">
+              <label class="cs-start-opt"><input type="radio" name="start_mode" value="scratch" <?= $__fromPkg ? '' : 'checked' ?>><span><strong>Start from scratch</strong><small>Choose every destination yourself.</small></span></label>
+              <label class="cs-start-opt"><input type="radio" name="start_mode" value="package" <?= $__fromPkg ? 'checked' : '' ?>><span><strong>Start from a package</strong><small>Begin with one of our safaris, then change anything.</small></span></label>
+            </div>
+            <div class="form-group" id="cs-start-pkg-wrap" <?= $__fromPkg ? '' : 'hidden' ?>>
+              <label class="form-label" for="cs-start-pkg">Package to start from</label>
+              <select id="cs-start-pkg" name="base_package_id" class="form-control-sz" <?= $__fromPkg ? '' : 'disabled' ?>>
+                <option value="">— Select a package —</option>
+                <?php foreach ($__starts as $__s): ?>
+                <option value="<?= (int)$__s['id'] ?>" <?= $__s['id'] === $__fromPkg ? 'selected' : '' ?>><?= htmlspecialchars($__s['name']) ?> · <?= (int)$__s['days'] ?> days</option>
+                <?php endforeach; ?>
+              </select>
+              <p class="lp-note" id="cs-start-note" aria-live="polite"></p>
+            </div>
+          </fieldset>
+          <script type="application/json" id="cs-start-data"><?= json_encode(array_column($__starts, null, 'id'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+          <?php endif; ?>
 
           <!-- 01 About You -->
           <div class="sz-form-section">
@@ -1081,6 +1099,21 @@ try {
     updateCount();
   };
 
+  // Pre-fill from a package start (keys are park_fees.park_key values).
+  window._csSetDestsByKeys = function (keys) {
+    selected = {};
+    document.querySelectorAll('.dest-modal-card').forEach(function (c) {
+      var on = keys.indexOf(c.getAttribute('data-key')) !== -1;
+      if (on) selected[c.dataset.name] = true;
+      c.classList.toggle('selected', on);
+    });
+    renderChips();
+    renderHiddenInputs();
+    updateTrigger();
+    updateCount();
+    if (errorEl && keys.length) errorEl.style.display = 'none';
+  };
+
   // ── Open ─────────────────────────────────────────────────
   window.openDestModal = function () {
     if (!overlay) return;
@@ -1245,6 +1278,44 @@ try {
     }, true);
   }
 
+})();
+</script>
+
+<script>
+// Customize a safari: start from scratch or from a package.
+(function () {
+  var box = document.getElementById('cs-start');
+  var dataEl = document.getElementById('cs-start-data');
+  if (!box || !dataEl) return;
+  var data = {};
+  try { data = JSON.parse(dataEl.textContent) || {}; } catch (e) {}
+  var wrap = document.getElementById('cs-start-pkg-wrap');
+  var sel = document.getElementById('cs-start-pkg');
+  var note = document.getElementById('cs-start-note');
+  function apply() {
+    var p = data[sel.value];
+    if (!p) { note.textContent = ''; return; }
+    var dur = document.getElementById('cs-dur');
+    var acc = document.getElementById('cs-acc');
+    if (dur && p.days) dur.value = p.days;
+    if (acc && p.level) { acc.value = p.level; acc.dispatchEvent(new Event('change')); }
+    if (window._csSetDestsByKeys) window._csSetDestsByKeys(p.parks || []);
+    note.textContent = 'Filled in from ' + p.name + ': ' + (p.parks.length ? p.parks.length + ' destination' + (p.parks.length === 1 ? '' : 's') + ', ' : '')
+      + p.days + ' days. Change anything below.';
+  }
+  function mode() {
+    var pkg = box.querySelector('input[name="start_mode"]:checked');
+    var on = pkg && pkg.value === 'package';
+    wrap.hidden = !on;
+    sel.disabled = !on;
+    if (on) { if (sel.value) apply(); }
+    else note.textContent = '';
+  }
+  box.querySelectorAll('input[name="start_mode"]').forEach(function (r) { r.addEventListener('change', mode); });
+  sel.addEventListener('change', apply);
+  var f = box.closest('form');
+  if (f) f.addEventListener('reset', function () { setTimeout(function () { mode(); if (!sel.value) note.textContent = ''; }, 0); });
+  if (sel.value && !sel.disabled) apply();
 })();
 </script>
 
