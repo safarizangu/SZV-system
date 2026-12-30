@@ -75,6 +75,9 @@ AI Caption feature (admin/poster_maker.php) — it degrades to a clear
    Or over SSH: `mysqldump --single-transaction DBNAME > pre-dec2026.sql`.
 2. Run these files **in this order**. Each one is idempotent: a second run
    changes nothing.
+   - `sql/2026_12_restore_keys.sql` (primary keys, AUTO_INCREMENT and
+     unique keys, where an import left them out; its last two queries
+     should return no rows)
    - `sql/2026_12_repair_skipped_first_statements.sql`
    - `sql/2026_12_approval_gate.sql` (marks quotations already sent as
      approved (legacy), confirms paid bookings, gives admins
@@ -86,7 +89,9 @@ AI Caption feature (admin/poster_maker.php) — it degrades to a clear
      package")
 
    Or run `php sql/migrate.php` (it applies whatever is not yet in
-   `schema_migrations`; `--dry-run` lists them first).
+   `schema_migrations`; `--dry-run` lists them first). Not on a database
+   whose `schema_migrations` is nearly empty (production lists only 3
+   files): it would replay every older migration.
    Run the migrations **before** uploading the new code: the admin sidebar
    and the public pages read the new columns.
    Database: MySQL 8, or MariaDB 10.6 or later (the escalation cron uses
