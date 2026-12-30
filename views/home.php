@@ -389,6 +389,16 @@ try {
       <!-- ── Right: form ────────────────────────────────── -->
       <div class="fade-in fade-in-delay-1">
         <form id="custom-safari-form" data-validate-form novalidate>
+          <?php
+          $__afconMatch = null;
+          try { $__afconMatch = \App\Services\Afcon::fixture(\App\Models\Database::getInstance(), $_GET['match'] ?? null); } catch (\Throwable $e) {}
+          if ($__afconMatch): ?>
+          <input type="hidden" name="afcon_fixture_id" value="<?= (int)$__afconMatch['id'] ?>">
+          <p style="font-size:.85rem;border-left:2px solid var(--black);padding-left:.75rem;margin-bottom:1rem">
+            <strong>AFCON 2027 match:</strong> <?= htmlspecialchars(\App\Services\Afcon::fixtureLabel($__afconMatch)) ?>.
+            Your planner will build the safari around it.
+          </p>
+          <?php endif; ?>
           <input type="hidden" name="_csrf" value="<?= generateCsrfToken() ?>">
           <div class="hp-field" aria-hidden="true">
             <label for="cs-website">Website</label>

@@ -175,6 +175,9 @@ if (session_status() === PHP_SESSION_NONE) {
     ]);
     session_start();
 }
+// Visit source (UTM) for public pages: stored in the session so it
+// survives redirects; see App\Services\Attribution.
+\App\Services\Attribution::capture();
 if (php_sapi_name() !== 'cli' && !headers_sent()) {
     $__szvScript = $_SERVER['SCRIPT_NAME'] ?? '';
     $__szvCacheablePages = ['/index.php', '/about.php', '/packages.php', '/privacy-policy.php', '/sustainability.php', '/terms.php'];

@@ -156,6 +156,10 @@ try {
     respond(['success' => false, 'message' => 'Your request could not be saved. Please try again or WhatsApp us.']);
 }
 $ref = $result['booking_ref'];
+// Visit source (UTM, from the session, never from the form) and an
+// AFCON match, only if it is an active fixture.
+\App\Services\Attribution::stamp($pdo, 'bookings', (int)$result['booking_id'],
+    \App\Services\Attribution::fixtureId($pdo, $_POST['afcon_fixture_id'] ?? null));
 
 // One-time flash so confirmation.php (next page, same browser) can show
 // the Track Booking password in case the email is delayed.

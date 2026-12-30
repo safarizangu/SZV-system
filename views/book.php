@@ -20,7 +20,11 @@ try {
         $pkgMap[$p["slug"]] = $p;
     }
     unset($p);
+    // AFCON 2027 page links here with ?package_id= and ?match= (an active fixture only).
+    $prePkgId = empty($quoteData) ? (int)($_GET['package_id'] ?? 0) : 0;
+    $afconMatch = \App\Services\Afcon::fixture($db, $_GET['match'] ?? null);
 } catch (\Exception $e) {
+    $prePkgId = 0; $afconMatch = null;
     $packages = []; $pkgMap = [];
     error_log("[view] " . $e->getMessage());
 }
@@ -68,6 +72,13 @@ try {
           <input type="hidden" name="_csrf" value="<?= generateCsrfToken() ?>">
           <input type="hidden" name="travelers" id="travelers-hidden" value="">
           <input type="hidden" name="package_name" id="package-name-hidden">
+          <?php if (!empty($afconMatch)): ?>
+          <input type="hidden" name="afcon_fixture_id" value="<?= (int)$afconMatch['id'] ?>">
+          <p class="form-group" style="font-size:.85rem;border-left:2px solid var(--black);padding-left:.75rem">
+            <strong>AFCON 2027 match:</strong> <?= htmlspecialchars(\App\Services\Afcon::fixtureLabel($afconMatch)) ?>.
+            Your planner will build the safari around it.
+          </p>
+          <?php endif; ?>
           <div class="hp-field" aria-hidden="true">
             <label for="bk-website">Website</label>
             <input type="text" id="bk-website" name="website" tabindex="-1" autocomplete="off">
@@ -156,7 +167,7 @@ try {
                   data-slug="<?= htmlspecialchars($pkg['slug']) ?>"
                   data-acc="<?= htmlspecialchars(strtolower($pkg['accommodation_level'] ?? 'midrange')) ?>"
                   data-acc-label="<?= htmlspecialchars($pkg['accommodation_level'] ?? 'Mid-Range') ?>"
-                  <?= (!empty($quoteData['package_name']) && $pkg['name']===$quoteData['package_name']) ? 'selected' : '' ?>>
+                  <?= ((!empty($quoteData['package_name']) && $pkg['name']===$quoteData['package_name']) || ($prePkgId && (int)$pkg['id'] === $prePkgId)) ? 'selected' : '' ?>>
                   <?= htmlspecialchars($pkg['name']) ?> — <?= (int)$pkg['duration_days'] ?> Days
                 </option>
                 <?php endforeach; ?>

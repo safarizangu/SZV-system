@@ -113,6 +113,9 @@ try {
 } catch (\Throwable $e) {
     error_log('[SZV Custom assign] ' . $e->getMessage());
 }
+// Visit source (UTM, from the session) and an AFCON match if it is an active fixture.
+\App\Services\Attribution::stamp($pdo, 'custom_safari_requests', (int)$id,
+    \App\Services\Attribution::fixtureId($pdo, $_POST['afcon_fixture_id'] ?? null));
 // Level picker preferences (optional). Only lodges that are active, at
 // the chosen level and in one of the chosen destinations are kept;
 // anything else the browser sent is ignored.

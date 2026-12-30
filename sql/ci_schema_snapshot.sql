@@ -166,6 +166,31 @@ CREATE TABLE `admin_users` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `afcon_fixtures`
+--
+
+DROP TABLE IF EXISTS `afcon_fixtures`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `afcon_fixtures` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `match_date` date NOT NULL,
+  `kickoff_time` time DEFAULT NULL,
+  `home_team` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `away_team` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `stage` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `city` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `venue` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_by` int DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_afcon_fixture_date` (`is_active`,`match_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `agent_targets`
 --
 
@@ -229,6 +254,29 @@ CREATE TABLE `analytics_events_archive` (
   PRIMARY KEY (`id`),
   KEY `idx_analytics_event_created` (`event_name`,`created_at`),
   KEY `idx_analytics_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `attribution_visits`
+--
+
+DROP TABLE IF EXISTS `attribution_visits`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `attribution_visits` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `kind` enum('landing','afcon_view') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `page` varchar(190) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `utm_source` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_medium` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_campaign` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_content` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_term` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `referrer_host` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_attr_kind_created` (`kind`,`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -359,6 +407,16 @@ CREATE TABLE `bookings` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `level_preferences` json DEFAULT NULL,
+  `utm_source` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_medium` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_campaign` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_content` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_term` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `landing_page` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `referrer_host` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `afcon_interest` tinyint(1) NOT NULL DEFAULT '0',
+  `afcon_fixture_id` int DEFAULT NULL,
+  `attribution_tracked` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `booking_ref` (`booking_ref`),
   KEY `idx_ref_travel_date` (`booking_ref`,`travel_date`),
@@ -371,6 +429,7 @@ CREATE TABLE `bookings` (
   KEY `idx_travel_date` (`travel_date`),
   KEY `fk_bookings_assigned_to` (`assigned_to`),
   KEY `idx_bookings_review` (`review_status`,`review_due_at`),
+  KEY `idx_attr_tracked_created` (`attribution_tracked`,`created_at`),
   CONSTRAINT `fk_bookings_assigned_to` FOREIGN KEY (`assigned_to`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_itinerary` FOREIGN KEY (`itinerary_id`) REFERENCES `itineraries` (`id`) ON DELETE SET NULL,
@@ -515,12 +574,23 @@ CREATE TABLE `custom_safari_requests` (
   `total_budget` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `experiences` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `level_preferences` json DEFAULT NULL,
+  `utm_source` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_medium` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_campaign` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_content` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `utm_term` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `landing_page` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `referrer_host` varchar(190) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `afcon_interest` tinyint(1) NOT NULL DEFAULT '0',
+  `afcon_fixture_id` int DEFAULT NULL,
+  `attribution_tracked` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_custom_request_ref` (`request_ref`),
   KEY `idx_customer_id` (`customer_id`),
   KEY `idx_submitted_by_agent` (`submitted_by_agent_id`),
   KEY `fk_custom_s_assigned_to` (`assigned_to`),
   KEY `idx_custom_s_review` (`review_status`,`review_due_at`),
+  KEY `idx_attr_tracked_created` (`attribution_tracked`,`created_at`),
   CONSTRAINT `fk_custom_requests_agent` FOREIGN KEY (`submitted_by_agent_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_custom_requests_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_custom_s_assigned_to` FOREIGN KEY (`assigned_to`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
@@ -707,10 +777,10 @@ DROP TABLE IF EXISTS `level_vehicle_map`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `level_vehicle_map` (
-  `level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci NOT NULL,
-  `vehicle_levels` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'standard',
-  `extras` text COLLATE utf8mb4_unicode_ci,
-  `status` enum('awaiting_confirmation','confirmed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'awaiting_confirmation',
+  `level` enum('budget','midrange','highend','luxury','ultra_luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `vehicle_levels` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'standard',
+  `extras` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `status` enum('awaiting_confirmation','confirmed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'awaiting_confirmation',
   `updated_by` int DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`level`)
