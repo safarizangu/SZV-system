@@ -52,7 +52,12 @@ class CustomSafariRequest
             'airport_pickup'          => !empty($data['airport_pickup']) ? 1 : 0,
             'start_date'              => $data['start_date']              ?? null,
             'duration_days'           => $data['duration_days']           ?? null,
-            'destinations'            => $data['destinations']            ?? '',
+            // The public form posts destinations[] — an array. Handed to
+            // PDO as-is it was stored as the literal word "Array". JSON is
+            // what admin/custom_requests.php already decodes.
+            'destinations'            => is_array($data['destinations'] ?? null)
+                                            ? json_encode(array_values($data['destinations']), JSON_UNESCAPED_UNICODE)
+                                            : ($data['destinations'] ?? ''),
             'message'                 => $data['message']                 ?? '',
             'flexible_dates'          => $data['flexible_dates']          ?? null,
             'guide_language'          => $data['guide_language']          ?? null,

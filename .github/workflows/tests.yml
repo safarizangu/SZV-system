@@ -46,6 +46,7 @@ jobs:
       - name: Load schema
         run: |
           mysql --host=127.0.0.1 --port=3306 -uroot -pci_root_password safari_zangu_ci < sql/ci_schema_snapshot.sql
+          mysql --host=127.0.0.1 --port=3306 -uroot -pci_root_password safari_zangu_ci < tests/fixtures/ci_seed.sql
 
       - name: Write CI .env
         run: |

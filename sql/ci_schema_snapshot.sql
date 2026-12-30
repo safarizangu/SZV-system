@@ -14,9 +14,9 @@
 --
 -- MySQL dump 10.13  Distrib 8.0.46, for Linux (x86_64)
 --
--- Host: localhost    Database: safari_zangu
+-- Host: localhost    Database: szv_test
 -- ------------------------------------------------------
--- Server version	8.0.46-0ubuntu0.22.04.4
+-- Server version	8.0.46-0ubuntu0.22.04.6
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -39,7 +39,7 @@ DROP TABLE IF EXISTS `accommodation_seasonal_rates`;
 CREATE TABLE `accommodation_seasonal_rates` (
   `id` int NOT NULL AUTO_INCREMENT,
   `accommodation_id` int NOT NULL,
-  `season` enum('LOW','SHOULDER','PEAK') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `season` enum('LOW','SHOULDER','PEAK') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `rate_per_night` decimal(10,2) NOT NULL,
   `effective_from` date DEFAULT NULL,
   `effective_to` date DEFAULT NULL,
@@ -59,11 +59,11 @@ DROP TABLE IF EXISTS `accommodations`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `accommodations` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
+  `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `level` enum('budget','midrange','highend','luxury','ultra_luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
   `category` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `location` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `park_key` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `location` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `park_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `supplier_id` int DEFAULT NULL,
   `rate_per_room` decimal(10,2) DEFAULT '0.00',
   `rate_per_person` decimal(10,2) DEFAULT '0.00',
@@ -72,16 +72,16 @@ CREATE TABLE `accommodations` (
   `available_rooms` int DEFAULT NULL,
   `single_supplement` decimal(10,2) DEFAULT '0.00',
   `child_rate` decimal(10,2) DEFAULT '0.00',
-  `meal_plan` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT 'fb',
+  `meal_plan` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'fb',
   `is_active` tinyint(1) DEFAULT '1',
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `images_json` json DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_accommodations_supplier` (`supplier_id`),
   KEY `fk_accommodations_park_key` (`park_key`),
   CONSTRAINT `fk_accommodations_park_key` FOREIGN KEY (`park_key`) REFERENCES `park_fees` (`park_key`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_accommodations_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=155 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -93,18 +93,18 @@ DROP TABLE IF EXISTS `activities`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `activities` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `activity_key` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
+  `activity_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `price` decimal(8,2) DEFAULT '0.00',
-  `price_unit` enum('per_person','per_group','flat') COLLATE utf8mb4_unicode_ci DEFAULT 'per_person',
-  `category` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `location` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `price_unit` enum('per_person','per_group','flat') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'per_person',
+  `category` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `location` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `images_json` json DEFAULT NULL,
   `is_active` tinyint(1) DEFAULT '1',
   PRIMARY KEY (`id`),
   UNIQUE KEY `activity_key` (`activity_key`)
-) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -117,9 +117,9 @@ DROP TABLE IF EXISTS `activity_log`;
 CREATE TABLE `activity_log` (
   `id` int NOT NULL AUTO_INCREMENT,
   `actor_id` int DEFAULT NULL,
-  `actor_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `action` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `entity_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `actor_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `action` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `entity_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `entity_id` int DEFAULT NULL,
   `details` json DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -128,7 +128,7 @@ CREATE TABLE `activity_log` (
   KEY `idx_activity_actor` (`actor_id`),
   KEY `idx_activity_created` (`created_at`),
   CONSTRAINT `fk_activity_actor` FOREIGN KEY (`actor_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=93 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -140,24 +140,24 @@ DROP TABLE IF EXISTS `admin_users`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `admin_users` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `username` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `full_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `role` enum('superadmin','admin','agent','staff') COLLATE utf8mb4_unicode_ci DEFAULT 'admin',
+  `username` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `role` enum('superadmin','admin','agent','staff') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'admin',
   `is_active` tinyint(1) DEFAULT '1',
   `can_change_status` tinyint(1) NOT NULL DEFAULT '1',
   `can_delete_records` tinyint(1) NOT NULL DEFAULT '1',
-  `theme_preference` enum('light','dark') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'light',
+  `theme_preference` enum('light','dark') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'light',
   `commission_rate` decimal(5,2) DEFAULT '10.00',
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `bio` text COLLATE utf8mb4_unicode_ci,
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `bio` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `target_monthly` decimal(10,2) DEFAULT '0.00',
   `last_login` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=104 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -192,17 +192,17 @@ DROP TABLE IF EXISTS `analytics_events`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `analytics_events` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `event_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `page_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `package_slug` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ip_address` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `user_agent` text COLLATE utf8mb4_unicode_ci,
+  `event_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `page_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `package_slug` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ip_address` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `user_agent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `referrer` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `referrer` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_analytics_event_created` (`event_name`,`created_at`),
   KEY `idx_analytics_created_at` (`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=1248 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -214,13 +214,13 @@ DROP TABLE IF EXISTS `analytics_events_archive`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `analytics_events_archive` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `event_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `page_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `package_slug` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `ip_address` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `user_agent` text COLLATE utf8mb4_unicode_ci,
+  `event_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `page_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `package_slug` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ip_address` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `user_agent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `referrer` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `referrer` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_analytics_event_created` (`event_name`,`created_at`),
   KEY `idx_analytics_created_at` (`created_at`)
@@ -236,10 +236,10 @@ DROP TABLE IF EXISTS `booking_assignments`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `booking_assignments` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `booking_ref` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `staff_id` int DEFAULT NULL,
   `vehicle_id` int DEFAULT NULL,
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -249,7 +249,7 @@ CREATE TABLE `booking_assignments` (
   CONSTRAINT `fk_assignments_booking` FOREIGN KEY (`booking_ref`) REFERENCES `bookings` (`booking_ref`) ON DELETE CASCADE,
   CONSTRAINT `fk_assignments_staff` FOREIGN KEY (`staff_id`) REFERENCES `staff` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_assignments_vehicle` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicles` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -262,21 +262,21 @@ DROP TABLE IF EXISTS `booking_reminders`;
 CREATE TABLE `booking_reminders` (
   `id` int NOT NULL AUTO_INCREMENT,
   `booking_id` int DEFAULT NULL,
-  `booking_ref` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `scheduled_at` datetime DEFAULT NULL,
-  `type` enum('deposit_due','balance_due','departure','post_trip','win_back','custom') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` enum('deposit_due','balance_due','departure','post_trip','win_back','custom') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `send_at` datetime NOT NULL,
   `sent_at` datetime DEFAULT NULL,
-  `status` enum('pending','sent','failed','cancelled') COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
-  `subject` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `body` longtext COLLATE utf8mb4_unicode_ci,
+  `status` enum('pending','sent','failed','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
+  `subject` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `body` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_send_at` (`send_at`),
   KEY `idx_status` (`status`),
   KEY `idx_booking` (`booking_ref`),
   CONSTRAINT `fk_booking_reminders_booking_ref` FOREIGN KEY (`booking_ref`) REFERENCES `bookings` (`booking_ref`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=99 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -289,22 +289,22 @@ DROP TABLE IF EXISTS `booking_reminders_orphaned_archive`;
 CREATE TABLE `booking_reminders_orphaned_archive` (
   `id` int NOT NULL AUTO_INCREMENT,
   `booking_id` int DEFAULT NULL,
-  `booking_ref` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `scheduled_at` datetime DEFAULT NULL,
-  `type` enum('deposit_due','balance_due','departure','post_trip','win_back','custom') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` enum('deposit_due','balance_due','departure','post_trip','win_back','custom') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `send_at` datetime NOT NULL,
   `sent_at` datetime DEFAULT NULL,
-  `status` enum('pending','sent','failed','cancelled') COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
-  `subject` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `body` longtext COLLATE utf8mb4_unicode_ci,
+  `status` enum('pending','sent','failed','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
+  `subject` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `body` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `archived_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `archive_reason` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `archive_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_send_at` (`send_at`),
   KEY `idx_status` (`status`),
   KEY `idx_booking` (`booking_ref`)
-) ENGINE=InnoDB AUTO_INCREMENT=94 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -316,32 +316,34 @@ DROP TABLE IF EXISTS `bookings`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `bookings` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `booking_ref` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `tracking_password_hash` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `tracking_password_hash` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `quotation_id` int DEFAULT NULL,
   `customer_id` int DEFAULT NULL,
-  `full_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `country` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `country` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `travelers` int NOT NULL DEFAULT '1',
   `adults` int DEFAULT '1',
   `children` int DEFAULT '0',
+  `rooms` int DEFAULT NULL,
+  `airport_pickup` tinyint(1) NOT NULL DEFAULT '0',
   `package_id` int DEFAULT NULL,
   `itinerary_id` int DEFAULT NULL,
-  `package_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
+  `package_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
   `travel_date` date NOT NULL,
-  `special_request` text COLLATE utf8mb4_unicode_ci,
-  `trip_extension` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `special_request` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `trip_extension` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `total_amount` decimal(10,2) DEFAULT NULL,
   `deposit_amount` decimal(10,2) DEFAULT NULL,
   `amount_paid` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `payment_status` enum('pending','deposit_paid','fully_paid','cancelled') COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
-  `payment_method` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `paypal_order_id` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payment_status` enum('pending','deposit_paid','fully_paid','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
+  `payment_method` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `paypal_order_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `confirmation_email_sent` tinyint(1) DEFAULT '0',
-  `payment_notes` text COLLATE utf8mb4_unicode_ci,
+  `payment_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `reminder_sent_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -352,11 +354,14 @@ CREATE TABLE `bookings` (
   KEY `idx_quotation_id` (`quotation_id`),
   KEY `fk_bookings_package` (`package_id`),
   KEY `idx_customer_id` (`customer_id`),
+  KEY `idx_bookings_created_at` (`created_at`),
+  KEY `idx_bookings_payment_status` (`payment_status`),
+  KEY `idx_travel_date` (`travel_date`),
   CONSTRAINT `fk_bookings_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_itinerary` FOREIGN KEY (`itinerary_id`) REFERENCES `itineraries` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_package` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_bookings_quotation` FOREIGN KEY (`quotation_id`) REFERENCES `quotations` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=936 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -370,15 +375,15 @@ CREATE TABLE `commissions` (
   `id` int NOT NULL AUTO_INCREMENT,
   `agent_id` int NOT NULL,
   `lead_id` int DEFAULT NULL,
-  `booking_ref` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `client_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `package_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `booking_ref` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `client_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `package_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `booking_value` decimal(10,2) DEFAULT '0.00',
   `commission_rate` decimal(5,2) DEFAULT '10.00',
   `commission_amount` decimal(10,2) DEFAULT '0.00',
-  `status` enum('pending','approved','paid','cancelled') COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
+  `status` enum('pending','approved','paid','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
   `travel_date` date DEFAULT NULL,
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `approved_by` int DEFAULT NULL,
   `approved_at` timestamp NULL DEFAULT NULL,
   `paid_at` timestamp NULL DEFAULT NULL,
@@ -393,7 +398,7 @@ CREATE TABLE `commissions` (
   CONSTRAINT `fk_commissions_agent` FOREIGN KEY (`agent_id`) REFERENCES `admin_users` (`id`),
   CONSTRAINT `fk_commissions_approved_by` FOREIGN KEY (`approved_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_commissions_lead` FOREIGN KEY (`lead_id`) REFERENCES `leads` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -405,16 +410,16 @@ DROP TABLE IF EXISTS `contact_messages`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `contact_messages` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `full_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `subject` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `subject` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `is_read` tinyint(1) DEFAULT '0',
   `first_response_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -430,7 +435,7 @@ CREATE TABLE `countries` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_countries_name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -441,9 +446,9 @@ DROP TABLE IF EXISTS `currency_rates`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `currency_rates` (
-  `code` varchar(3) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `symbol` varchar(5) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(3) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `symbol` varchar(5) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `rate_to_usd` decimal(12,6) NOT NULL COMMENT 'Units of this currency per 1 USD',
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -462,36 +467,38 @@ CREATE TABLE `custom_safari_requests` (
   `id` int NOT NULL AUTO_INCREMENT,
   `customer_id` int DEFAULT NULL,
   `submitted_by_agent_id` int DEFAULT NULL,
-  `full_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `country` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `travelers` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `country` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `travelers` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `adults` int DEFAULT NULL,
   `children` int DEFAULT NULL,
+  `rooms` int DEFAULT NULL,
+  `airport_pickup` tinyint(1) NOT NULL DEFAULT '0',
   `infants` int DEFAULT NULL,
   `start_date` date DEFAULT NULL,
   `duration_days` int DEFAULT NULL,
-  `destinations` text COLLATE utf8mb4_unicode_ci,
-  `message` text COLLATE utf8mb4_unicode_ci,
-  `status` enum('new','in_review','quoted','converted','closed') COLLATE utf8mb4_unicode_ci DEFAULT 'new',
+  `destinations` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `status` enum('new','in_review','quoted','converted','closed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'new',
   `first_response_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `flexible_dates` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `guide_language` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `mainland_accommodation` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `beach_accommodation` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `meal_plan` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `room_layout` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `accommodation_standard` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `total_budget` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `experiences` text COLLATE utf8mb4_unicode_ci,
+  `flexible_dates` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `guide_language` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `mainland_accommodation` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `beach_accommodation` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `meal_plan` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `room_layout` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `accommodation_standard` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `total_budget` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `experiences` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   PRIMARY KEY (`id`),
   KEY `idx_customer_id` (`customer_id`),
   KEY `idx_submitted_by_agent` (`submitted_by_agent_id`),
   CONSTRAINT `fk_custom_requests_agent` FOREIGN KEY (`submitted_by_agent_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_custom_requests_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -503,15 +510,15 @@ DROP TABLE IF EXISTS `customers`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `customers` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `full_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'stored lowercase+trimmed — the dedup key',
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `country` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'stored lowercase+trimmed — the dedup key',
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `country` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `first_seen_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=775 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -523,23 +530,23 @@ DROP TABLE IF EXISTS `email_queue`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `email_queue` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `to_email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `to_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `subject` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `template` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `booking_ref` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `to_email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `to_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `subject` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `template` varchar(60) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `booking_ref` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `attachments` json DEFAULT NULL,
   `is_plain_text` tinyint(1) DEFAULT '0',
-  `body` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('pending','sent','failed') COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
+  `body` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` enum('pending','sent','failed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
   `attempts` int DEFAULT '0',
-  `last_error` text COLLATE utf8mb4_unicode_ci,
+  `last_error` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `sent_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_status` (`status`),
   KEY `idx_created_at` (`created_at`)
-) ENGINE=InnoDB AUTO_INCREMENT=86 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -551,9 +558,9 @@ DROP TABLE IF EXISTS `email_templates`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `email_templates` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `template_key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `subject` varchar(300) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `body_html` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `template_key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `subject` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `body_html` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `is_custom` tinyint(1) DEFAULT '0',
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -571,13 +578,13 @@ DROP TABLE IF EXISTS `incidents`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `incidents` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `booking_ref` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `incident_type` enum('vehicle_breakdown','medical','weather_delay','accommodation_issue','guide_driver_issue','safety','other') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'other',
-  `severity` enum('low','medium','high','critical') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'medium',
-  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `incident_type` enum('vehicle_breakdown','medical','weather_delay','accommodation_issue','guide_driver_issue','safety','other') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'other',
+  `severity` enum('low','medium','high','critical') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'medium',
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `reported_by` int DEFAULT NULL,
-  `status` enum('open','resolved') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
-  `resolution_notes` text COLLATE utf8mb4_unicode_ci,
+  `status` enum('open','resolved') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
+  `resolution_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `occurred_at` datetime NOT NULL,
   `resolved_at` datetime DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -586,7 +593,7 @@ CREATE TABLE `incidents` (
   KEY `fk_incidents_reporter` (`reported_by`),
   CONSTRAINT `fk_incidents_booking` FOREIGN KEY (`booking_ref`) REFERENCES `bookings` (`booking_ref`) ON DELETE SET NULL,
   CONSTRAINT `fk_incidents_reporter` FOREIGN KEY (`reported_by`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -598,11 +605,11 @@ DROP TABLE IF EXISTS `itineraries`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `itineraries` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'e.g. Classic Safari – 5 Days',
-  `slug` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'e.g. Classic Safari – 5 Days',
+  `slug` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `duration_days` int NOT NULL DEFAULT '5',
-  `overview` text COLLATE utf8mb4_unicode_ci,
-  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
+  `overview` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
   `days` json DEFAULT NULL COMMENT 'Array of day objects with all details',
   `includes` json DEFAULT NULL,
   `excludes` json DEFAULT NULL,
@@ -615,7 +622,7 @@ CREATE TABLE `itineraries` (
   UNIQUE KEY `slug` (`slug`),
   KEY `idx_slug` (`slug`),
   KEY `idx_active` (`is_active`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -627,25 +634,25 @@ DROP TABLE IF EXISTS `leads`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `leads` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `full_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `country` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `source` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'website',
-  `pipeline_stage` enum('lead','qualified','quoted','negotiation','booked','travelled','completed','lost') COLLATE utf8mb4_unicode_ci DEFAULT 'lead',
-  `budget_range` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `country` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `source` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'website',
+  `pipeline_stage` enum('lead','qualified','quoted','negotiation','booked','travelled','completed','lost') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'lead',
+  `budget_range` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `travel_date` date DEFAULT NULL,
   `booking_value` decimal(10,2) DEFAULT '0.00',
   `commission_rate` decimal(5,2) DEFAULT NULL,
   `commission_amount` decimal(10,2) DEFAULT '0.00',
-  `commission_status` enum('pending','approved','paid','cancelled') COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
-  `booking_ref` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `commission_status` enum('pending','approved','paid','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
+  `booking_ref` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `converted_at` timestamp NULL DEFAULT NULL,
-  `travel_month` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `travel_month` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `party_size` int DEFAULT NULL,
-  `destinations` text COLLATE utf8mb4_unicode_ci,
-  `package_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `destinations` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `package_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `score` int DEFAULT '0',
   `assigned_to` int DEFAULT NULL,
   `agent_id` int DEFAULT NULL,
@@ -663,7 +670,7 @@ CREATE TABLE `leads` (
   CONSTRAINT `fk_leads_agent` FOREIGN KEY (`agent_id`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_leads_assigned_to` FOREIGN KEY (`assigned_to`) REFERENCES `admin_users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_leads_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -680,7 +687,7 @@ CREATE TABLE `locations` (
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_locations_name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=175 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -692,27 +699,27 @@ DROP TABLE IF EXISTS `packages`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `packages` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `slug` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slug` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `duration_days` int NOT NULL,
-  `short_description` text COLLATE utf8mb4_unicode_ci,
-  `overview` text COLLATE utf8mb4_unicode_ci,
+  `short_description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `overview` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `itinerary` json DEFAULT NULL,
   `itinerary_id` int DEFAULT NULL,
-  `accommodation` text COLLATE utf8mb4_unicode_ci,
-  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `accommodation` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `includes` json DEFAULT NULL,
   `excludes` json DEFAULT NULL,
   `cost_breakdown` json DEFAULT NULL COMMENT 'Detailed cost breakdown: accommodations[], transport, park_fees[], activities[], other[]',
-  `price_notes` text COLLATE utf8mb4_unicode_ci COMMENT 'Notes about pricing assumptions shown to guests',
+  `price_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT 'Notes about pricing assumptions shown to guests',
   `price_1pax` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `hero_image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `hero_image` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `is_featured` tinyint(1) DEFAULT '1',
   `is_active` tinyint(1) DEFAULT '1',
   `sort_order` int DEFAULT '0',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `gallery_images` json DEFAULT NULL,
-  `package_tier` enum('BUDGET','MIDRANGE','COMFORT','LUXURY','ULTRA_LUXURY') COLLATE utf8mb4_unicode_ci DEFAULT 'MIDRANGE',
+  `package_tier` enum('BUDGET','MIDRANGE','COMFORT','LUXURY','ULTRA_LUXURY') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'MIDRANGE',
   `operational_cost` decimal(12,2) DEFAULT '0.00',
   `selling_price` decimal(12,2) DEFAULT '0.00',
   `profit_margin_percent` decimal(5,2) DEFAULT '0.00',
@@ -720,7 +727,7 @@ CREATE TABLE `packages` (
   UNIQUE KEY `slug` (`slug`),
   KEY `fk_packages_itinerary` (`itinerary_id`),
   CONSTRAINT `fk_packages_itinerary` FOREIGN KEY (`itinerary_id`) REFERENCES `itineraries` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -732,22 +739,22 @@ DROP TABLE IF EXISTS `park_fees`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `park_fees` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `park_key` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `location` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `country` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'Tanzania',
+  `park_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `location` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `country` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'Tanzania',
   `adult_fee` decimal(8,2) DEFAULT '0.00',
   `child_fee` decimal(8,2) DEFAULT '0.00',
   `vehicle_fee` decimal(8,2) NOT NULL DEFAULT '0.00',
   `resident_adult` decimal(8,2) DEFAULT '0.00',
   `resident_child` decimal(8,2) DEFAULT '0.00',
-  `fee_unit` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT 'per_person_per_entry',
+  `fee_unit` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'per_person_per_entry',
   `is_active` tinyint(1) DEFAULT '1',
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `park_key` (`park_key`)
-) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -759,16 +766,16 @@ DROP TABLE IF EXISTS `quotations`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `quotations` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `quote_ref` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `quote_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `custom_request_id` int DEFAULT NULL,
   `lead_id` int DEFAULT NULL,
   `created_by` int DEFAULT NULL,
   `customer_id` int DEFAULT NULL,
   `booking_id` int DEFAULT NULL,
   `package_id` int DEFAULT NULL,
-  `package_name` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `package_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `vehicle_id` int DEFAULT NULL,
-  `vehicle_name` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `vehicle_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `park_fees_total` decimal(12,2) DEFAULT '0.00',
   `vehicle_total` decimal(12,2) DEFAULT '0.00',
   `activities_total` decimal(12,2) DEFAULT '0.00',
@@ -778,12 +785,12 @@ CREATE TABLE `quotations` (
   `markup_pct` decimal(5,2) NOT NULL DEFAULT '0.00',
   `discount_amount` decimal(12,2) DEFAULT '0.00',
   `version` int DEFAULT '1',
-  `pdf_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `client_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `client_email` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `client_phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `client_country` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `expedition_type` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'safari',
+  `pdf_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `client_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `client_email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `client_phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `client_country` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `expedition_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'safari',
   `adults` int DEFAULT '2',
   `children` int DEFAULT '0',
   `infants` int DEFAULT '0',
@@ -791,12 +798,12 @@ CREATE TABLE `quotations` (
   `duration_days` int NOT NULL DEFAULT '5',
   `start_date` date DEFAULT NULL,
   `destinations` json DEFAULT NULL,
-  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
-  `meal_plan` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT 'fb',
-  `guide_language` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT 'english',
+  `accommodation_level` enum('budget','midrange','highend','luxury','ultra_luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'midrange',
+  `meal_plan` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'fb',
+  `guide_language` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'english',
   `activities` json DEFAULT NULL,
   `internal_flight` tinyint(1) DEFAULT '0',
-  `season` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT 'peak',
+  `season` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'peak',
   `line_items` json DEFAULT NULL,
   `itinerary_id` int DEFAULT NULL,
   `itinerary` json DEFAULT NULL,
@@ -809,18 +816,18 @@ CREATE TABLE `quotations` (
   `per_person` decimal(12,2) DEFAULT '0.00',
   `deposit_amount` decimal(12,2) DEFAULT '0.00',
   `balance_due` decimal(12,2) DEFAULT '0.00',
-  `currency` varchar(5) COLLATE utf8mb4_unicode_ci DEFAULT 'USD',
-  `status` enum('draft','sent','viewed','negotiating','accepted','declined','expired','converted') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `currency` varchar(5) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'USD',
+  `status` enum('draft','sent','viewed','negotiating','accepted','declined','expired','converted') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
   `valid_until` date DEFAULT NULL,
-  `booking_ref` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `notes` text COLLATE utf8mb4_unicode_ci,
-  `admin_notes` text COLLATE utf8mb4_unicode_ci,
+  `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `admin_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `sent_at` timestamp NULL DEFAULT NULL,
   `accepted_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `is_valid` tinyint(1) DEFAULT '1',
-  `public_token` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `public_token` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `view_count` int NOT NULL DEFAULT '0',
   `first_viewed_at` datetime DEFAULT NULL,
   `last_viewed_at` datetime DEFAULT NULL,
@@ -846,7 +853,7 @@ CREATE TABLE `quotations` (
   CONSTRAINT `fk_quotations_lead` FOREIGN KEY (`lead_id`) REFERENCES `leads` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_package` FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_quotations_vehicle` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicles` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB AUTO_INCREMENT=64 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -858,13 +865,13 @@ DROP TABLE IF EXISTS `reviews`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `reviews` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `booking_ref` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `booking_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `customer_id` int DEFAULT NULL,
-  `guest_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `guest_country` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `guest_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `guest_country` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `rating` tinyint unsigned NOT NULL,
   `nps_score` tinyint unsigned DEFAULT NULL,
-  `comment` text COLLATE utf8mb4_unicode_ci,
+  `comment` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `is_published` tinyint(1) NOT NULL DEFAULT '0',
   `submitted_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -874,7 +881,7 @@ CREATE TABLE `reviews` (
   CONSTRAINT `fk_reviews_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE SET NULL,
   CONSTRAINT `chk_reviews_nps` CHECK (((`nps_score` is null) or (`nps_score` between 0 and 10))),
   CONSTRAINT `chk_reviews_rating` CHECK ((`rating` between 1 and 5))
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -886,11 +893,11 @@ DROP TABLE IF EXISTS `schema_migrations`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `schema_migrations` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `filename` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `filename` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `applied_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `filename` (`filename`)
-) ENGINE=InnoDB AUTO_INCREMENT=49 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -902,15 +909,15 @@ DROP TABLE IF EXISTS `seasonal_rates`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `seasonal_rates` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `season_key` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `season_key` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `multiplier` decimal(4,2) DEFAULT '1.00',
   `start_month` int DEFAULT NULL,
   `end_month` int DEFAULT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   PRIMARY KEY (`id`),
   UNIQUE KEY `season_key` (`season_key`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -921,8 +928,8 @@ DROP TABLE IF EXISTS `settings`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `settings` (
-  `key` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `value` text COLLATE utf8mb4_unicode_ci,
+  `key` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -937,18 +944,18 @@ DROP TABLE IF EXISTS `staff`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `staff` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `full_name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` enum('guide_driver','guide','driver') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'guide_driver',
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `languages` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `license_number` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('guide_driver','guide','driver') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'guide_driver',
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `languages` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `license_number` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `daily_rate` decimal(10,2) NOT NULL DEFAULT '0.00',
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -960,20 +967,20 @@ DROP TABLE IF EXISTS `suppliers`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `suppliers` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `category` enum('accommodation','park_operator','activity_operator','transport','other') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'accommodation',
-  `contact_person` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `payment_terms` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `contract_filename` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `contract_original_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `name` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `category` enum('accommodation','park_operator','activity_operator','transport','other') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'accommodation',
+  `contact_person` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payment_terms` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `contract_filename` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `contract_original_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `contract_uploaded_at` timestamp NULL DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -985,20 +992,20 @@ DROP TABLE IF EXISTS `team_members`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `team_members` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `role` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `member_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `bio` text COLLATE utf8mb4_unicode_ci,
-  `image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `bio` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `image` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `photo` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `email` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `phone` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `sort_order` int DEFAULT '0',
   `is_active` tinyint(1) DEFAULT '1',
-  `linkedin_url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `photo_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `linkedin_url` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `photo_url` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1010,20 +1017,20 @@ DROP TABLE IF EXISTS `vehicles`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `vehicles` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `vehicle_key` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `vehicle_key` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `capacity` int DEFAULT '6',
   `daily_rate` decimal(8,2) DEFAULT '0.00',
   `fuel_cost_day` decimal(8,2) DEFAULT '0.00',
   `driver_cost_day` decimal(8,2) DEFAULT '0.00',
-  `level` enum('standard','comfort','luxury') COLLATE utf8mb4_unicode_ci DEFAULT 'standard',
+  `level` enum('standard','comfort','luxury') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'standard',
   `is_active` tinyint(1) DEFAULT '1',
   `images_json` json DEFAULT NULL,
   `maintenance_cost_day` decimal(10,2) DEFAULT '0.00',
   `insurance_cost_day` decimal(10,2) DEFAULT '0.00',
   PRIMARY KEY (`id`),
   UNIQUE KEY `vehicle_key` (`vehicle_key`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1045,7 +1052,7 @@ SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = @saved_cs_client;
 
 --
--- Dumping routines for database 'safari_zangu'
+-- Dumping routines for database 'szv_test'
 --
 
 --
@@ -1075,4 +1082,4 @@ SET character_set_client = @saved_cs_client;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-10-26 10:37:29
+-- Dump completed
