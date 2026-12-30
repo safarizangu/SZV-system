@@ -11,13 +11,20 @@ class RateLimiter
     // Store outside webroot — not accessible via HTTP
     private static string $storageDir = '/tmp/szv_ratelimit/';
 
+    /** RATE_LIMIT_DIR (env) lets the test harness use its own throwaway folder. */
+    private static function dir(): string
+    {
+        $d = (string)getenv('RATE_LIMIT_DIR');
+        return $d !== '' ? rtrim($d, '/') . '/' : self::$storageDir;
+    }
+
     public static function check(string $action, int $maxHits = 5, int $window = 3600): bool
     {
         self::ensureDir();
         // NEVER trust X-Forwarded-For — use only real server-provided IP
         $ip   = self::getRealIp();
         $key  = hash('sha256', $action . '|' . $ip);
-        $file = self::$storageDir . $key . '.json';
+        $file = self::dir() . $key . '.json';
 
         $now  = time();
         $data = ['hits' => []];
@@ -61,7 +68,7 @@ class RateLimiter
     {
         $ip   = self::getRealIp();
         $key  = hash('sha256', $action . '|' . $ip);
-        $file = self::$storageDir . $key . '.json';
+        $file = self::dir() . $key . '.json';
         if (file_exists($file)) unlink($file);
     }
 
@@ -81,8 +88,8 @@ class RateLimiter
 
     private static function ensureDir(): void
     {
-        if (!is_dir(self::$storageDir)) {
-            mkdir(self::$storageDir, 0700, true);
+        if (!is_dir(self::dir())) {
+            mkdir(self::dir(), 0700, true);
         }
     }
 }

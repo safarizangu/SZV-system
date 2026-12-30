@@ -42,7 +42,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save'])) {
         } else {
             $db->prepare("INSERT INTO accommodations(name,level,location,park_key,supplier_id,rate_per_room,rate_per_person,single_supplement,child_rate,available_rooms,meal_plan,is_active,notes,images_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
                ->execute([$name,$lev,$loc,$park,$supp,$rr,$rp,$ss,$cr,$avr,$mp,$act,$notes,$images]);
+            $id = (int)$db->lastInsertId();
         }
+        // Level picker: the lodge to recommend for its park and level.
+        try { $db->prepare("UPDATE accommodations SET is_recommended=? WHERE id=?")->execute([!empty($_POST['is_recommended']) ? 1 : 0, $id]); } catch (\Throwable $e) {}
         \App\Services\LocationRegistry::touchLocation($db, $loc);
         $msg = 'Saved.';
     } catch(Exception $e){ $msg = 'Error: '.$e->getMessage(); }
@@ -196,6 +199,7 @@ function accUsageCount(array $blobs, string $name): int {
             <input id="child_rate" name="child_rate" type="number" step="0.01" class="admin-input" value="<?= $edit['child_rate']??0 ?>"></div>
           <div><label class="admin-label" for="available_rooms">Available Rooms <span style="font-weight:600;color:var(--gray-500)">(allotment, optional)</span></label>
             <input id="available_rooms" name="available_rooms" type="number" min="0" step="1" class="admin-input" placeholder="Leave blank if not tracked" value="<?= $edit['available_rooms'] ?? '' ?>"></div>
+          <div><label style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;margin-top:1.4rem"><input type="checkbox" name="is_recommended" value="1" <?= !empty($edit['is_recommended']) ? 'checked' : '' ?>> Recommended for its park and level <span style="color:var(--gray-500)">(level picker)</span></label></div>
           <div><label class="admin-label" for="meal_plan">Meal Plan</label>
             <select id="meal_plan" name="meal_plan" class="admin-input">
               <?php foreach(['fb'=>'Full Board','hb'=>'Half Board','bb'=>'B&B','ai'=>'All Inclusive'] as $v=>$l): ?>

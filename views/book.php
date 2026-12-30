@@ -1,13 +1,14 @@
 <?php
-// Accommodation levels — was in php/config.php, now defined here
-$levels = defined('ACCOMMODATION_LEVELS') ? ACCOMMODATION_LEVELS : [
-    'budget'       => 'Budget-Friendly',
-    'midrange'     => 'Mid-Range',
-    'highend'      => 'High-End / Luxury',
-    'ultra_luxury' => 'Ultra Luxury',
-];
+// One list of five accommodation levels, defined once in config/app.php.
+$levels = ACCOMMODATION_LEVELS;
+$pickerOn = false; $pickerPreview = false;
 try {
     $db = \App\Models\Database::getInstance();
+    // Level picker (Phase 2): off until the team turns it on in
+    // admin/level_settings.php; a signed-in admin can preview it with
+    // ?level_preview=1 while it is off.
+    $pickerPreview = !\App\Services\LevelPicker::enabled($db) && \App\Services\LevelPicker::previewAllowed() && !empty($_GET['level_preview']);
+    $pickerOn = \App\Services\LevelPicker::enabled($db) || $pickerPreview;
     $packages = $db->query(
         "SELECT * FROM packages WHERE is_active=1 ORDER BY sort_order ASC, id ASC"
     )->fetchAll();
@@ -224,6 +225,7 @@ try {
                        required>
               </div>
               <div class="form-group">
+                <?php if (!$pickerOn): ?>
                 <label class="form-label">
                   Accommodation Level
                 </label>
@@ -233,7 +235,8 @@ try {
                        style="display:none"
                        <?= $key === 'midrange' ? 'checked' : '' ?>>
                 <?php endforeach; ?>
-                <div id="acc-display" style="display:none;border:1.5px solid var(--black);padding:.75rem 1rem;background:#f7f7f5">
+                <?php endif; ?>
+                <div id="acc-display" style="display:none;border:1.5px solid var(--black);padding:.75rem 1rem;background:#f7f7f5<?= $pickerOn ? ';visibility:hidden;height:0;padding:0;border:0' : '' ?>">
                   <span style="font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#9ca3af;display:block;margin-bottom:.2rem">Package Includes</span>
                   <span id="acc-label" style="font-size:.9rem;font-weight:700;color:var(--black)"></span>
                 </div>
@@ -242,6 +245,28 @@ try {
                 </p>
               </div>
             </div>
+
+            <?php if ($pickerOn): ?>
+            <!-- Level picker: the package's level is preselected, not locked. -->
+            <fieldset class="form-group lp-fieldset" id="lp-levels">
+              <legend class="form-label">Accommodation Level <?php if ($pickerPreview): ?><span class="sz-hint">(admin preview)</span><?php endif; ?></legend>
+              <div class="lp-cards">
+                <?php foreach ($levels as $key => $label): ?>
+                <label class="lp-card">
+                  <input type="radio" name="accommodation_level" id="acc-<?= htmlspecialchars($key) ?>" value="<?= htmlspecialchars($key) ?>" <?= $key === 'midrange' ? 'checked' : '' ?>>
+                  <span class="lp-card-name"><?= htmlspecialchars($label) ?></span>
+                </label>
+                <?php endforeach; ?>
+              </div>
+            </fieldset>
+            <div class="form-group" id="lp-detail" aria-live="polite" hidden>
+              <div id="lp-stops"></div>
+              <p id="lp-vehicle" class="lp-note"></p>
+              <ul id="lp-extras" class="lp-extras"></ul>
+              <p class="lp-note"><?= htmlspecialchars(\App\Services\LevelPicker::FINAL_NOTE) ?></p>
+            </div>
+            <?php if ($pickerPreview): ?><input type="hidden" name="level_preview" value="1"><?php endif; ?>
+            <?php endif; ?>
 
             <div class="form-group">
               <label class="form-label" for="trip-extension">
@@ -272,11 +297,11 @@ try {
           <!-- Step 3: Price Preview -->
           <div class="sz-form-section">
             <p class="sz-form-section-title">03 — Price Preview</p>
-            <div class="sz-price-preview" id="price-preview" style="display:none">
+            <div class="sz-price-preview" id="price-preview" style="display:none" aria-live="polite">
               <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#9ca3af;margin-bottom:.35rem">Estimated Total</p>
               <div class="sz-price-preview-total" id="preview-total">—</div>
               <div class="sz-price-breakdown" id="preview-breakdown"></div>
-              <p style="font-size:.7rem;color:#9ca3af;margin-top:.75rem">25–30% deposit confirms your dates. Full balance due 45 days before departure.</p>
+              <p style="font-size:.7rem;color:#9ca3af;margin-top:.75rem">An estimate: your planner checks it and sends a confirmed quotation within <?= (int)\App\Services\PlannerAssignment::deadlineHours() ?> hours. Nothing is payable until then. Balance due 45 days before departure.</p>
             </div>
             <p id="price-placeholder" style="font-size:.85rem;color:#9ca3af;font-style:italic">
               Select a package and enter travelers to see price estimate.
@@ -383,6 +408,125 @@ try {
         extPlaceholder.style.display = 'block';
       }
     }
+  });
+
+  // ── Price preview + level picker ────────────────────────────────
+  // Everything is computed by api/level_options.php on the server; this
+  // only displays it (DOM methods / textContent, never innerHTML).
+  var PICKER_ON = <?= $pickerOn ? 'true' : 'false' ?>;
+  var PREVIEW   = <?= $pickerPreview ? 'true' : 'false' ?>;
+  var form      = pkgSelect.form;
+  var lpDetail  = document.getElementById('lp-detail');
+  var lpStops   = document.getElementById('lp-stops');
+  var lpVehicle = document.getElementById('lp-vehicle');
+  var lpExtras  = document.getElementById('lp-extras');
+  var pvBox     = document.getElementById('price-preview');
+  var pvTotal   = document.getElementById('preview-total');
+  var pvBreak   = document.getElementById('preview-breakdown');
+  var pvHolder  = document.getElementById('price-placeholder');
+  var lpTimer = null, lpSeq = 0;
+  function money(n) { return 'USD ' + Math.round(n).toLocaleString('en-US'); }
+  function lpQuery() {
+    var p = new URLSearchParams();
+    p.set('package_id', pkgSelect.value);
+    var lv = form.querySelector('input[name="accommodation_level"]:checked');
+    if (lv) p.set('level', lv.value);
+    ['adults', 'children', 'travel-date'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.value) p.set(id === 'travel-date' ? 'travel_date' : id, el.value);
+    });
+    if (lpStops) lpStops.querySelectorAll('select[data-stop]').forEach(function (s) { if (s.value) p.set('lodge[' + s.getAttribute('data-stop') + ']', s.value); });
+    if (PREVIEW) p.set('preview', '1');
+    return p.toString();
+  }
+  function renderPrice(d) {
+    if (!pvBox) return;
+    pvBox.style.display = 'block';
+    if (pvHolder) pvHolder.style.display = 'none';
+    pvTotal.textContent = d.price.total ? money(d.price.total) : (d.price.label || 'Price on request');
+    pvBreak.textContent = '';
+    if (d.price.total && d.price.deposit) {
+      var dep = document.createElement('div');
+      dep.textContent = 'Deposit after approval: ' + money(d.price.deposit);
+      pvBreak.appendChild(dep);
+    }
+    if (d.price.partial) {
+      var pa = document.createElement('div');
+      pa.textContent = 'Partial estimate: some parts are priced by our team.';
+      pvBreak.appendChild(pa);
+    }
+  }
+  function renderPicker(d) {
+    if (!lpDetail) return;
+    lpDetail.hidden = false;
+    lpStops.textContent = '';
+    (d.stops || []).forEach(function (st) {
+      var wrap = document.createElement('div');
+      wrap.className = 'lp-stop';
+      var lab = document.createElement('label');
+      lab.className = 'form-label';
+      lab.setAttribute('for', 'lp-' + st.key);
+      lab.textContent = st.label + ' · ' + st.nights + ' night' + (st.nights === 1 ? '' : 's');
+      wrap.appendChild(lab);
+      if (st.missing) {
+        var note = document.createElement('p');
+        note.className = 'lp-note';
+        note.textContent = st.note;
+        wrap.appendChild(note);
+      } else {
+        var sel = document.createElement('select');
+        sel.className = 'form-control-sz';
+        sel.id = 'lp-' + st.key;
+        sel.name = 'lodge[' + st.key + ']';
+        sel.setAttribute('data-stop', st.key);
+        st.lodges.forEach(function (l) {
+          var o = document.createElement('option');
+          o.value = String(l.id);
+          o.textContent = l.name + (l.id === st.recommended_id ? ' (Recommended)' : '') + (l.meal_plan ? ' · ' + l.meal_plan : '');
+          if (l.id === st.selected_id) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', lpRefresh);
+        wrap.appendChild(sel);
+      }
+      lpStops.appendChild(wrap);
+    });
+    lpVehicle.textContent = d.vehicle
+      ? 'Vehicle: ' + d.vehicle.name + ' (' + d.vehicle.level + ', up to ' + d.vehicle.capacity + ' guests)' +
+        (d.vehicle.vehicles_needed > 1 ? '. Your group needs ' + d.vehicle.vehicles_needed + ' vehicles.' : '. One vehicle for your group.')
+      : 'Vehicle: our team will confirm the right vehicle for your group.';
+    lpExtras.textContent = '';
+    (d.extras || []).forEach(function (x) { var li = document.createElement('li'); li.textContent = x; lpExtras.appendChild(li); });
+  }
+  function lpRefresh() {
+    clearTimeout(lpTimer);
+    lpTimer = setTimeout(function () {
+      if (!pkgSelect.value) { if (lpDetail) lpDetail.hidden = true; return; }
+      var seq = ++lpSeq;
+      fetch(<?= json_encode(BASE_PATH . '/api/level_options.php?') ?> + lpQuery(), {credentials: 'same-origin'})
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.success || seq !== lpSeq) return;
+          renderPrice(d);
+          if (PICKER_ON && !d.price_only) renderPicker(d);
+        }).catch(function () {});
+    }, 250);
+  }
+  pkgSelect.addEventListener('change', function () {
+    // The package's level is preselected (not locked) when the package changes.
+    var opt = pkgSelect.options[pkgSelect.selectedIndex];
+    var key = opt ? opt.getAttribute('data-acc') : '';
+    var r = key ? document.getElementById('acc-' + key) : null;
+    if (r) r.checked = true;
+    if (lpStops) lpStops.textContent = '';
+    lpRefresh();
+  });
+  form.querySelectorAll('input[name="accommodation_level"]').forEach(function (r) {
+    r.addEventListener('change', function () { if (lpStops) lpStops.textContent = ''; lpRefresh(); });
+  });
+  ['adults', 'children', 'travel-date'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', lpRefresh);
   });
 
   // Pre-selected package (e.g. arrived via packages.php?package_id=X or a

@@ -72,6 +72,47 @@ class AccommodationAvailability
     }
 
     /**
+     * Same as committedRoomsByDate(), for many accommodations at once in
+     * ONE query (the level picker checks every candidate lodge of a trip;
+     * one query per lodge would not scale).
+     *
+     * @param string[] $names
+     * @return array<string,array<string,int>> lower-cased name => [date => rooms]
+     */
+    public static function committedRoomsForMany(array $names, string $rangeStart, string $rangeEnd): array
+    {
+        $want = [];
+        foreach ($names as $n) { $n = strtolower(trim((string)$n)); if ($n !== '') $want[$n] = []; }
+        if (!$want) return [];
+        try {
+            $db = Database::getInstance();
+            $stmt = $db->prepare("
+                SELECT b.travel_date, i.days
+                FROM bookings b
+                JOIN itineraries i ON i.id = b.itinerary_id
+                WHERE b.payment_status != 'cancelled'
+                  AND b.travel_date BETWEEN DATE_SUB(?, INTERVAL 21 DAY) AND ?
+            ");
+            $stmt->execute([$rangeStart, $rangeEnd]);
+            foreach ($stmt->fetchAll() as $row) {
+                $days = json_decode($row['days'] ?? '[]', true) ?: [];
+                foreach ($days as $dayIdx => $day) {
+                    $acc = strtolower(trim($day['accommodation_name'] ?? ''));
+                    if ($acc === '' || !isset($want[$acc])) continue;
+                    $rooms = (int)($day['accommodation_rooms'] ?? 1);
+                    if ($rooms <= 0) continue;
+                    $date = date('Y-m-d', strtotime($row['travel_date'] . ' +' . $dayIdx . ' days'));
+                    if ($date < $rangeStart || $date > $rangeEnd) continue;
+                    $want[$acc][$date] = ($want[$acc][$date] ?? 0) + $rooms;
+                }
+            }
+        } catch (\Throwable $e) {
+            error_log('[AccommodationAvailability] ' . $e->getMessage());
+        }
+        return $want;
+    }
+
+    /**
      * Every accommodation that has a real available_rooms figure on file,
      * with its peak (highest single-day) commitment over the given range
      * — the one number that answers "are we at risk of overbooking this

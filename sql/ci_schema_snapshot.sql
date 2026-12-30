@@ -76,9 +76,11 @@ CREATE TABLE `accommodations` (
   `is_active` tinyint(1) DEFAULT '1',
   `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `images_json` json DEFAULT NULL,
+  `is_recommended` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `fk_accommodations_supplier` (`supplier_id`),
   KEY `fk_accommodations_park_key` (`park_key`),
+  KEY `idx_acc_park_level` (`park_key`,`level`,`is_active`),
   CONSTRAINT `fk_accommodations_park_key` FOREIGN KEY (`park_key`) REFERENCES `park_fees` (`park_key`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_accommodations_supplier` FOREIGN KEY (`supplier_id`) REFERENCES `suppliers` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -343,7 +345,7 @@ CREATE TABLE `bookings` (
   `deposit_amount` decimal(10,2) DEFAULT NULL,
   `amount_paid` decimal(10,2) NOT NULL DEFAULT '0.00',
   `payment_status` enum('pending','deposit_paid','fully_paid','cancelled') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'pending',
-  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
+  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
   `assigned_to` int DEFAULT NULL,
   `assigned_at` datetime DEFAULT NULL,
   `review_due_at` datetime DEFAULT NULL,
@@ -356,6 +358,7 @@ CREATE TABLE `bookings` (
   `reminder_sent_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `level_preferences` json DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `booking_ref` (`booking_ref`),
   KEY `idx_ref_travel_date` (`booking_ref`,`travel_date`),
@@ -477,7 +480,7 @@ DROP TABLE IF EXISTS `custom_safari_requests`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `custom_safari_requests` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `request_ref` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `request_ref` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `customer_id` int DEFAULT NULL,
   `submitted_by_agent_id` int DEFAULT NULL,
   `full_name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -495,7 +498,7 @@ CREATE TABLE `custom_safari_requests` (
   `destinations` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `message` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `status` enum('new','in_review','quoted','converted','closed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'new',
-  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
+  `review_status` enum('received','in_review','awaiting_approval','changes_needed','sent','confirmed') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'received',
   `assigned_to` int DEFAULT NULL,
   `assigned_at` datetime DEFAULT NULL,
   `review_due_at` datetime DEFAULT NULL,
@@ -511,6 +514,7 @@ CREATE TABLE `custom_safari_requests` (
   `accommodation_standard` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `total_budget` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `experiences` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `level_preferences` json DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_custom_request_ref` (`request_ref`),
   KEY `idx_customer_id` (`customer_id`),
@@ -696,6 +700,24 @@ CREATE TABLE `leads` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `level_vehicle_map`
+--
+
+DROP TABLE IF EXISTS `level_vehicle_map`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `level_vehicle_map` (
+  `level` enum('budget','midrange','highend','luxury','ultra_luxury') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `vehicle_levels` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'standard',
+  `extras` text COLLATE utf8mb4_unicode_ci,
+  `status` enum('awaiting_confirmation','confirmed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'awaiting_confirmation',
+  `updated_by` int DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`level`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `locations`
 --
 
@@ -790,9 +812,9 @@ CREATE TABLE `quotation_approval_events` (
   `id` int NOT NULL AUTO_INCREMENT,
   `quotation_id` int NOT NULL,
   `version` int NOT NULL,
-  `action` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `action` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `actor_id` int DEFAULT NULL,
-  `notes` text COLLATE utf8mb4_unicode_ci,
+  `notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `documents` json DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -864,14 +886,14 @@ CREATE TABLE `quotations` (
   `balance_due` decimal(12,2) DEFAULT '0.00',
   `currency` varchar(5) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT 'USD',
   `status` enum('draft','sent','viewed','negotiating','accepted','declined','expired','converted') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
-  `approval_status` enum('draft','awaiting_approval','changes_needed','approved') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
+  `approval_status` enum('draft','awaiting_approval','changes_needed','approved') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'draft',
   `prepared_by` int DEFAULT NULL,
   `submitted_at` datetime DEFAULT NULL,
   `approved_by` int DEFAULT NULL,
   `approved_at` datetime DEFAULT NULL,
   `approved_version` int DEFAULT NULL,
-  `approval_notes` text COLLATE utf8mb4_unicode_ci,
-  `self_approval_reason` text COLLATE utf8mb4_unicode_ci,
+  `approval_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `self_approval_reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `last_sent_version` int DEFAULT NULL,
   `is_legacy_approval` tinyint(1) NOT NULL DEFAULT '0',
   `valid_until` date DEFAULT NULL,

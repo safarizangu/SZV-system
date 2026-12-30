@@ -18,6 +18,9 @@ $port = (int)(getenv('HTTP_TEST_PORT') ?: 8765);
 $base = "http://127.0.0.1:$port/safari-zangu";
 $root = dirname(__DIR__, 2);
 
+// Fresh rate-limit folder per run, so repeated runs never trip the limits.
+$rlDir = sys_get_temp_dir() . '/szv-http-rl-' . bin2hex(random_bytes(4));
+putenv("RATE_LIMIT_DIR=$rlDir");
 $cmd = [PHP_BINARY, '-d', 'variables_order=EGPCS', '-S', "127.0.0.1:$port", "$root/tests/http/router.php"];
 $server = proc_open($cmd, [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, $root);
 register_shutdown_function(function () use ($server) { proc_terminate($server); proc_close($server); });
@@ -163,6 +166,64 @@ check('book.php does not pre-fill from an unapproved quote', $r['code'] === 200 
 $r = http('GET', "$base/book.php?quote={$sentQ['public_token']}");
 check('book.php sends an already-booked quote to its own page instead of making a second booking', $r['code'] === 303 && str_contains($r['location'], 'quote_view.php'), "code {$r['code']} {$r['location']}");
 
+// ── level picker (Phase 2) ───────────────────────────────────────
+$db->exec("DELETE FROM settings WHERE `key` = 'level_picker_enabled'");
+$db->exec("INSERT INTO settings (`key`, `value`) VALUES ('level_picker_enabled', '0')");
+$r = http('GET', "$base/api/level_options.php?package_id={$package['id']}&level=luxury&adults=2&lodge[s0]=1");
+$j = json_decode($r['body'], true) ?: [];
+check('Level options with the picker off: price only, at the package level, browser level ignored',
+    $r['code'] === 200 && ($j['price_only'] ?? false) === true && ($j['level'] ?? '') === 'midrange' && !isset($j['stops']), substr($r['body'], 0, 200));
+$r = http('GET', "$base/api/level_options.php?mode=custom&level=luxury&parks[]=tarangire");
+check('Custom-form lodge options are not served while the picker is off', $r['code'] === 404, "code {$r['code']}");
+$r = http('GET', "$base/book.php?package={$package['slug']}");
+check('Booking form shows no level cards while the picker is off', $r['code'] === 200 && !str_contains($r['body'], 'class="lp-card"'), "code {$r['code']}");
+
+$db->exec("UPDATE settings SET `value` = '1' WHERE `key` = 'level_picker_enabled'");
+$r = http('GET', "$base/api/level_options.php?package_id={$package['id']}&level=luxury&adults=2");
+$j = json_decode($r['body'], true) ?: [];
+$leak = preg_match('/"(supplier_id|rate_per_person|rate_per_room|single_supplement|child_rate|available_rooms|notes|daily_rate|fuel_cost_day|driver_cost_day|is_recommended|line_items|days)"/', $r['body']);
+check('Level options with the picker on use the allow-list (no rates, suppliers, notes or room counts)',
+    $r['code'] === 200 && ($j['level'] ?? '') === 'luxury' && isset($j['final_note']) && !$leak, substr($r['body'], 0, 200));
+$r = http('GET', "$base/api/level_options.php?mode=custom&level=luxury&parks[]=tarangire&parks[]=" . urlencode('x"><script>'));
+$j = json_decode($r['body'], true) ?: [];
+check('Custom-form lodge options work when on, carry no price and drop an unknown park key',
+    $r['code'] === 200 && is_array($j['price'] ?? null) && array_key_exists('total', $j['price']) && $j['price']['total'] === null
+    && count($j['stops'] ?? []) === 1 && !str_contains($r['body'], '<script>'), substr($r['body'], 0, 200));
+$r = http('GET', "$base/book.php?package={$package['slug']}");
+check('Booking form shows the five level cards when the picker is on', substr_count($r['body'], 'class="lp-card"') === 5, "cards " . substr_count($r['body'], 'class="lp-card"'));
+$r = http('GET', "$base/");
+check('Custom form: destinations are listed again, Luxury is its own level, and the optional lodge step shows when on',
+    $r['code'] === 200 && str_contains($r['body'], 'data-key="tarangire"') && str_contains($r['body'], 'id="cs-lp"')
+    && (bool)preg_match('/id="cs-acc".*?value="luxury"/s', $r['body']), "code {$r['code']}");
+// Real booking POST with the picker on: level validated server-side, preferences stored, tampered keys ignored.
+$bookPost = function (string $who) use ($base, $jar, $package): array {
+    $pg = http('GET', "$base/book.php?package={$package['slug']}", [], $jar);
+    preg_match('/name="_csrf" value="([a-f0-9]+)"/', $pg['body'], $m);
+    $r = http('POST', "$base/api/book.php", [
+        '_csrf' => $m[1] ?? '', 'full_name' => "Http $who", 'email' => "http-$who-" . bin2hex(random_bytes(2)) . '@example.test',
+        'phone' => '+255700000000', 'adults' => '2', 'children' => '0', 'package_id' => (string)$package['id'],
+        'travel_date' => date('Y-m-d', strtotime('+120 days')), 'accommodation_level' => 'luxury',
+        'lodge[s0]' => '999999', 'lodge[evil]' => '1', 'payment_method' => 'bank_transfer',
+    ], $jar);
+    return json_decode($r['body'], true) ?: ['raw' => substr($r['body'], 0, 200)];
+};
+$j = $bookPost('on');
+$bk = $db->query("SELECT accommodation_level, level_preferences, total_amount FROM bookings WHERE booking_ref = " . $db->quote($j['booking_ref'] ?? '-'))->fetch(\PDO::FETCH_ASSOC) ?: [];
+$pref = json_decode((string)($bk['level_preferences'] ?? ''), true) ?: [];
+check('Booking POST with the picker on stores the validated level and the preferences',
+    ($j['success'] ?? false) === true && ($bk['accommodation_level'] ?? '') === 'luxury' && ($pref['level'] ?? '') === 'luxury', json_encode($j));
+
+$db->exec("UPDATE settings SET `value` = '0' WHERE `key` = 'level_picker_enabled'");
+$j = $bookPost('off');
+$bk = $db->query("SELECT accommodation_level, level_preferences, total_amount FROM bookings WHERE booking_ref = " . $db->quote($j['booking_ref'] ?? '-'))->fetch(\PDO::FETCH_ASSOC) ?: [];
+check('Booking POST with the picker off ignores the browser level: package level and package price',
+    ($j['success'] ?? false) === true && ($bk['accommodation_level'] ?? '') === 'midrange' && $bk['level_preferences'] === null
+    && abs((float)$bk['total_amount'] - 1800.0) < 0.01, json_encode($j) . ' ' . json_encode($bk));
+$r = http('GET', "$base/");
+check('…and the lodge step is absent when off', $r['code'] === 200 && !str_contains($r['body'], 'id="cs-lp"'), "code {$r['code']}");
+
 @unlink($jar);
+foreach (glob("$rlDir/*.json") ?: [] as $f) @unlink($f);
+@rmdir($rlDir);
 echo "----------------------------------------\n$passed passed, $failed failed\n";
 exit($failed ? 1 : 0);

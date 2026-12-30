@@ -113,6 +113,30 @@ try {
 } catch (\Throwable $e) {
     error_log('[SZV Custom assign] ' . $e->getMessage());
 }
+// Level picker preferences (optional). Only lodges that are active, at
+// the chosen level and in one of the chosen destinations are kept;
+// anything else the browser sent is ignored.
+try {
+    if (\App\Services\LevelPicker::enabled($pdo) || (\App\Services\LevelPicker::previewAllowed() && !empty($_POST['level_preview']))) {
+        $names = array_map(fn($d) => html_entity_decode((string)$d, ENT_QUOTES, 'UTF-8'), $destinations);
+        $parkKeys = [];
+        if ($names) {
+            $in = implode(',', array_fill(0, count($names), '?'));
+            $pk = $pdo->prepare("SELECT park_key FROM park_fees WHERE name IN ($in)");
+            $pk->execute(array_values($names));
+            $parkKeys = $pk->fetchAll(\PDO::FETCH_COLUMN);
+        }
+        $picks = [];
+        foreach ((array)($_POST['lodge'] ?? []) as $k => $v) if (is_string($k) && in_array($k, $parkKeys, true)) $picks[$k] = (int)$v;
+        $lp = \App\Services\LevelPicker::customOptions($pdo, $data['accommodation_standard'], $parkKeys, $picks);
+        if ($parkKeys && isset(ACCOMMODATION_LEVELS[$data['accommodation_standard']])) {
+            $pdo->prepare("UPDATE custom_safari_requests SET level_preferences = ? WHERE id = ?")
+                ->execute([json_encode(\App\Services\LevelPicker::preferences($lp), JSON_UNESCAPED_UNICODE), $id]);
+        }
+    }
+} catch (\Throwable $e) {
+    error_log('[SZV Custom level prefs] ' . $e->getMessage());
+}
 $data['request_ref'] = $requestRef;
 
 // Auto-queue acknowledgement + admin notification — through the branded

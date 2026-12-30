@@ -3151,3 +3151,20 @@ iframe[title*="Safari Zangu"] {
     font-size: .65rem;
   }
 }
+
+/* ── Level picker (booking + custom forms) ───────────────────── */
+.lp-fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
+.lp-fieldset legend { padding: 0; margin-bottom: .6rem; }
+.lp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .5rem; }
+.lp-card { position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
+  min-height: 56px; padding: .65rem .5rem; border: 1.5px solid var(--gray-2); background: #fff; cursor: pointer;
+  font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
+.lp-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.lp-card:has(input:checked) { border-color: var(--black); background: var(--black); color: #fff; }
+.lp-card:has(input:focus-visible) { outline: 2px solid var(--black); outline-offset: 2px; }
+.lp-card-name { font-family: var(--font-display); font-weight: 500; font-size: .95rem; }
+.lp-card input:checked + .lp-card-name { text-decoration: underline; text-underline-offset: 4px; } /* fallback where :has() is unsupported */
+.lp-stop { margin-bottom: .85rem; }
+.lp-note { font-size: .78rem; line-height: 1.6; color: var(--black); margin: .35rem 0; }
+.lp-extras { margin: .25rem 0 .5rem 1.1rem; font-size: .78rem; }
+@media (max-width: 400px) { .lp-cards { grid-template-columns: repeat(2, 1fr); } }

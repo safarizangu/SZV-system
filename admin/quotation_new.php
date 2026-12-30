@@ -496,6 +496,32 @@ ob_start();
 </div>
 
 <?php if ($id && $q): include __DIR__ . '/partials/approval_panel.php'; endif; ?>
+<?php
+// The traveller's level-picker preferences, from their booking or custom request.
+$__prefs = null;
+try {
+    if (!empty($cr['level_preferences'])) $__prefs = json_decode($cr['level_preferences'], true);
+    elseif ($q && !empty($q['custom_request_id'])) {
+        $__ps = $db->prepare("SELECT level_preferences FROM custom_safari_requests WHERE id = ?"); $__ps->execute([(int)$q['custom_request_id']]);
+        $__prefs = json_decode((string)$__ps->fetchColumn(), true);
+    } elseif ($q && !empty($q['booking_ref'])) {
+        $__ps = $db->prepare("SELECT level_preferences FROM bookings WHERE booking_ref = ?"); $__ps->execute([$q['booking_ref']]);
+        $__prefs = json_decode((string)$__ps->fetchColumn(), true);
+    }
+} catch (\Throwable $e) { $__prefs = null; }
+if (is_array($__prefs) && !empty($__prefs['level'])): ?>
+<section class="admin-card" aria-label="Traveller lodge preferences" style="margin-bottom:1.25rem;padding:1rem 1.25rem">
+  <strong style="font-size:.8rem">Traveller's preferences:</strong>
+  <span style="font-size:.8rem"><?= htmlspecialchars(ACCOMMODATION_LEVELS[$__prefs['level']] ?? $__prefs['level']) ?></span>
+  <ul style="margin:.4rem 0 0 1.1rem;font-size:.78rem">
+    <?php foreach (($__prefs['stops'] ?? []) as $__st): ?>
+    <li><?= htmlspecialchars((string)($__st['stop'] ?? '')) ?>: <?= !empty($__st['lodge']) ? htmlspecialchars((string)$__st['lodge']) : '<em>no lodge at this level on file: propose one</em>' ?></li>
+    <?php endforeach; ?>
+    <?php if (!empty($__prefs['vehicle'])): ?><li>Vehicle: <?= htmlspecialchars((string)$__prefs['vehicle']['name']) ?><?= ((int)$__prefs['vehicle']['vehicles_needed'] > 1) ? ' × ' . (int)$__prefs['vehicle']['vehicles_needed'] : '' ?></li><?php endif; ?>
+  </ul>
+  <?php if (!empty($__prefs['estimate_partial'])): ?><p style="font-size:.72rem;margin:.4rem 0 0;color:var(--red,#991b1b)">The traveller saw a partial estimate: some parts need pricing.</p><?php endif; ?>
+</section>
+<?php endif; ?>
 
 <?php if ($bkPrefill): ?>
 <div id="booking-prefill-banner" style="background:var(--blue-light);border:1.5px solid var(--blue-border);padding:.85rem 1.25rem;margin-bottom:1.25rem;font-size:.82rem;color:var(--blue);display:flex;justify-content:space-between;align-items:center;border-radius:2px">
@@ -566,8 +592,9 @@ ob_start();
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem">
             <div><label class="admin-label" for="accommodation_level">Accommodation Level</label>
                 <select id="accommodation_level" name="accommodation_level" class="admin-input" onchange="filterAllDayOptions()">
-                    <?php foreach(['budget'=>'Budget-Friendly','midrange'=>'Mid-Range','highend'=>'High-End','luxury'=>'Luxury','ultra_luxury'=>'Ultra Luxury'] as $v=>$l): ?>
-                    <option value="<?= $v ?>" <?= ($q['accommodation_level']??'midrange')===$v?'selected':'' ?>><?= $l ?></option>
+                    <?php $__lvlDefault = $q['accommodation_level'] ?? (isset(ACCOMMODATION_LEVELS[$cr['accommodation_standard'] ?? '']) ? $cr['accommodation_standard'] : 'midrange'); ?>
+                    <?php foreach(ACCOMMODATION_LEVELS as $v=>$l): ?>
+                    <option value="<?= htmlspecialchars($v) ?>" <?= $__lvlDefault===$v?'selected':'' ?>><?= htmlspecialchars($l) ?></option>
                     <?php endforeach; ?>
                 </select></div>
             <div><label class="admin-label" for="meal_plan">Meal Plan</label>

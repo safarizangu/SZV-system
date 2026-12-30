@@ -149,6 +149,7 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
       ],
       'Settings' => [
         ['settings.php',          'General',          'moon', ''],
+        ['level_settings.php',    'Level Picker',     'accommodations', ''],
         ['currency_rates.php',   'Currencies',       'currency', ''],
         ['users.php',             'Users',            'users', ''],
         ['activity_log.php',      'Activity Log',     'clock', ''],

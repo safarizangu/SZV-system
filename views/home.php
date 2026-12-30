@@ -569,6 +569,7 @@ try {
                   <option value="budget">Budget-Friendly (shared facilities)</option>
                   <option value="midrange">Mid-Range (en-suite, comfortable)</option>
                   <option value="highend">High-End (private lodge / tented camp)</option>
+                  <option value="luxury">Luxury (premium lodge or camp)</option>
                   <option value="ultra_luxury">Ultra Luxury (exclusive bush camp)</option>
                 </select>
               </div>
@@ -609,6 +610,79 @@ try {
               </div>
             </div>
           </div>
+
+          <?php
+          $__lpOn = false;
+          try { $__lpOn = \App\Services\LevelPicker::enabled(\App\Models\Database::getInstance()) || (\App\Services\LevelPicker::previewAllowed() && !empty($_GET['level_preview'])); } catch (\Throwable $e) {}
+          if ($__lpOn): ?>
+          <!-- Optional lodge preferences (level picker). The short form above is
+               all that is required; this only adds preferences for the planner. -->
+          <details class="sz-form-section" id="cs-lp">
+            <summary class="sz-form-section-title" style="cursor:pointer">Lodge preferences (optional)</summary>
+            <p class="lp-note">Pick an accommodation style and destinations above, then choose a lodge for each destination if you have a preference. Your planner prices the trip.</p>
+            <div id="cs-lp-stops" aria-live="polite"></div>
+            <p class="lp-note"><?= htmlspecialchars(\App\Services\LevelPicker::FINAL_NOTE) ?></p>
+            <?php if (!empty($_GET['level_preview'])): ?><input type="hidden" name="level_preview" value="1"><?php endif; ?>
+          </details>
+          <script>
+          (function () {
+            var box = document.getElementById('cs-lp-stops');
+            var acc = document.getElementById('cs-acc');
+            var preview = <?= !empty($_GET['level_preview']) ? 'true' : 'false' ?>;
+            if (!box || !acc) return;
+            function parks() {
+              var out = [];
+              document.querySelectorAll('input[name="destinations[]"]').forEach(function (i) {
+                var card = document.querySelector('.dest-modal-card[data-name="' + (window.CSS && CSS.escape ? CSS.escape(i.value) : i.value) + '"]');
+                if (card && card.getAttribute('data-key')) out.push(card.getAttribute('data-key'));
+              });
+              return out;
+            }
+            var seq = 0;
+            function refresh() {
+              var ps = parks();
+              if (!acc.value || !ps.length) { box.textContent = ''; return; }
+              var q = new URLSearchParams();
+              q.set('mode', 'custom'); q.set('level', acc.value);
+              ps.forEach(function (p) { q.append('parks[]', p); });
+              box.querySelectorAll('select[data-park]').forEach(function (s) { if (s.value) q.set('lodge[' + s.getAttribute('data-park') + ']', s.value); });
+              if (preview) q.set('preview', '1');
+              var my = ++seq;
+              fetch(<?= json_encode(BASE_PATH . '/api/level_options.php?') ?> + q.toString(), {credentials: 'same-origin'})
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                  if (!d || !d.success || my !== seq) return;
+                  box.textContent = '';
+                  d.stops.forEach(function (st) {
+                    var w = document.createElement('div'); w.className = 'lp-stop';
+                    var l = document.createElement('label'); l.className = 'form-label'; l.setAttribute('for', 'cs-lp-' + st.key); l.textContent = st.label;
+                    w.appendChild(l);
+                    if (st.missing) {
+                      var n = document.createElement('p'); n.className = 'lp-note'; n.textContent = st.note; w.appendChild(n);
+                    } else {
+                      var sel = document.createElement('select'); sel.className = 'form-control-sz'; sel.id = 'cs-lp-' + st.key;
+                      sel.name = 'lodge[' + st.key + ']'; sel.setAttribute('data-park', st.key);
+                      var none = document.createElement('option'); none.value = ''; none.textContent = 'No preference'; sel.appendChild(none);
+                      st.lodges.forEach(function (lo) {
+                        var o = document.createElement('option'); o.value = String(lo.id);
+                        o.textContent = lo.name + (lo.id === st.recommended_id ? ' (Recommended)' : '');
+                        if (lo.id === st.selected_id) o.selected = true;
+                        sel.appendChild(o);
+                      });
+                      w.appendChild(sel);
+                    }
+                    box.appendChild(w);
+                  });
+                }).catch(function () {});
+            }
+            acc.addEventListener('change', refresh);
+            var det = document.getElementById('cs-lp');
+            if (det) det.addEventListener('toggle', function () { if (det.open) refresh(); });
+            var inputs = document.getElementById('cs-dest-inputs') || document.getElementById('custom-safari-form');
+            if (window.MutationObserver && inputs) new MutationObserver(function () { if (det && det.open) refresh(); }).observe(inputs, {childList: true, subtree: true});
+          })();
+          </script>
+          <?php endif; ?>
 
           <!-- 07 Message -->
           <div class="sz-form-section">
@@ -673,26 +747,64 @@ try {
 
     <!-- Destination list (scrollable) -->
     <div id="dest-modal-list" style="overflow-y:auto;flex:1;padding:var(--space-4) var(--space-5)">
-      <!-- Populated from PHP/DB below -->
+      <!-- Populated from PHP/DB below. (Restored: commit 8cbedd8 had
+           replaced this block with a copy of the package loader, leaving
+           $__grouped undefined and the destination list empty.) -->
       <?php
-try {
-    $db = \App\Models\Database::getInstance();
-    $packages = $db->query(
-        "SELECT * FROM packages WHERE is_active=1 ORDER BY sort_order ASC, id ASC"
-    )->fetchAll();
-    $pkgMap = [];
-    foreach ($packages as &$p) {
-        $p["gallery"]       = json_decode($p["gallery_images"] ?? "[]", true) ?: [];
-        $p["includes_arr"]  = json_decode($p["includes"]       ?? "[]", true) ?: [];
-        $p["excludes_arr"]  = json_decode($p["excludes"]       ?? "[]", true) ?: [];
-        $pkgMap[$p["slug"]] = $p;
-    }
-    unset($p);
-} catch (\Exception $e) {
-    $packages = []; $pkgMap = [];
-    error_log("[view] " . $e->getMessage());
-}
-?>
+      try {
+        $__pdo  = \App\Models\Database::getInstance();
+        $__parks = $__pdo->query(
+          "SELECT park_key, name, country, notes FROM park_fees
+           WHERE is_active=1 ORDER BY country ASC, name ASC"
+        )->fetchAll();
+      } catch (\Throwable $e) {
+        error_log('[home.php destinations] ' . $e->getMessage());
+        $__parks = [];
+      }
+
+      // SVG icons keyed by park_key
+      $__icons = [
+        'serengeti'   => '<circle cx="12" cy="10" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 7.5C7 6 5.5 6.5 5 8M15.5 7.5C17 6 18.5 6.5 19 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9 13.5c.5 1.5 2 2.5 3 2.5s2.5-1 3-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="9.5" r=".7" fill="currentColor"/><circle cx="14" cy="9.5" r=".7" fill="currentColor"/><path d="M7 18c.8-1.5 2.5-2.5 5-2.5s4.2 1 5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+        'ngorongoro'  => '<path d="M3 18L8 8l4 6 2-3 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="12" cy="18" rx="7" ry="2.5" stroke="currentColor" stroke-width="1.5"/>',
+        'tarangire'   => '<path d="M4 18V13c0-2.5 1.5-4 3.5-4h.5C9.5 6 11 5 13 5c3.5 0 7 2.5 7 6v2c0 2-1.5 3-3 3h-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 14v4M11 14v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M18 11c.5 0 1 .5 1 1.5V17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+        'manyara'     => '<path d="M12 4c0 3-2 4-2 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 11c-1 2-3 3-5 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.5" cy="5.5" r="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 11c0 3 1 6 1 8M11 19H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 18c3-1 8-1 13 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+        'arusha'      => '<rect x="10" y="2" width="3" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M10 9c-2 1-4 3-4 7v4M13 9c2 1 4 3 4 7v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6 20h4M14 20h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+        'kilimanjaro' => '<path d="M12 3L3 21h18L12 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 12l3.5-4 3.5 4" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 15.5c1.5-1 8-1 10 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+        'zanzibar'    => '<path d="M4 14c2-3 6-5 8-5s6 2 8 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="12" cy="14" rx="6" ry="4" stroke="currentColor" stroke-width="1.5"/><path d="M12 10V5M10 7l2-2 2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19c1.5-1 4-1.5 8-1.5s6.5.5 8 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+        'selous'      => '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="17" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="7" cy="17" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="17" cy="17" r="1.5" stroke="currentColor" stroke-width="1.3"/>',
+        'nyerere'     => '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="17" cy="7" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="7" cy="17" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="17" cy="17" r="1.5" stroke="currentColor" stroke-width="1.3"/>',
+        'ruaha'       => '<path d="M3 18L8 8l4 6 2-3 7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="12" cy="18" rx="7" ry="2.5" stroke="currentColor" stroke-width="1.5"/>',
+        // Generic fallback
+        '__default__' => '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+      ];
+
+      // Subtitles
+      $__subs = [
+        'serengeti'   => 'Great Migration · Big Five',
+        'ngorongoro'  => 'Big Five · UNESCO Heritage',
+        'tarangire'   => 'Largest Elephant Herds',
+        'manyara'     => 'Tree-Climbing Lions · Flamingos',
+        'arusha'      => 'Day Trips · Colobus Monkeys',
+        'kilimanjaro' => "Africa's Highest Peak · 5,895m",
+        'zanzibar'    => 'White Sand Beaches · Spice Island',
+        'selous'      => 'Wild Dogs · Remote Wilderness',
+        'nyerere'     => 'Boat Safaris · Wild Dogs',
+        'ruaha'       => 'Lion Capital of Tanzania',
+      ];
+
+      // Group by country
+      $__grouped = [];
+      foreach ($__parks as $pk) {
+        $__grouped[$pk['country']][] = $pk;
+      }
+      // Tanzania first
+      $__order = ['Tanzania', 'Kenya', 'Rwanda', 'Uganda'];
+      uksort($__grouped, function($a,$b) use ($__order) {
+        $ai = array_search($a,$__order); $bi = array_search($b,$__order);
+        if ($ai===false) $ai=99; if ($bi===false) $bi=99;
+        return $ai - $bi;
+      });
+      ?>
 
       <?php foreach ($__grouped as $__country => $__countryParks): ?>
       <div class="dest-group" style="margin-bottom:var(--space-5)">

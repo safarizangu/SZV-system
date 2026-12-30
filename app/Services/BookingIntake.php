@@ -21,7 +21,8 @@ class BookingIntake
      * @param array $in  full_name, email, phone, nationality, adults, children,
      *                   rooms, airport_pickup, travel_date, accommodation_level,
      *                   special_request, trip_extension, payment_method
-     * @param array $opt source ('web'|'agent'), created_by (admin_users.id), price (pre-built PackagePricing result)
+     * @param array $opt source ('web'|'agent'), created_by (admin_users.id), price (pre-built LevelPicker price),
+     *                   preferences (LevelPicker::preferences(), stored on the booking)
      * @return array{booking_ref:string,booking_id:int,quotation_id:int,tracking_password:string,total:float,deposit:float,estimate_partial:bool,planner_id:?int}
      */
     public static function createFromPackage(\PDO $db, array $package, array $in, array $opt = []): array
@@ -87,6 +88,17 @@ class BookingIntake
             $quotationId = (int)$db->lastInsertId();
             $db->prepare("UPDATE bookings SET quotation_id = ?, itinerary_id = ? WHERE id = ?")
                ->execute([$quotationId, $price['itinerary_id'], $bookingId]);
+            // Level picker: the traveller's lodges/vehicle go onto the draft
+            // (so the planner's quotation opens pre-filled with them) and
+            // onto the booking as a record of what was asked for.
+            if (!empty($price['itinerary_days'])) {
+                $db->prepare("UPDATE quotations SET itinerary = ? WHERE id = ?")
+                   ->execute([json_encode(array_values($price['itinerary_days']), JSON_UNESCAPED_UNICODE), $quotationId]);
+            }
+            if (!empty($opt['preferences'])) {
+                $db->prepare("UPDATE bookings SET level_preferences = ? WHERE id = ?")
+                   ->execute([json_encode($opt['preferences'], JSON_UNESCAPED_UNICODE), $bookingId]);
+            }
             QuoteApproval::event($db, $quotationId, 1, 'draft_created', $opt['created_by'] ?? null,
                 ($opt['source'] ?? 'web') === 'agent' ? 'agent portal booking' : 'website booking');
 

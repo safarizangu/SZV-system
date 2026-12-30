@@ -119,8 +119,38 @@ $data['trip_extension'] = $extCode !== ''
 // Booking login, no PDFs). Nothing is confirmed and no payment is asked
 // for until the quotation is approved and sent (App\Services\QuoteApproval).
 $pdo = Database::getInstance();
+
+// Level picker (Phase 2, behind the level_picker_enabled setting): the
+// level and lodge ids the browser sent are only hints. LevelPicker
+// re-validates every one (level in ACCOMMODATION_LEVELS; lodge active,
+// at that level, in that stop's park; vehicle from the level mapping)
+// and prices the result server-side through ItineraryQuoteBuilder.
+$intakeOpt = ['source' => 'web'];
+// Without the picker the price is the package's own, so the level stored
+// is the package's own too, whatever the browser sent.
+$pkgLevel = \App\Services\LevelPicker::normaliseLevel($package['accommodation_level'] ?? null);
+$browserLevel = $data['accommodation_level'];
+$data['accommodation_level'] = $pkgLevel;
+if (\App\Services\LevelPicker::enabled($pdo) || (\App\Services\LevelPicker::previewAllowed() && !empty($_POST['level_preview']))) {
+    $lodgePicks = [];
+    foreach ((array)($_POST['lodge'] ?? []) as $k => $v) {
+        if (is_string($k) && preg_match('/^s\d{1,2}$/', $k)) $lodgePicks[$k] = (int)$v;
+    }
+    try {
+        $lp = \App\Services\LevelPicker::options($pdo, $package, $browserLevel, [
+            'travel_date' => $data['travel_date'], 'adults' => $adults, 'children' => $children,
+            'nationality' => $data['nationality'], 'lodges' => $lodgePicks,
+        ]);
+        $data['accommodation_level'] = $lp['level'];
+        $intakeOpt['price']       = $lp['price'];
+        $intakeOpt['preferences'] = \App\Services\LevelPicker::preferences($lp);
+    } catch (\Throwable $e) {
+        error_log('[SZV Booking level picker] ' . $e->getMessage());
+    }
+}
+
 try {
-    $result = \App\Services\BookingIntake::createFromPackage($pdo, $package, $data, ['source' => 'web']);
+    $result = \App\Services\BookingIntake::createFromPackage($pdo, $package, $data, $intakeOpt);
 } catch (\Throwable $e) {
     error_log('[SZV Booking] ' . $e->getMessage());
     respond(['success' => false, 'message' => 'Your request could not be saved. Please try again or WhatsApp us.']);
