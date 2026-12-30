@@ -292,9 +292,8 @@ ob_start();
 
 <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-bottom:1.25rem">
   <?php if($id&&!empty($pkg['slug'])): ?>
-  <a href="<?= BASE_PATH ?>/packages.php#<?= htmlspecialchars($pkg['slug']) ?>" target="_blank" class="admin-btn admin-btn--outline">View Live ↗</a>
+  <a href="<?= BASE_PATH ?>/packages.php#<?= htmlspecialchars($pkg['slug']) ?>" target="_blank" class="admin-btn admin-btn--outline" data-page-action>View live ↗</a>
   <?php endif; ?>
-  <a href="packages.php" class="admin-btn admin-btn--muted">← All Packages</a>
 </div>
 
 <form method="POST" id="pkg-form">

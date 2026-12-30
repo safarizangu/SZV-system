@@ -179,13 +179,13 @@ ob_start();
 ?>
 
 <!-- ── HEADER: Range Filter ───────────────────────────────────── -->
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem">
+<div class="page-toolbar" data-page-toolbar>
   <div>
     <p style="font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gray-500);margin-bottom:.2rem">Period</p>
     <p style="font-family:var(--font-disp);font-size:1.1rem"><?= $ranges[$range] ?></p>
   </div>
-  <form method="GET">
-    <select name="range" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
+  <form method="GET" data-filter-form>
+    <select data-view name="range" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
       <?php foreach ($ranges as $v => $l): ?>
       <option value="<?= $v ?>" <?= $v===$range?'selected':'' ?>><?= $l ?></option>
       <?php endforeach; ?>

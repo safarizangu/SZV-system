@@ -206,11 +206,11 @@ $flash = trim((string)($_GET['msg'] ?? ''));
 </div>
 
 <!-- Toolbar: status filter + search, one row -->
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem">
-  <form style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
+<div class="page-toolbar" data-page-toolbar>
+  <form method="GET" data-filter-form>
     <?php $badgeColors = ['gray'=>['bg'=>'var(--gray-100)','color'=>'var(--gray-700)'],'blue'=>['bg'=>'var(--blue-light)','color'=>'var(--info-text, #1e40af)'],'amber'=>['bg'=>'var(--amber-light)','color'=>'var(--warn-text, #92400e)'],'green'=>['bg'=>'var(--green-light)','color'=>'var(--ok-text, #166534)'],'red'=>['bg'=>'var(--red-light)','color'=>'var(--err-text, #991b1b)'],'dark'=>['bg'=>'var(--black)','color'=>'var(--white)']];
     $curBadge = $statusFilter && isset($statusColors[$statusFilter]) ? $statusColors[$statusFilter]['badge'] : null; ?>
-    <select name="status" class="admin-input" onchange="this.form.submit()"
+    <select data-view name="status" class="admin-input" onchange="this.form.submit()"
             style="max-width:190px;font-weight:700;<?= $curBadge && isset($badgeColors[$curBadge]) ? 'background:'.$badgeColors[$curBadge]['bg'].';color:'.$badgeColors[$curBadge]['color'].';' : '' ?>">
       <option value="">All (<?= array_sum(array_column($stats, 'cnt')) ?>)</option>
       <?php foreach ($statusColors as $key => $s): ?>

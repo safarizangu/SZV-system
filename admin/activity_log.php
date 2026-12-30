@@ -45,9 +45,9 @@ ob_start();
 ?>
 
 <!-- Toolbar -->
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem">
-  <form method="GET" style="display:flex;gap:.5rem;flex-wrap:wrap">
-    <select name="entity" onchange="this.form.submit()" class="admin-input" style="width:auto">
+<div class="page-toolbar" data-page-toolbar>
+  <form method="GET" data-filter-form>
+    <select data-view name="entity" onchange="this.form.submit()" class="admin-input" style="width:auto">
       <option value="">All entity types</option>
       <?php foreach ($entityTypes as $et): ?>
       <option value="<?= htmlspecialchars($et) ?>" <?= $entityFilter===$et?'selected':'' ?>><?= ucfirst(htmlspecialchars($et)) ?></option>

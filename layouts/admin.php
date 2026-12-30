@@ -12,28 +12,7 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
 </script>
 </head>
 <body class="admin-body">
-
-<!-- A11Y-13: no skip link existed anywhere in the admin panel — a
-     keyboard user had to tab through the full sidebar (~45 links across
-     7 nav groups) on every single page load before reaching page
-     content. #7a5a10 matches the same accessible dark-gold used for the
-     public site's skip link (A11Y-6/A11Y-7/the other A11Y-13 fix). -->
-<a href="#main-content" style="position:absolute;top:-100px;left:0;background:var(--gold-text, #7a5a10);color:#fff;padding:.5rem 1rem;font-size:.8rem;font-weight:700;z-index:9999;text-decoration:none;border-radius:0 0 4px 0;transition:top .2s" onfocus="this.style.top='0'" onblur="this.style.top='-100px'">Skip to main content</a>
-
-<!-- Overlay for mobile sidebar -->
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-<aside class="admin-sidebar" id="adminSidebar">
-  <div class="admin-logo">
-    <div class="admin-logo-left">
-      <span class="admin-logo-mark">SZV</span>
-      <span class="admin-logo-sub">Admin Panel</span>
-    </div>
-    <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">&#10005;</button>
-  </div>
-
-  <nav class="admin-nav">
-    <?php
+<?php
     $cur = basename($_SERVER['PHP_SELF']);
 
     // Count unread messages for badge
@@ -188,249 +167,83 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
         unset($groups['Settings']);
     }
 
-    foreach ($groups as $groupLabel => $links):
-      $groupKey = preg_replace('/[^a-z0-9]+/', '-', strtolower(strip_tags($groupLabel)));
-      $groupHasActive = false;
-      foreach ($links as [$href]) { if ($cur === $href) { $groupHasActive = true; break; } }
-    ?>
-    <button type="button" class="admin-nav-group" data-group="<?= $groupKey ?>" aria-expanded="true">
-      <span><?= $groupLabel ?></span>
-      <span class="admin-nav-group-chevron"><?= \App\Helpers\AdminIcon::render('chevron-down', 11) ?></span>
-    </button>
-    <div class="admin-nav-items" data-group-items="<?= $groupKey ?>"<?= $groupHasActive ? ' data-has-active="1"' : '' ?>>
-    <?php foreach ($links as [$href, $label, $icon, $badge]):
-      $active = ($cur === $href) ? ' active' : '';
-    ?>
-    <a href="<?= $href ?>" class="admin-nav-link<?= $active ?>">
-      <span class="admin-nav-icon"><?= \App\Helpers\AdminIcon::render($icon, 15) ?></span>
-      <?= $label ?>
-      <?php if ($badge): ?>
-        <span class="nav-badge"><?= $badge ?></span>
-      <?php endif; ?>
-    </a>
-    <?php endforeach; ?>
-    </div>
-    <?php endforeach; ?>
-  </nav>
 
-  <div class="admin-sidebar-footer">
-    <a href="logout.php" class="admin-signout-btn">
-      <span class="admin-nav-icon"><?= \App\Helpers\AdminIcon::render('logout', 15) ?></span> Sign Out
-    </a>
-  </div>
-</aside>
-
-<main class="admin-main" id="main-content">
-  <header class="admin-topbar">
-    <div class="admin-topbar-left">
-      <button class="admin-hamburger" id="adminHamburger" aria-label="Open menu" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <h1 class="admin-page-title"><?= $pageTitle ?? '' ?></h1>
-    </div>
-    <div class="admin-topbar-right">
-      <?php
-        $notifGroups = [
-          ['label' => 'Unread Messages', 'count' => $unreadCount,    'href' => 'contact_messages.php', 'rows' => $notifMessages, 'nameKey' => 'full_name', 'subKey' => 'message'],
-          ['label' => 'New Requests',    'count' => $newRequests,    'href' => 'custom_requests.php',  'rows' => $notifRequests, 'nameKey' => 'full_name', 'subKey' => null],
-          ['label' => 'New Leads',       'count' => $newLeadsCount,  'href' => 'leads.php',             'rows' => $notifLeads,    'nameKey' => 'full_name', 'subKey' => null],
-          ['label' => 'New Bookings',    'count' => $newBookingsCount,'href' => 'bookings.php',         'rows' => $notifBookings, 'nameKey' => 'full_name', 'subKey' => 'booking_ref'],
-        ];
-      ?>
-      <div class="admin-notif" id="adminNotif">
-        <button type="button" class="admin-icon-btn admin-notif-toggle" id="notifToggle" aria-label="Notifications" aria-expanded="false">
-          <?= \App\Helpers\AdminIcon::render('bell', 19) ?>
-          <?php if ($notifTotal > 0): ?><span class="admin-notif-badge"><?= $notifTotal > 99 ? '99+' : $notifTotal ?></span><?php endif; ?>
-        </button>
-        <div class="admin-notif-panel" id="notifPanel">
-          <div class="admin-notif-panel-header">Notifications</div>
-          <?php if ($notifTotal === 0): ?>
-          <div class="admin-notif-empty">You're all caught up.</div>
-          <?php else: foreach ($notifGroups as $g): if (empty($g['rows'])) continue; ?>
-          <div class="admin-notif-group">
-            <a href="<?= $g['href'] ?>" class="admin-notif-group-title"><?= htmlspecialchars($g['label']) ?> (<?= $g['count'] ?>)</a>
-            <?php foreach ($g['rows'] as $r): ?>
-            <a href="<?= $g['href'] ?>" class="admin-notif-item">
-              <strong><?= htmlspecialchars($r[$g['nameKey']] ?? '') ?></strong>
-              <?php if ($g['subKey'] && !empty($r[$g['subKey']])): ?>
-              <span><?= htmlspecialchars(mb_strlen($r[$g['subKey']]) > 60 ? mb_substr($r[$g['subKey']], 0, 60) . '…' : $r[$g['subKey']]) ?></span>
-              <?php endif; ?>
-            </a>
-            <?php endforeach; ?>
-          </div>
-          <?php endforeach; endif; ?>
-        </div>
-      </div>
-
-      <?php
-        $adminDisplayName = $_SESSION['admin_full_name'] ?? $_SESSION['admin_username'] ?? 'Admin';
-        $adminInitials    = '';
-        foreach (preg_split('/\s+/', trim($adminDisplayName)) as $part) {
-          if ($part !== '') $adminInitials .= mb_strtoupper(mb_substr($part, 0, 1));
-          if (mb_strlen($adminInitials) >= 2) break;
-        }
-      ?>
-      <a href="profile.php" class="admin-profile-link" title="<?= htmlspecialchars($adminDisplayName) ?>">
-        <span class="admin-profile-avatar"><?= htmlspecialchars($adminInitials ?: 'A') ?></span>
+// Topbar notification bell: the same "new/unactioned" counts as the menu
+// badges, with up to five preview rows per kind.
+$notifGroups = [
+  ['label' => 'Unread Messages', 'count' => $unreadCount,     'href' => 'contact_messages.php', 'rows' => $notifMessages, 'nameKey' => 'full_name', 'subKey' => 'message'],
+  ['label' => 'New Requests',    'count' => $newRequests,     'href' => 'custom_requests.php',  'rows' => $notifRequests, 'nameKey' => 'full_name', 'subKey' => null],
+  ['label' => 'New Leads',       'count' => $newLeadsCount,   'href' => 'leads.php',            'rows' => $notifLeads,    'nameKey' => 'full_name', 'subKey' => null],
+  ['label' => 'New Bookings',    'count' => $newBookingsCount,'href' => 'bookings.php',         'rows' => $notifBookings, 'nameKey' => 'full_name', 'subKey' => 'booking_ref'],
+];
+ob_start(); ?>
+<div class="admin-notif" id="adminNotif">
+  <button type="button" class="admin-icon-btn admin-notif-toggle" id="notifToggle" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel">
+    <?= \App\Helpers\AdminIcon::render('bell', 19) ?>
+    <?php if ($notifTotal > 0): ?><span class="admin-notif-badge"><?= $notifTotal > 99 ? '99+' : $notifTotal ?></span><?php endif; ?>
+  </button>
+  <div class="admin-notif-panel" id="notifPanel" role="region" aria-label="Notifications">
+    <div class="admin-notif-panel-header">Notifications</div>
+    <?php if ($notifTotal === 0): ?>
+    <div class="admin-notif-empty">You're all caught up.</div>
+    <?php else: foreach ($notifGroups as $g): if (empty($g['rows'])) continue; ?>
+    <div class="admin-notif-group">
+      <a href="<?= $g['href'] ?>" class="admin-notif-group-title"><?= htmlspecialchars($g['label']) ?> (<?= $g['count'] ?>)</a>
+      <?php foreach ($g['rows'] as $r): ?>
+      <a href="<?= $g['href'] ?>" class="admin-notif-item">
+        <strong><?= htmlspecialchars($r[$g['nameKey']] ?? '') ?></strong>
+        <?php if ($g['subKey'] && !empty($r[$g['subKey']])): ?>
+        <span><?= htmlspecialchars(mb_strlen($r[$g['subKey']]) > 60 ? mb_substr($r[$g['subKey']], 0, 60) . '…' : $r[$g['subKey']]) ?></span>
+        <?php endif; ?>
       </a>
+      <?php endforeach; ?>
     </div>
-  </header>
-
-  <div class="admin-content">
-    <?= $content ?? '' ?>
+    <?php endforeach; endif; ?>
   </div>
-</main>
+</div>
+<?php
+$notifHtml = ob_get_clean();
 
+// Back: record and form pages return to their list; a list opened from
+// the menu has none. A page can set $backUrl itself to override this.
+$backMap = [
+  'package_edit.php'   => 'packages.php',
+  'itinerary_edit.php' => 'itineraries.php',
+  'quotation_new.php'  => 'quotations.php',
+  'customer_view.php'  => 'customers.php',
+  'change_password.php'=> 'profile.php',
+  'profile.php'        => 'index.php',
+  'analytics.php'      => 'index.php',
+  'dashboard_operations.php' => 'index.php',
+  'dashboard_fleet.php'      => 'index.php',
+  'operations_calendar.php'  => 'index.php',
+  'room_availability.php'    => 'index.php',
+];
+
+$roleNames = ['superadmin' => 'Superadmin', 'admin' => 'Admin', 'staff' => 'Staff', 'agent' => 'Agent'];
+$isAdminNav = in_array($myNavRole, ['admin', 'superadmin'], true);
+$shell = [
+  'cur'     => $cur,
+  'home'    => 'index.php',
+  'sub'     => 'Admin panel',
+  'groups'  => $groups,
+  'bottom'  => $myNavRole === 'agent'
+      ? [['index.php', 'Home', 'dashboard', ''], ['leads.php', 'Leads', 'leads', $newLeadsCount ?: ''], ['quotations.php', 'Quotes', 'quotations', ''], ['commissions.php', 'Commissions', 'commissions', '']]
+      : [['index.php', 'Home', 'dashboard', ''], ['review_queue.php', 'Review', 'clock', $reviewOpen ?: ''], ['bookings.php', 'Bookings', 'bookings', ''], ['custom_requests.php', 'Requests', 'requests', $newRequests ?: '']],
+  'account' => [
+      'name'    => $_SESSION['admin_full_name'] ?? $_SESSION['admin_username'] ?? 'Admin',
+      'detail'  => $roleNames[$myNavRole] ?? ucfirst((string)$myNavRole),
+      'links'   => [['profile.php', 'Profile', 'key']],
+      'theme'   => $isAdminNav ? 'settings.php' : '',
+      'signout' => 'logout.php',
+  ],
+  'notif'   => $notifHtml,
+  'backUrl' => $backUrl ?? ($backMap[$cur] ?? ''),
+];
+include __DIR__ . '/partials/shell.php';
+?>
 <script src="<?= BASE_PATH ?>/admin/js/admin-validator.js?v=<?= @filemtime(__DIR__ . '/../admin/js/admin-validator.js') ?: time() ?>"></script>
 <script src="<?= BASE_PATH ?>/admin/js/admin.js?v=<?= @filemtime(__DIR__ . '/../admin/js/admin.js') ?: time() ?>"></script>
-<script>
-// ── Sidebar toggle (mobile) ──────────────────────────────────
-(function () {
-  var sidebar  = document.getElementById('adminSidebar');
-  var overlay  = document.getElementById('sidebarOverlay');
-  var hamburger= document.getElementById('adminHamburger');
-  var closeBtn = document.getElementById('sidebarClose');
-
-  function openSidebar() {
-    sidebar.classList.add('open');
-    overlay.classList.add('open');
-    hamburger.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeSidebar() {
-    sidebar.classList.remove('open');
-    overlay.classList.remove('open');
-    hamburger.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  }
-
-  if (hamburger) hamburger.addEventListener('click', openSidebar);
-  if (closeBtn)  closeBtn.addEventListener('click', closeSidebar);
-  if (overlay)   overlay.addEventListener('click', closeSidebar);
-
-  // Close on Escape
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeSidebar();
-  });
-
-  // Close sidebar on nav link click (mobile)
-  if (sidebar) {
-    sidebar.querySelectorAll('.admin-nav-link').forEach(function(link) {
-      link.addEventListener('click', function() {
-        if (window.innerWidth <= 768) closeSidebar();
-      });
-    });
-  }
-})();
-
-// ── Notification bell dropdown ───────────────────────────────
-(function () {
-  var wrap  = document.getElementById('adminNotif');
-  var toggle = document.getElementById('notifToggle');
-  var panel  = document.getElementById('notifPanel');
-  if (!wrap || !toggle || !panel) return;
-
-  function open() {
-    wrap.classList.add('open');
-    toggle.setAttribute('aria-expanded', 'true');
-  }
-  function close() {
-    wrap.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-  }
-
-  toggle.addEventListener('click', function (e) {
-    e.stopPropagation();
-    wrap.classList.contains('open') ? close() : open();
-  });
-  document.addEventListener('click', function (e) {
-    if (!wrap.contains(e.target)) close();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') close();
-  });
-})();
-
-// ── Collapsible nav groups (accordion — one open at a time) ──
-// Remembers which single *non-active* group was last opened by choice,
-// across page loads (this is a classic multi-page app, not an SPA, so
-// without this every navigation would reset the nav back to all-closed).
-// The group containing the current page is always forced open regardless
-// of that — collapsing the section you're currently in would hide where
-// you are.
-//
-// Storage is deliberately a single "which group is open" key, not a
-// per-group map — a per-group map goes stale the moment a group is
-// active (and therefore force-open without ever writing its own state),
-// then later stops being active: its last manually-saved state (possibly
-// "expanded", from before it was ever active) would incorrectly win and
-// leave it open even though neither active nor most-recently chosen.
-// A single key can't go stale like that — a group is open only if its
-// key is the exact one most recently chosen, full stop.
-//
-// Default (nothing chosen yet) is every non-active group COLLAPSED: with
-// 7 groups and dozens of links, having them all open at once is taller
-// than the viewport, so the lower groups end up scrolled out of view
-// with no visible scrollbar hint — they look missing, not just hidden
-// below the fold.
-(function () {
-  var STORE_KEY = 'szv_admin_nav_open_group';
-
-  function readOpenKey() {
-    try { return localStorage.getItem(STORE_KEY); }
-    catch (e) { return null; }
-  }
-  function writeOpenKey(key) {
-    try {
-      if (key) localStorage.setItem(STORE_KEY, key);
-      else localStorage.removeItem(STORE_KEY);
-    } catch (e) { /* private-window / storage blocked — collapsing just won't persist */ }
-  }
-
-  var openKey = readOpenKey();
-  var groups  = [];
-
-  document.querySelectorAll('.admin-nav-group').forEach(function (btn) {
-    var key   = btn.getAttribute('data-group');
-    var items = document.querySelector('.admin-nav-items[data-group-items="' + key + '"]');
-    if (!items) return;
-
-    var hasActive = items.getAttribute('data-has-active') === '1';
-    var collapsed = !hasActive && key !== openKey;
-
-    if (collapsed) {
-      items.classList.add('collapsed');
-      btn.setAttribute('aria-expanded', 'false');
-    }
-
-    groups.push({ btn: btn, items: items, key: key, hasActive: hasActive });
-  });
-
-  groups.forEach(function (g) {
-    g.btn.addEventListener('click', function () {
-      if (g.hasActive) return; // never let the current page's own group be hidden by its own click
-
-      var opening = g.items.classList.contains('collapsed');
-
-      // Selecting a new group to browse hides whichever one was
-      // previously open that way — only the active group (handled
-      // separately above) is exempt from this.
-      if (opening) {
-        groups.forEach(function (other) {
-          if (other === g || other.hasActive) return;
-          other.items.classList.add('collapsed');
-          other.btn.setAttribute('aria-expanded', 'false');
-        });
-      }
-
-      var nowCollapsed = g.items.classList.toggle('collapsed');
-      g.btn.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
-      openKey = nowCollapsed ? null : g.key;
-      writeOpenKey(openKey);
-    });
-  });
-})();
-</script>
+<script src="<?= BASE_PATH ?>/admin/js/shell.js?v=<?= @filemtime(__DIR__ . '/../admin/js/shell.js') ?: time() ?>"></script>
 </body>
 </html>
-

@@ -105,12 +105,12 @@ ob_start();
 </div>
 
 <!-- Toolbar -->
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem">
-  <form style="display:flex;gap:.5rem;flex-wrap:wrap">
+<div class="page-toolbar" data-page-toolbar>
+  <form method="GET" data-filter-form>
     <input type="text" name="q" value="<?= htmlspecialchars($search) ?>"
            placeholder="Search name, email, phone…"
            class="admin-input" style="min-width:240px">
-    <select name="sort" onchange="this.form.submit()" class="admin-input" style="width:auto">
+    <select data-view name="sort" onchange="this.form.submit()" class="admin-input" style="width:auto">
       <option value="recent" <?= $sort==='recent'?'selected':'' ?>>Most Recent</option>
       <option value="oldest" <?= $sort==='oldest'?'selected':'' ?>>Oldest First</option>
       <option value="spend"  <?= $sort==='spend' ?'selected':'' ?>>Highest Spend</option>

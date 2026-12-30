@@ -378,8 +378,8 @@ ob_start();
 </datalist>
 
 <!-- Status filter + search, one row -->
-<form method="GET" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center">
-  <select name="status" class="admin-input" onchange="this.form.submit()"
+<form method="GET" data-filter-form>
+  <select data-view name="status" class="admin-input" onchange="this.form.submit()"
           style="max-width:190px;font-weight:700;<?= $status && isset($statusColors[$status]) ? 'background:'.$statusColors[$status]['bg'].';color:'.$statusColors[$status]['color'].';' : '' ?>">
     <option value="">All (<?= number_format($totalRows) ?>)</option>
     <?php foreach ($statusColors as $sv => $sc): ?>

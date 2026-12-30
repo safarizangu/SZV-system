@@ -113,8 +113,8 @@ ob_start();
   <div class="admin-card-header"><h3>Incidents</h3>
     <a href="incidents.php?new=1<?= $prefillRef ? '&booking_ref='.urlencode($prefillRef) : '' ?>" class="admin-btn admin-btn--primary" style="font-size:.68rem">+ Log Incident</a>
   </div>
-  <form method="GET" style="padding:0 1.25rem 1rem">
-    <select name="filter" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
+  <form method="GET" data-filter-form>
+    <select data-view name="filter" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
       <option value="open"     <?= $filter==='open'?'selected':'' ?>>Open</option>
       <option value="resolved" <?= $filter==='resolved'?'selected':'' ?>>Resolved</option>
       <option value="all"      <?= $filter==='all'?'selected':'' ?>>All</option>

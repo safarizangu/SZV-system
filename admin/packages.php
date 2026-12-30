@@ -31,7 +31,7 @@ $levelLabels = ['budget'=>'Budget','midrange'=>'Mid-Range','highend'=>'High-End'
 
 ob_start();
 ?>
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+<div class="page-toolbar" data-page-toolbar>
   <p style="font-size:.82rem;color:var(--gray-500)">
     <?= count($packages) ?> packages ·
     <?= count(array_filter($packages,fn($p)=>$p['is_active'])) ?> active ·

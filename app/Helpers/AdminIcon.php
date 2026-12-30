@@ -50,6 +50,8 @@ class AdminIcon
         'search'         => '<circle cx="10" cy="10" r="6.5"/><line x1="15" y1="15" x2="21" y2="21"/>',
         'refresh'        => '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>',
         'chevron-down'   => '<path d="M6 9l6 6 6-6"/>',
+        'chevron-left'   => '<path d="M15 18l-6-6 6-6"/>',
+        'menu'           => '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>',
         'eye'            => '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="2.5"/>',
         'filter'         => '<path d="M4 5h16l-6 8v6l-4 2v-8Z"/>',
         'download'       => '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/>',

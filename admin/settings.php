@@ -16,6 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_theme'])) {
     try {
         $db->prepare("UPDATE admin_users SET theme_preference=? WHERE id=?")->execute([$theme, $myId]);
         $_SESSION['theme_preference'] = $theme;
+        // The account menu's Light/Dark switch sends the page it was on: go
+        // back there, but only to a page of this folder (never another site).
+        $ret = (string)($_POST['return'] ?? '');
+        if (preg_match('/^[a-z0-9_]+\.php(\?[A-Za-z0-9_.~%&=+\-]*)?$/', $ret)) { header('Location: ' . $ret); exit; }
         header('Location: settings.php?msg='.urlencode('Theme updated.')); exit;
     } catch (\Exception $e) {
         header('Location: settings.php?msg='.urlencode('Error: '.$e->getMessage())); exit;

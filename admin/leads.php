@@ -162,9 +162,9 @@ ob_start();
 ?>
 
 <!-- Stage filter -->
-<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center;justify-content:space-between">
-  <form method="GET" style="margin:0">
-    <select name="stage" class="admin-input" onchange="this.form.submit()"
+<div class="page-toolbar" data-page-toolbar>
+  <form method="GET" data-filter-form>
+    <select data-view name="stage" class="admin-input" onchange="this.form.submit()"
             style="max-width:190px;font-weight:700;<?= $stageFilter && isset($stageColors[$stageFilter]) ? 'background:'.$stageColors[$stageFilter]['bg'].';color:'.$stageColors[$stageFilter]['text'].';' : '' ?>">
       <option value="">All (<?= array_sum($stageCounts) ?>)</option>
       <?php foreach($stages as $s): ?>

@@ -91,7 +91,7 @@ ob_start();
 
 <!-- Toolbar: status filter + search, one row -->
 <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center">
-  <form method="GET" style="display:flex;gap:.5rem;flex:1;min-width:200px;align-items:center">
+  <form method="GET" data-filter-form>
     <?php
     $statusOpts = [
       ['',        'Total',   $stats['total'],   ''],
@@ -103,7 +103,7 @@ ob_start();
     $curTint = null;
     foreach ($statusOpts as $o) { if ($o[0]===$statusF) $curTint = $o[3]; }
     ?>
-    <select name="status" class="admin-input" onchange="this.form.submit()"
+    <select data-view name="status" class="admin-input" onchange="this.form.submit()"
             style="max-width:160px;font-weight:700;<?= $curTint && isset($tintColors[$curTint]) ? 'background:'.$tintColors[$curTint]['bg'].';color:'.$tintColors[$curTint]['color'].';' : '' ?>">
       <?php foreach ($statusOpts as [$val,$label,$count,$tint]): ?>
       <option value="<?= $val ?>" <?= $statusF===$val?'selected':'' ?>><?= $label ?> (<?= $count ?>)</option>

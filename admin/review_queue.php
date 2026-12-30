@@ -111,7 +111,7 @@ ob_start();
 </div>
 <?php endif; ?>
 
-<nav aria-label="Filter the queue" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+<nav aria-label="Filter the queue" class="segmented">
   <a href="?f=all" class="admin-btn <?= $filter === 'all' ? 'admin-btn--primary' : 'admin-btn--outline' ?>" <?= $filter === 'all' ? 'aria-current="page"' : '' ?>>All open</a>
   <a href="?f=mine" class="admin-btn <?= $filter === 'mine' ? 'admin-btn--primary' : 'admin-btn--outline' ?>" <?= $filter === 'mine' ? 'aria-current="page"' : '' ?>>Assigned to me (<?= $counts['mine'] ?>)</a>
   <?php if ($canApprove): ?>

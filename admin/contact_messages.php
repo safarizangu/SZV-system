@@ -47,9 +47,9 @@ ob_start();
 ?>
 
 <!-- Toolbar -->
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem">
-  <form method="GET" style="margin:0">
-    <select name="filter" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
+<div class="page-toolbar" data-page-toolbar>
+  <form method="GET" data-filter-form>
+    <select data-view name="filter" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
       <option value="all"    <?= $filter==='all'?'selected':'' ?>>All (<?= count($msgs) ?>)</option>
       <option value="unread" <?= $filter==='unread'?'selected':'' ?>>Unread (<?= $unread ?>)</option>
       <option value="read"   <?= $filter==='read'?'selected':'' ?>>Read</option>

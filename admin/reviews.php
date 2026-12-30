@@ -75,8 +75,8 @@ ob_start();
   </div></div>
 </div>
 
-<form method="GET" style="margin-bottom:1.25rem">
-  <select name="filter" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
+<form method="GET" data-filter-form>
+  <select data-view name="filter" class="admin-input" onchange="this.form.submit()" style="max-width:170px;font-weight:700">
     <option value=""             <?= !$filter?'selected':'' ?>>All</option>
     <option value="published"    <?= $filter==='published'?'selected':'' ?>>Published</option>
     <option value="unpublished"  <?= $filter==='unpublished'?'selected':'' ?>>Unpublished</option>

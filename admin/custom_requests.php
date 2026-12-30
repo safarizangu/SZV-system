@@ -144,9 +144,9 @@ ob_start();
 ?>
 
 <!-- ── Toolbar: status filter + search, one row ───────────────── -->
-<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem">
-  <form method="GET" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-    <select name="status" class="admin-input" onchange="this.form.submit()"
+<div class="page-toolbar" data-page-toolbar>
+  <form method="GET" data-filter-form>
+    <select data-view name="status" class="admin-input" onchange="this.form.submit()"
             style="max-width:190px;font-weight:700;<?= $statusFilter && isset($statusColors[$statusFilter]) ? 'background:'.$statusColors[$statusFilter]['bg'].';color:'.$statusColors[$statusFilter]['color'].';' : '' ?>">
       <option value="">All (<?= array_sum($counts) ?>)</option>
       <?php foreach ($statusColors as $key => $sc): ?>

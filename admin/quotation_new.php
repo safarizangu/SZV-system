@@ -489,10 +489,9 @@ ob_start();
 
 <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-bottom:1.25rem;flex-wrap:wrap">
     <?php if($id): ?>
-    <a href="../api/quotation_pdf.php?id=<?= $id ?>" target="_blank" class="admin-btn admin-btn--outline">PDF <?= \App\Helpers\AdminIcon::render('external-link', 13) ?></a>
-    <a href="../api/quotation_itinerary_pdf.php?id=<?= $id ?>" target="_blank" class="admin-btn admin-btn--outline">Itinerary PDF <?= \App\Helpers\AdminIcon::render('external-link', 13) ?></a>
+    <a href="../api/quotation_pdf.php?id=<?= $id ?>" target="_blank" class="admin-btn admin-btn--outline" data-page-action>PDF <?= \App\Helpers\AdminIcon::render('external-link', 13) ?></a>
+    <a href="../api/quotation_itinerary_pdf.php?id=<?= $id ?>" target="_blank" class="admin-btn admin-btn--outline" data-page-action>Itinerary PDF <?= \App\Helpers\AdminIcon::render('external-link', 13) ?></a>
     <?php endif; ?>
-    <a href="quotations.php" class="admin-btn admin-btn--muted">← All Quotations</a>
 </div>
 
 <?php if ($id && $q): include __DIR__ . '/partials/approval_panel.php'; endif; ?>

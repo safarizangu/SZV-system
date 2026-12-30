@@ -60,7 +60,7 @@ ob_start();
 .itin-card-footer{padding:0 1.25rem 1.25rem;display:flex;gap:.5rem;align-items:center}
 </style>
 
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem">
+<div class="page-toolbar" data-page-toolbar>
   <p style="font-size:.82rem;color:var(--gray-500)">
     <?= count($itineraries) ?> itineraries ·
     <?= count(array_filter($itineraries,fn($i)=>$i['is_active'])) ?> active

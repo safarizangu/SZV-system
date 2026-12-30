@@ -1,0 +1,151 @@
+<?php
+/**
+ * The signed-in shell shared by the admin panel and the agent portal
+ * (arrangement copied from Staff Pilot's base layout):
+ *
+ *   side menu (groups, current item, badges; folds to icons)
+ *   top bar: menu button · space · bell · account menu
+ *   title row: the page's one <h1> · Back · ⋮ (page menu)
+ *   section tabs: the other pages of the current menu group
+ *   content, then a bottom bar on phones
+ *
+ * Expects $shell from layouts/admin.php or layouts/agent.php:
+ *   cur       basename of the current script
+ *   home      URL of the dashboard
+ *   sub       small word under the brand ("Admin", "Agent")
+ *   groups    [label => [[href, label, icon, badge], ...]]  (href may be absolute)
+ *   bottom    [[href, label, icon, badge], ...]  up to four; Menu is added
+ *   account   ['name', 'detail', 'links' => [[href, label, icon]], 'theme' => bool, 'signout' => URL]
+ *   notif     HTML of the bell (admin only) or ''
+ *   backUrl   URL for Back, or '' for a list page
+ * and $pageTitle, $content.
+ */
+$e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+$is = fn($href) => basename(parse_url($href, PHP_URL_PATH) ?: '') === $shell['cur'];
+$icon = fn($name, $size = 16) => \App\Helpers\AdminIcon::render($name, $size);
+
+// Section tabs: the current page's own menu group, when it has more than one page.
+$tabs = [];
+foreach ($shell['groups'] as $links) {
+    foreach ($links as $l) if ($is($l[0])) { $tabs = count($links) > 1 ? $links : []; break 2; }
+}
+$theme = ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark' : 'light';
+?>
+<a href="#main-content" class="skip-link">Skip to main content</a>
+<div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+<aside class="admin-sidebar" id="adminSidebar" aria-label="Main navigation">
+  <div class="admin-logo">
+    <a href="<?= $e($shell['home']) ?>" class="admin-logo-left" title="Safari Zangu Ventures">
+      <span class="admin-logo-mark">SZV</span>
+      <span class="admin-logo-sub"><?= $e($shell['sub']) ?></span>
+    </a>
+    <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close menu"><?= $icon('close', 18) ?></button>
+  </div>
+  <nav class="admin-nav">
+    <?php foreach ($shell['groups'] as $groupLabel => $links):
+      $groupKey = preg_replace('/[^a-z0-9]+/', '-', strtolower(html_entity_decode(strip_tags($groupLabel))));
+      $hasActive = false;
+      foreach ($links as $l) if ($is($l[0])) { $hasActive = true; break; }
+      $single = count($links) === 1;
+    ?>
+    <?php if (!$single): ?>
+    <button type="button" class="admin-nav-group" data-group="<?= $e($groupKey) ?>" aria-expanded="true">
+      <span><?= $groupLabel ?></span>
+      <span class="admin-nav-group-chevron"><?= $icon('chevron-down', 11) ?></span>
+    </button>
+    <div class="admin-nav-items" data-group-items="<?= $e($groupKey) ?>"<?= $hasActive ? ' data-has-active="1"' : '' ?>>
+    <?php endif; ?>
+      <?php foreach ($links as [$href, $label, $ic, $badge]): $active = $is($href); ?>
+      <a href="<?= $e($href) ?>" class="admin-nav-link<?= $active ? ' active' : '' ?><?= $single ? ' admin-nav-link--single' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?> title="<?= $e(html_entity_decode(strip_tags($label))) ?>">
+        <span class="admin-nav-icon"><?= $icon($ic, 16) ?></span>
+        <span class="admin-nav-label"><?= $label ?></span>
+        <?php if ($badge !== '' && $badge !== null): ?><span class="nav-badge"><?= $e($badge) ?></span><?php endif; ?>
+      </a>
+      <?php endforeach; ?>
+    <?php if (!$single): ?></div><?php endif; ?>
+    <?php endforeach; ?>
+  </nav>
+</aside>
+
+<main class="admin-main" id="main-content">
+  <header class="admin-topbar">
+    <button type="button" class="admin-hamburger" id="adminHamburger" aria-label="Show or hide the menu" aria-controls="adminSidebar" aria-expanded="false">
+      <?= $icon('menu', 20) ?>
+    </button>
+    <div class="admin-topbar-space"></div>
+    <div class="admin-topbar-right">
+      <?= $shell['notif'] ?>
+      <details class="account-menu" id="accountMenu">
+        <summary class="account-btn" aria-haspopup="menu" title="<?= $e($shell['account']['name']) ?>">
+          <span class="admin-profile-avatar" aria-hidden="true"><?php
+            $ini = '';
+            foreach (preg_split('/\s+/', trim($shell['account']['name'])) as $p) { if ($p !== '') $ini .= mb_strtoupper(mb_substr($p, 0, 1)); if (mb_strlen($ini) >= 2) break; }
+            echo $e($ini ?: 'S');
+          ?></span>
+          <span class="sr-only">Account</span>
+        </summary>
+        <div class="account-panel" role="menu">
+          <div class="account-who">
+            <p class="account-who-name"><?= $e($shell['account']['name']) ?></p>
+            <?php if (!empty($shell['account']['detail'])): ?><p class="account-who-detail"><?= $e($shell['account']['detail']) ?></p><?php endif; ?>
+          </div>
+          <?php foreach ($shell['account']['links'] as [$href, $label, $ic]): ?>
+          <a href="<?= $e($href) ?>" class="menu-item" role="menuitem"><?= $icon($ic, 15) ?><?= $e($label) ?></a>
+          <?php endforeach; ?>
+          <?php if (!empty($shell['account']['theme'])): ?>
+          <form method="post" action="<?= $e($shell['account']['theme']) ?>" class="menu-form">
+            <?= \App\Middleware\CsrfMiddleware::field() ?>
+            <input type="hidden" name="update_theme" value="1">
+            <input type="hidden" name="theme" value="<?= $theme === 'dark' ? 'light' : 'dark' ?>">
+            <input type="hidden" name="return" value="<?= $e($shell['cur'] . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : '')) ?>">
+            <button type="submit" class="menu-item" role="menuitem"><?= $icon('moon', 15) ?><?= $theme === 'dark' ? 'Light theme' : 'Dark theme' ?></button>
+          </form>
+          <?php endif; ?>
+          <a href="<?= $e($shell['account']['signout']) ?>" class="menu-item menu-item--danger" role="menuitem"><?= $icon('logout', 15) ?>Sign out</a>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="admin-content">
+    <div class="page-head">
+      <h1 class="page-title"><?= $e($pageTitle ?? '') ?></h1>
+      <?php if (!empty($shell['backUrl'])): ?>
+      <a href="<?= $e($shell['backUrl']) ?>" class="page-back" data-smart-back><?= $icon('chevron-left', 15) ?><span>Back</span></a>
+      <?php endif; ?>
+      <details class="page-menu" data-page-menu hidden>
+        <summary class="page-menu-btn" aria-haspopup="menu" title="More options"><?= $icon('dots-vertical', 16) ?><span class="sr-only">More options</span><span class="page-menu-dot" hidden></span></summary>
+        <div class="page-menu-list" role="menu" data-page-menu-list></div>
+      </details>
+    </div>
+    <?php if ($tabs): ?>
+    <nav class="section-tabs" aria-label="Pages in this section">
+      <?php foreach ($tabs as [$href, $label]): $active = $is($href); ?>
+      <a href="<?= $e($href) ?>"<?= $active ? ' class="is-active" aria-current="page"' : '' ?>><?= $label ?></a>
+      <?php endforeach; ?>
+    </nav>
+    <?php endif; ?>
+    <?= $content ?? '' ?>
+  </div>
+</main>
+
+<?php if (!empty($shell['bottom'])): ?>
+<nav class="bottom-nav" aria-label="Quick navigation">
+  <?php foreach ($shell['bottom'] as [$href, $label, $ic, $badge]): $active = $is($href); ?>
+  <a href="<?= $e($href) ?>" class="bottom-nav-item<?= $active ? ' is-active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?>>
+    <?= $icon($ic, 20) ?><span><?= $e($label) ?></span>
+    <?php if ($badge !== '' && $badge !== null): ?><span class="bottom-nav-badge"><?= $e($badge) ?></span><?php endif; ?>
+  </a>
+  <?php endforeach; ?>
+  <button type="button" class="bottom-nav-item" data-open-menu><?= $icon('menu', 20) ?><span>Menu</span></button>
+</nav>
+<?php endif; ?>
+
+<dialog class="sz-dialog" id="search-dialog" aria-labelledby="search-dialog-title">
+  <div class="sz-dialog-head">
+    <h2 class="sz-dialog-title" id="search-dialog-title">Search and filter</h2>
+    <button type="button" class="sz-dialog-close" data-dialog-close aria-label="Close"><?= $icon('close', 18) ?></button>
+  </div>
+  <div class="sz-dialog-body" data-search-body></div>
+</dialog>

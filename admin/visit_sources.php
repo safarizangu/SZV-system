@@ -48,7 +48,7 @@ if ($rep && ($_GET['export'] ?? '') === 'csv') {
 $pageTitle = 'Visit Sources';
 ob_start();
 ?>
-<form method="get" class="admin-card" style="margin-bottom:1.25rem">
+<form method="get" class="admin-card">
   <div class="admin-card-body" style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end">
     <div><label class="admin-label" for="from">From</label><input class="admin-input" type="date" id="from" name="from" value="<?= $e($rep['from'] ?? $from) ?>"></div>
     <div><label class="admin-label" for="to">To</label><input class="admin-input" type="date" id="to" name="to" value="<?= $e($rep['to'] ?? $to) ?>"></div>
