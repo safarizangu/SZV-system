@@ -80,8 +80,11 @@ $statusMap = [
 ];
 $status = $statusMap[$booking['payment_status'] ?? 'pending'];
 
+// Approval gate: before the quotation is approved and sent, only the
+// estimate, the basics and the review stage; no payment instructions.
+$released = \App\Services\QuoteApproval::bookingReleased($db, $booking);
 $instructions = '';
-if (in_array($booking['payment_status'], ['pending','deposit_paid'])) {
+if ($released && in_array($booking['payment_status'], ['pending','deposit_paid'])) {
     $remaining = (float)$booking['total_amount'] - (float)($booking['payment_status'] === 'deposit_paid' ? $booking['deposit_amount'] : 0);
     $instructions = "Please transfer " . Formatter::currency($remaining) . " to:\n"
         . "Bank: " . BANK_NAME . "\nAccount: " . BANK_ACCOUNT_NO . "\nSWIFT: " . BANK_SWIFT . "\n"
@@ -102,8 +105,34 @@ $balanceDue = $breakdown['balance_due'];
 $travelers  = $breakdown['travelers'];
 $perPerson  = $breakdown['per_person'] ?: $rawTotal;
 
+if (!$released) {
+    ob_end_clean();
+    echo json_encode([
+        'success'      => true,
+        'released'     => false,
+        'review_stage' => $booking['review_status'] ?? 'received',
+        'booking'      => [
+            'ref'                 => $booking['booking_ref'],
+            'name'                => $booking['full_name'],
+            'package'             => $booking['package_name'],
+            'accommodation_level' => Formatter::accommodationLabel($booking['accommodation_level'] ?? 'midrange'),
+            'travelers'           => $travelers,
+            'travel_date'         => date('d F Y', strtotime($booking['travel_date'])),
+            'estimate'            => $rawTotal > 0 ? Formatter::currency($rawTotal) : 'Price on request',
+            'payment_instructions'=> '',
+        ],
+        'booking_ref'          => $booking['booking_ref'],
+        'payment_status_label' => 'Under review',
+        'payment_instructions' => '',
+        'whatsapp'             => 'https://wa.me/'.WHATSAPP_NUMBER.'?text='.urlencode("Hi, I'd like to check booking {$ref}"),
+    ]);
+    exit;
+}
+
 ob_end_clean();
 echo json_encode([
+    'released' => true,
+    'review_stage' => $booking['review_status'] ?? 'sent',
     'success' => true,
     'booking'              => [
         'ref'              => $booking['booking_ref'],

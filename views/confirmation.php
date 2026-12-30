@@ -2,14 +2,17 @@
 // views/confirmation.php — booking success page with cost breakdown
 $ref  = strtoupper(trim($_GET['ref']  ?? ''));
 $date = trim($_GET['date'] ?? '');
+// Quote-token access: the link in the approved quotation email / the
+// "Accept and pay deposit" button. The token alone identifies the booking.
+$qt   = trim((string)($_GET['qt'] ?? ''));
+if (!preg_match('/^[a-f0-9]{48}$/', $qt)) $qt = '';
 
 // One-time reveal of the Track Booking password — flashed into the
 // session by api/book.php for this exact ref, read once and discarded so
 // it can never be re-shown by reloading or revisiting this URL later.
 // Also sent by email (the password's real, lasting home) in case this
 // page is closed before it's noted down.
-$trackPwd = $_SESSION['_track_pwd_' . $ref] ?? null;
-if ($trackPwd) unset($_SESSION['_track_pwd_' . $ref]);
+$trackPwd = null;
 
 // ── Fetch booking ─────────────────────────────────────────
 // SEC-7/ARCH-9: ref+travel_date is a deliberately weaker proof than the
@@ -23,7 +26,16 @@ if ($trackPwd) unset($_SESSION['_track_pwd_' . $ref]);
 // lookup had no rate limiting at all, unlike every password-gated one
 // elsewhere in the app. Reuses the same per-IP lockfile mechanism.
 $booking = null;
-if ($ref && $date) {
+if ($qt !== '') {
+    try {
+        if (\App\Middleware\RateLimiter::check('confirmation_lookup', 30, 900)) {
+            $booking = \App\Services\BookingAccess::byQuoteToken(\App\Models\Database::getInstance(), $qt);
+            if ($booking) $ref = $booking['booking_ref'];
+        }
+    } catch (Exception $e) {
+        error_log('[SZV Confirm] ' . $e->getMessage());
+    }
+} elseif ($ref && $date) {
     try {
         if (\App\Middleware\RateLimiter::check('confirmation_lookup', 10, 900)) {
             // ARCH-9: was its own copy of this exact query, independently
@@ -35,6 +47,24 @@ if ($ref && $date) {
         error_log('[SZV Confirm] ' . $e->getMessage());
     }
 }
+
+if ($booking) {
+    $trackPwd = $_SESSION['_track_pwd_' . $ref] ?? null;
+    if ($trackPwd) unset($_SESSION['_track_pwd_' . $ref]);
+}
+
+// Approval gate: prices beyond the estimate and every way to pay stay
+// hidden until the team has approved and sent this booking's quotation.
+$released  = $booking ? \App\Services\QuoteApproval::bookingReleased(\App\Models\Database::getInstance(), $booking) : false;
+$confirmed = $booking && ($booking['review_status'] ?? '') === 'confirmed';
+$canPay    = $released && in_array($booking['payment_status'] ?? 'pending', ['pending', 'deposit_paid'], true);
+$plannerFirst = '';
+if ($booking && !empty($booking['assigned_to'])) {
+    $pa = \App\Models\Database::getInstance()->prepare("SELECT full_name FROM admin_users WHERE id = ?");
+    $pa->execute([(int)$booking['assigned_to']]);
+    $plannerFirst = \App\Services\PlannerAssignment::firstName((string)($pa->fetchColumn() ?: ''));
+}
+$reviewHours = \App\Services\PlannerAssignment::deadlineHours();
 
 // ── Cost breakdown (ARCH-3: shared with api/check_booking.php) ────
 $breakdown  = \App\Services\BookingCostBreakdown::compute($booking ?: []);
@@ -59,15 +89,29 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
   <div class="page-hero-inner container-sz">
     <div>
       <div class="breadcrumb-sz"><a href="<?= BASE_PATH ?>/">Home</a><span>/</span>Confirmation</div>
+      <?php if ($confirmed): ?>
       <h1 class="display-1">Booking<br><em>Confirmed</em></h1>
+      <?php elseif ($released): ?>
+      <h1 class="display-1">Quotation<br><em>Accepted</em></h1>
+      <?php else: ?>
+      <h1 class="display-1">Request<br><em>Received</em></h1>
+      <?php endif; ?>
     </div>
     <div>
       <?php if ($booking): ?>
       <div style="background:#f0f8f0;border:1.5px solid #2d7a2d;padding:1.1rem 1.25rem;display:flex;align-items:center;gap:.85rem">
         <span style="font-size:1.4rem;line-height:1">✓</span>
         <div>
-          <p style="font-weight:700;font-size:.9rem;color:#1a4d1a;margin-bottom:.15rem">Booking Received</p>
-          <p style="font-size:.8rem;color:#2a5e2a;font-weight:500">A confirmation email has been sent to <?= htmlspecialchars($booking['email']) ?></p>
+          <?php if ($confirmed): ?>
+          <p style="font-weight:700;font-size:.9rem;color:#1a4d1a;margin-bottom:.15rem">Deposit received</p>
+          <p style="font-size:.8rem;color:#2a5e2a;font-weight:500">Your booking is confirmed. Details were emailed to <?= htmlspecialchars($booking['email']) ?></p>
+          <?php elseif ($released): ?>
+          <p style="font-weight:700;font-size:.9rem;color:#1a4d1a;margin-bottom:.15rem">Ready for your deposit</p>
+          <p style="font-size:.8rem;color:#2a5e2a;font-weight:500">Your booking is confirmed when the deposit is received.</p>
+          <?php else: ?>
+          <p style="font-weight:700;font-size:.9rem;color:#1a4d1a;margin-bottom:.15rem">Request received</p>
+          <p style="font-size:.8rem;color:#2a5e2a;font-weight:500">Personal review within <?= (int)$reviewHours ?> hours. We emailed <?= htmlspecialchars($booking['email']) ?></p>
+          <?php endif; ?>
         </div>
       </div>
       <?php endif; ?>
@@ -125,6 +169,22 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
           </table>
         </div>
 
+        <?php if (!$released): ?>
+        <!-- Estimate only, until the team has reviewed and approved the quotation -->
+        <div style="margin-bottom:2rem">
+          <p style="font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.85rem;color:var(--black)">Estimate</p>
+          <table style="width:100%;border-collapse:collapse;font-size:.85rem">
+            <tr style="border-bottom:2px solid var(--black)">
+              <td style="padding:.65rem 0;font-weight:600">Estimated total</td>
+              <td style="padding:.65rem 0;text-align:right;font-weight:600"><?= $rawTotal > 0 ? fmt($rawTotal) : 'Price on request' ?></td>
+            </tr>
+          </table>
+          <p style="font-size:.78rem;color:var(--black);font-weight:500;line-height:1.7;margin-top:.6rem">
+            This is an estimate. Your planner checks lodges, vehicle and park fees for your dates and sends you a confirmed quotation.
+            Nothing is payable until then. Final lodges are confirmed by our team, or similar if one is full.
+          </p>
+        </div>
+        <?php else: ?>
         <!-- Cost Breakdown -->
         <div style="margin-bottom:2rem">
           <p style="font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.85rem;color:var(--black)">Cost Breakdown</p>
@@ -185,15 +245,25 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
 
           </table>
         </div>
+        <?php endif; ?>
 
         <!-- Next Steps -->
         <div style="border-top:1px solid var(--gray-2);padding-top:1.5rem;margin-bottom:2rem">
           <p style="font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.85rem;color:var(--black)">Next Steps</p>
           <div style="font-size:.85rem;color:var(--black);font-weight:500;line-height:2.1">
+            <?php if (!$released): ?>
             <p>1. <strong>Save</strong> your booking reference <strong><?= htmlspecialchars($booking['booking_ref']) ?></strong></p>
-            <p>2. <strong>Pay</strong> the <?= fmt($rawDeposit) ?> deposit within 48 hours to lock in your dates</p>
-            <p>3. <strong>Receive</strong> your full itinerary and guide contacts within 24 hours of payment</p>
-            <p>4. <strong>Balance</strong> of <?= fmt($balanceDue) ?> is due <?= defined('BALANCE_DAYS') ? BALANCE_DAYS : 14 ?> days before departure</p>
+            <p>2. <strong>Review</strong>: <?= $plannerFirst !== '' ? htmlspecialchars($plannerFirst) . ', your planner,' : 'a planner' ?> reviews your request within <?= (int)$reviewHours ?> hours</p>
+            <p>3. <strong>Quotation</strong>: you receive your checked quotation and itinerary by email</p>
+            <p>4. <strong>Deposit</strong>: accept it online and pay the deposit to confirm your booking</p>
+            <?php elseif (!$confirmed): ?>
+            <p>1. <strong>Pay</strong> the <?= fmt($rawDeposit) ?> deposit to confirm your booking</p>
+            <p>2. <strong>Confirmation</strong>: we email you as soon as the deposit is received</p>
+            <p>3. <strong>Balance</strong> of <?= fmt($balanceDue) ?> is due <?= defined('BALANCE_DAYS') ? BALANCE_DAYS : 14 ?> days before departure</p>
+            <?php else: ?>
+            <p>1. <strong>Save</strong> your booking reference <strong><?= htmlspecialchars($booking['booking_ref']) ?></strong></p>
+            <p>2. <strong>Balance</strong> of <?= fmt($balanceDue) ?> is due <?= defined('BALANCE_DAYS') ? BALANCE_DAYS : 14 ?> days before departure</p>
+            <?php endif; ?>
           </div>
         </div>
 
@@ -203,7 +273,7 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
              class="btn-sz-dark" style="font-size:.72rem;padding:.8rem 1.5rem">
             Track My Booking
           </a>
-          <a href="https://wa.me/<?= WHATSAPP_NUMBER ?>?text=<?= urlencode('Hi! My booking ref is '.$booking['booking_ref'].'. I want to confirm payment.') ?>"
+          <a href="https://wa.me/<?= WHATSAPP_NUMBER ?>?text=<?= urlencode('Hi Safari Zangu! My booking ref is '.$booking['booking_ref'].'.') ?>"
              target="_blank" class="btn-sz-outline" style="font-size:.72rem;padding:.8rem 1.5rem">
             WhatsApp Us
           </a>
@@ -214,8 +284,20 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
 
       </div><!-- /left -->
 
-      <!-- RIGHT: Payment Instructions -->
+      <!-- RIGHT: Payment Instructions (only once the quotation is approved and sent) -->
       <div>
+        <?php if (!$canPay): ?>
+        <div style="border:1.5px solid var(--black);padding:1.75rem;position:sticky;top:7rem">
+          <p style="font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:1.1rem;color:var(--black)"><?= $confirmed ? 'Payment' : 'What happens next' ?></p>
+          <?php if ($confirmed): ?>
+          <p style="font-size:.85rem;font-weight:500;line-height:1.7">Thank you, your deposit has been received. Balance reminders and your vouchers come by email.</p>
+          <?php else: ?>
+          <p style="font-size:.85rem;font-weight:500;line-height:1.7">Personal review within <?= (int)$reviewHours ?> hours. Payment details come with your approved quotation, so there is nothing to pay today.</p>
+          <a href="https://wa.me/<?= WHATSAPP_NUMBER ?>?text=<?= urlencode('Hi Safari Zangu! About my request '.$booking['booking_ref'].'.') ?>"
+             target="_blank" rel="noopener" class="btn-sz-dark" style="display:inline-block;margin-top:1rem;font-size:.72rem;padding:.8rem 1.5rem">Continue on WhatsApp</a>
+          <?php endif; ?>
+        </div>
+        <?php else: ?>
         <div style="border:1.5px solid var(--black);padding:1.75rem;position:sticky;top:7rem">
 
           <p style="font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:1.1rem;color:var(--black)">Payment Details</p>
@@ -228,7 +310,7 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
           </div>
 
           <!-- Pay Online -->
-          <?php if (in_array($booking['payment_status'] ?? 'pending', ['pending', 'deposit_paid'], true)): ?>
+          <?php if ($canPay): ?>
           <p style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.65rem">Pay Online</p>
           <div id="paypal-button-container" style="margin-bottom:1.5rem"></div>
           <div style="border-top:1px solid var(--gray-2);margin:1.1rem 0"></div>
@@ -258,6 +340,7 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
           </p>
 
         </div>
+        <?php endif; ?>
       </div><!-- /right -->
 
     </div><!-- /grid -->
@@ -276,7 +359,7 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
     <?php else: ?>
       <div style="max-width:540px;margin:0 auto;text-align:center;padding:3rem 0">
         <div style="width:64px;height:64px;border:2px solid var(--black);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.25rem">✓</div>
-        <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:.75rem">Booking Received!</h2>
+        <h2 style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:.75rem">Request received</h2>
         <p style="font-size:.875rem;font-weight:500;color:var(--black);margin-bottom:1.5rem">
           Check your email for your booking reference number.<br>
           Use it together with your travel date to track your booking.
@@ -288,9 +371,15 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
   </div>
 </section>
 
-<?php if ($booking): ?>
+<?php
+$freshRequest = $booking && !empty($_SESSION['_booking_ok_' . $booking['booking_ref']]);
+if ($freshRequest) unset($_SESSION['_booking_ok_' . $booking['booking_ref']]);
+?>
+<?php if ($freshRequest): ?>
 <script>
-// Real conversion tracking, fired once per completed booking — previously
+// Conversion tracking, fired once per new booking request (the flash set by
+// api/book.php), not on every reload. It is a request until the deposit
+// arrives, so GA4 records it as generate_lead, not purchase., fired once per completed booking — previously
 // both GA4 and the in-house pixel only measured intent (a "Book Now" click),
 // never an actual completed booking.
 (function () {
@@ -299,7 +388,7 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
   var value   = <?= json_encode($rawTotal) ?>;
 
   if (typeof gtag === 'function') {
-    gtag('event', 'purchase', {
+    gtag('event', 'generate_lead', {
       transaction_id: ref,
       value: value,
       currency: 'USD',
@@ -317,7 +406,8 @@ function fmt($n) { return 'USD ' . number_format($n, 0, '.', ','); }
   }
 })();
 </script>
-<?php if (in_array($booking['payment_status'] ?? 'pending', ['pending', 'deposit_paid'], true)): ?>
+<?php endif; ?>
+<?php if ($booking && $canPay): ?>
 <script>
 window.PAYPAL_CLIENT_ID = "<?= htmlspecialchars(PAYPAL_CLIENT_ID) ?>";
 window.PAYPAL_CURRENCY  = "<?= htmlspecialchars(PAYPAL_CURRENCY) ?>";
@@ -328,7 +418,8 @@ window.CSRF_TOKEN       = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
 document.addEventListener('DOMContentLoaded', function () {
   SZVPayPal.render('paypal-button-container', {
     ref: <?= json_encode($booking['booking_ref']) ?>,
-    travelDate: <?= json_encode($booking['travel_date']) ?>,
+    travelDate: <?= json_encode($qt !== '' ? '' : $booking['travel_date']) ?>,
+    quoteToken: <?= json_encode($qt) ?>,
     csrfToken: window.CSRF_TOKEN,
     onSuccess: function () {
       var el = document.getElementById('paypal-button-container');
@@ -347,7 +438,6 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
-<?php endif; ?>
 <?php endif; ?>
 
 <style>

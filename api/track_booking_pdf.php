@@ -82,6 +82,15 @@ file_put_contents($lockFile, json_encode($lockData), LOCK_EX);
 // its normal AuthMiddleware::requireAdmin() gate. Safe here because we've
 // already independently verified ref+date ownership above, matching the
 // exact same proof-of-ownership track_lookup.php requires.
+// Approval gate: no priced document before the team approved and sent it.
+$gateDb = \App\Models\Database::getInstance();
+$gateB  = $gateDb->prepare("SELECT * FROM bookings WHERE booking_ref = ? LIMIT 1");
+$gateB->execute([$ref]);
+if (!\App\Services\QuoteApproval::bookingReleased($gateDb, $gateB->fetch(\PDO::FETCH_ASSOC) ?: null)) {
+    \App\Services\ActivityLog::record('document_blocked', 'booking', null, ['booking_ref' => $ref, 'route' => basename(__FILE__)]);
+    track_pdf_fail('Your documents are being prepared and checked by our team. We will email them to you.', 403);
+}
+
 define('SZV_PDF_INTERNAL_RENDER', true);
 $_GET['ref'] = $ref;
 require __DIR__ . '/booking_pdf.php';

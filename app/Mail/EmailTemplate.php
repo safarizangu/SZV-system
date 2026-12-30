@@ -205,7 +205,7 @@ HTML;
              . '</tr></table>'
              . '<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:14px 20px;margin-top:1px">'
              . '<div style="font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0a0a0a;margin-bottom:6px">Payment Schedule</div>'
-             . '<div style="font-size:13px;color:#0a0a0a;margin-bottom:4px"><strong>Deposit (' . $depositPct . '%): $' . number_format($deposit, 0) . '</strong> — due within 48 hours</div>'
+             . '<div style="font-size:13px;color:#0a0a0a;margin-bottom:4px"><strong>Deposit (' . $depositPct . '%): $' . number_format($deposit, 0) . '</strong> — due to confirm your booking</div>'
              . '<div style="font-size:13px;color:#0a0a0a"><strong>Balance (' . $balancePct . '%): $' . number_format($balance, 0) . '</strong> — due 45 days before departure</div>'
              . '</div></div>';
     }
@@ -263,65 +263,195 @@ HTML;
     // ══════════════════════════════════════════════════════════
     private static function tpl_booking_confirmation(array $v): array
     {
-        $name       = htmlspecialchars($v['client_name']   ?? $v['full_name']   ?? 'Guest');
-        $ref        = $v['booking_ref']  ?? '';
-        $package    = htmlspecialchars($v['package_name']  ?? 'Tanzania Safari');
-        $date       = !empty($v['travel_date']) ? date('d F Y', strtotime($v['travel_date'])) : 'To be confirmed';
-        $travelers  = (int)($v['travelers'] ?? ($v['adults'] ?? 1) + ($v['children'] ?? 0));
-        $accLevel   = ucwords(str_replace(['_','-'], ' ', $v['accommodation_level'] ?? 'Mid-Range'));
-        $total      = (float)($v['total_amount']   ?? 0);
-        $deposit    = (float)($v['deposit_amount'] ?? round($total * 0.3, 2));
-        $balance    = round($total - $deposit, 2);
-        $password   = $v['tracking_password'] ?? '';
-        $trackUrl   = self::SITE_URL . '/track.php?ref=' . urlencode($ref);
-        $waMsg      = 'Hi Safari Zangu, I\'m following up on booking ' . $ref;
+        // Sent once, by QuoteApproval::markPaymentReceived(), when the
+        // deposit for an approved and sent quotation has been received.
+        $name      = htmlspecialchars($v['client_name'] ?? $v['full_name'] ?? 'Guest');
+        $ref       = $v['booking_ref'] ?? '';
+        $package   = htmlspecialchars($v['package_name'] ?? 'Tanzania Safari');
+        $date      = !empty($v['travel_date']) ? date('d F Y', strtotime($v['travel_date'])) : 'To be confirmed';
+        $travelers = (int)($v['travelers'] ?? 1);
+        $accLevel  = htmlspecialchars(ACCOMMODATION_LEVELS[$v['accommodation_level'] ?? ''] ?? ucwords(str_replace('_', ' ', (string)($v['accommodation_level'] ?? ''))));
+        $total     = (float)($v['total_amount'] ?? 0);
+        $paid      = (float)($v['amount_paid'] ?? 0);
+        $balance   = max(0, round($total - $paid, 2));
+        $trackUrl  = self::SITE_URL . '/track.php?ref=' . urlencode($ref);
 
         $html = "
         <p style='font-size:15px;margin:0 0 8px'>Dear {$name},</p>
         <p style='font-size:14px;line-height:1.8;color:#0a0a0a;margin:0 0 20px'>
-          Thank you for booking with <strong>Safari Zangu Ventures</strong>! Your booking has been received and is now pending confirmation. We will be in touch within 24 hours with further details.
+          We have received your payment, and your safari is <strong>confirmed</strong>. Thank you for choosing Safari Zangu Ventures.
         </p>
-
-        " . ($password ? self::credentialBox($ref, $password) : self::refBox($ref, 'Keep this reference — you\'ll need it to track your booking')) . "
-
-        " . self::sectionTitle('Booking Summary') . "
+        " . self::refBox($ref, $package) . "
+        " . self::sectionTitle('Your Confirmed Safari') . "
         <table width='100%' cellpadding='0' cellspacing='0' border='0' style='border-collapse:collapse'>
-          " . self::tableRow('Package',       '<strong>' . $package . '</strong>') . "
+          " . self::tableRow('Package', '<strong>' . $package . '</strong>') . "
           " . self::tableRow('Accommodation', $accLevel) . "
-          " . self::tableRow('Travelers',     $travelers . ' person' . ($travelers !== 1 ? 's' : '')) . "
-          " . self::tableRow('Travel Date',   '<strong>' . $date . '</strong>') . "
-          " . self::tableRow('Total Amount',  '<strong>USD $' . number_format($total, 0) . '</strong>') . "
+          " . self::tableRow('Travelers', $travelers . ' person' . ($travelers !== 1 ? 's' : '')) . "
+          " . self::tableRow('Travel Date', '<strong>' . $date . '</strong>') . "
+          " . self::tableRow('Total', 'USD $' . number_format($total, 0)) . "
+          " . self::tableRow('Received', 'USD $' . number_format($paid, 0)) . "
+          " . self::tableRow('Balance', 'USD $' . number_format($balance, 0) . ($balance > 0 ? ' — due 45 days before departure' : '')) . "
         </table>
-
-        " . self::totalBox($total, $deposit, $balance) . "
-
-        " . self::paymentBox() . "
-
-        " . self::divider() . "
-
-        " . self::sectionTitle('Track Your Booking') . "
-        <p style='font-size:13px;line-height:1.75;color:#0a0a0a;margin:0 0 16px'>" . (
-          $password
-            ? "Your <strong>Booking ID</strong> and <strong>Track Booking Password</strong> above give you access to your full booking details, payment status and documents online, any time. Keep this email — the password is shown only once."
-            : "Your <strong>Booking ID</strong> gives you access to your booking status online."
-        ) . "
-        </p>
-        <div style='text-align:center;margin:20px 0'>
+        <div style='text-align:center;margin:24px 0'>
           " . self::ctaButton('Track My Booking →', $trackUrl) . "
-          " . self::waButton('WhatsApp Us', $waMsg) . "
-        </div>
-
-        <p style='font-size:12px;color:#0a0a0a;line-height:1.7;margin:20px 0 0;border-top:1px solid #f3f4f6;padding-top:16px'>
-          If you have any questions, WhatsApp or email us at <a href='mailto:" . self::CONTACT_EMAIL . "' style='color:#0a0a0a'>" . self::CONTACT_EMAIL . "</a>. We respond within 24 hours.
-        </p>";
+          " . self::waButton('WhatsApp Us', 'Hi Safari Zangu, about my confirmed booking ' . $ref) . "
+        </div>";
 
         return [
             'subject' => 'Booking Confirmed — ' . $ref . ' | Safari Zangu Ventures',
-            'title'   => 'Booking Confirmation',
-            'preview' => 'Your safari booking ' . $ref . ' has been received. Keep this email — your booking reference is inside.',
+            'title'   => 'Booking Confirmed',
+            'preview' => 'Your deposit has been received and safari ' . $ref . ' is confirmed.',
             'html'    => $html,
-            'text'    => "Dear {$name},\n\nThank you for booking with Safari Zangu Ventures!\n\nBooking Reference: {$ref}\n" . ($password ? "Track Booking Password: {$password}\n" : '') . "Package: {$package}\nTravel Date: {$date}\nTotal: USD \$" . number_format($total, 0) . "\nDeposit Due (" . ($total > 0 ? round($deposit / $total * 100) : 0) . "%): USD \$" . number_format($deposit, 0) . "\n\nTrack your booking: {$trackUrl}\n\nSafari Zangu Ventures · " . self::CONTACT_PHONE,
+            'text'    => "Dear {$name},\n\nWe have received your payment and booking {$ref} is confirmed.\nPackage: {$package}\nTravel date: {$date}\nReceived: USD \$" . number_format($paid, 0) . "\nBalance: USD \$" . number_format($balance, 0) . "\n\nTrack your booking: {$trackUrl}\n\nSafari Zangu Ventures · " . self::CONTACT_PHONE,
         ];
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // TEMPLATE: booking_request_received
+    // Used by: App\Services\BookingIntake (public and agent bookings)
+    // Sent to: guest, the moment they submit. No PDFs, no payment request:
+    // the quotation follows once a planner has reviewed it and the team
+    // has approved it.
+    // ══════════════════════════════════════════════════════════
+    private static function tpl_booking_request_received(array $v): array
+    {
+        $name     = htmlspecialchars($v['client_name'] ?? 'Guest');
+        $ref      = $v['booking_ref'] ?? '';
+        $password = $v['tracking_password'] ?? '';
+        $package  = htmlspecialchars($v['package_name'] ?? 'Tanzania Safari');
+        $date     = !empty($v['travel_date']) ? date('d F Y', strtotime($v['travel_date'])) : 'To be confirmed';
+        $travelers = (int)($v['travelers'] ?? 1);
+        $accLevel = htmlspecialchars(ACCOMMODATION_LEVELS[$v['accommodation_level'] ?? ''] ?? '');
+        $estimate = (float)($v['estimate_total'] ?? 0);
+        $partial  = !empty($v['estimate_partial']);
+        $hours    = (int)($v['review_hours'] ?? 24);
+        $trackUrl = self::SITE_URL . '/track.php?ref=' . urlencode($ref);
+
+        $estimateRow = $estimate > 0
+            ? 'USD $' . number_format($estimate, 0) . ' <span style="font-weight:400">(estimate' . ($partial ? ', partial' : '') . ', not a final price)</span>'
+            : 'Price on request';
+
+        $html = "
+        <p style='font-size:15px;margin:0 0 8px'>Dear {$name},</p>
+        <p style='font-size:14px;line-height:1.8;color:#0a0a0a;margin:0 0 20px'>
+          Thank you. We have received your safari request. A safari planner will check lodges, vehicles and rates for your dates personally, and send your quotation and day-by-day itinerary within <strong>{$hours} hours</strong>. Nothing is booked or charged yet.
+        </p>
+        " . ($password ? self::credentialBox($ref, $password) : self::refBox($ref)) . "
+        " . self::sectionTitle('Your Request') . "
+        <table width='100%' cellpadding='0' cellspacing='0' border='0' style='border-collapse:collapse'>
+          " . self::tableRow('Package', '<strong>' . $package . '</strong>') . "
+          " . ($accLevel ? self::tableRow('Accommodation', $accLevel) : '') . "
+          " . self::tableRow('Travelers', $travelers . ' person' . ($travelers !== 1 ? 's' : '')) . "
+          " . self::tableRow('Travel Date', $date) . "
+          " . self::tableRow('Estimate', $estimateRow) . "
+        </table>
+        <p style='font-size:13px;line-height:1.75;color:#0a0a0a;margin:20px 0 0'>
+          You can follow your request on the Track Booking page with the Booking ID and password above. Keep this email: the password is shown only once.
+        </p>
+        <div style='text-align:center;margin:20px 0'>
+          " . self::ctaButton('Track My Request →', $trackUrl) . "
+          " . self::waButton('Continue on WhatsApp', 'Hi Safari Zangu, about my safari request ' . $ref) . "
+        </div>";
+
+        return [
+            'subject' => 'Request Received — ' . $ref . ' | Safari Zangu Ventures',
+            'title'   => 'Request Received',
+            'preview' => 'We have your safari request ' . $ref . '. A planner will send your quotation within ' . $hours . ' hours.',
+            'html'    => $html,
+            'text'    => "Dear {$name},\n\nWe have received your safari request. A safari planner will review it personally and send your quotation within {$hours} hours. Nothing is booked or charged yet.\n\nBooking ID: {$ref}\n" . ($password ? "Track Booking Password: {$password}\n" : '') . "Package: {$package}\nTravel date: {$date}\nEstimate: " . ($estimate > 0 ? 'USD $' . number_format($estimate, 0) . ' (estimate, not a final price)' : 'Price on request') . "\n\nTrack: {$trackUrl}\n\nSafari Zangu Ventures · " . self::CONTACT_PHONE,
+        ];
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // TEMPLATE: quotation_ready
+    // Used by: App\Services\QuoteApproval::send(), after approval only
+    // Sent to: guest, with the approved Quotation + Itinerary PDFs
+    // ══════════════════════════════════════════════════════════
+    private static function tpl_quotation_ready(array $v): array
+    {
+        $name    = htmlspecialchars($v['client_name'] ?? 'Guest');
+        $ref     = $v['quote_ref'] ?? '';
+        $total   = (float)($v['grand_total'] ?? 0);
+        $deposit = (float)($v['deposit_amount'] ?? 0);
+        $valid   = !empty($v['valid_until']) ? date('d F Y', strtotime($v['valid_until'])) : '';
+        $url     = (string)($v['accept_url'] ?? '');
+        $pdfs    = !empty($v['has_pdfs']);
+
+        $html = "
+        <p style='font-size:15px;margin:0 0 8px'>Dear {$name},</p>
+        <p style='font-size:14px;line-height:1.8;color:#0a0a0a;margin:0 0 20px'>
+          Your safari quotation is ready. Our team has checked it for your dates" . ($pdfs ? ", and the quotation and day-by-day itinerary are attached as PDFs" : '') . ".
+        </p>
+        " . self::refBox($ref, $valid ? 'Valid until ' . $valid : '') . "
+        <table width='100%' cellpadding='0' cellspacing='0' border='0' style='border-collapse:collapse'>
+          " . self::tableRow('Total', '<strong>USD $' . number_format($total, 0) . '</strong>') . "
+          " . self::tableRow('Deposit to confirm', 'USD $' . number_format($deposit, 0)) . "
+        </table>
+        <p style='font-size:13px;line-height:1.75;color:#0a0a0a;margin:20px 0 0'>
+          View your quotation online, and when you are happy, accept it and pay the deposit to confirm your dates. Final lodges are confirmed by our team, or similar if one is full.
+        </p>
+        <div style='text-align:center;margin:20px 0'>
+          " . ($url ? self::ctaButton('View, Accept and Pay Deposit →', $url) : '') . "
+          " . self::waButton('Questions? WhatsApp Us', 'Hi Safari Zangu, about quotation ' . $ref) . "
+        </div>";
+
+        return [
+            'subject' => 'Your Safari Quotation ' . $ref . ' | Safari Zangu Ventures',
+            'title'   => 'Your Quotation',
+            'preview' => 'Your safari quotation ' . $ref . ' is ready to view and accept.',
+            'html'    => $html,
+            'text'    => "Dear {$name},\n\nYour safari quotation {$ref} is ready.\nTotal: USD \$" . number_format($total, 0) . "\nDeposit to confirm: USD \$" . number_format($deposit, 0) . ($valid ? "\nValid until: {$valid}" : '') . "\n\nView, accept and pay the deposit: {$url}\n\nSafari Zangu Ventures · " . self::CONTACT_PHONE,
+        ];
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // TEAM TEMPLATES: review_assigned, review_unassigned_admin,
+    // review_overdue_admin, payment_before_approval_admin
+    // ══════════════════════════════════════════════════════════
+    private static function teamUrl(array $v): string
+    {
+        return self::SITE_URL . '/admin/review_queue.php';
+    }
+
+    private static function tpl_review_assigned(array $v): array
+    {
+        $who  = htmlspecialchars($v['planner_name'] ?? 'there');
+        $ref  = htmlspecialchars($v['ref'] ?? '');
+        $cli  = htmlspecialchars($v['client_name'] ?? '');
+        $kind = ($v['entity'] ?? '') === 'custom_request' ? 'custom safari request' : 'booking request';
+        $h    = (int)($v['review_hours'] ?? 24);
+        $html = "<p style='font-size:14px'>Hi {$who},</p><p style='font-size:14px;line-height:1.7'>You have been assigned a new {$kind}, <strong>{$ref}</strong>, from {$cli}. Please review it within {$h} hours.</p>"
+              . "<div style='margin:20px 0'>" . self::ctaButton('Open the review queue', self::teamUrl($v)) . "</div>";
+        return ['subject' => "New {$kind} {$ref} assigned to you", 'title' => 'New Request Assigned', 'html' => $html];
+    }
+
+    private static function tpl_review_unassigned_admin(array $v): array
+    {
+        $ref = htmlspecialchars($v['ref'] ?? '');
+        $html = "<p style='font-size:14px;line-height:1.7'>Request <strong>{$ref}</strong> from " . htmlspecialchars($v['client_name'] ?? '') . " could not be assigned: no active planners are set up. Mark at least one team member as a planner in Users, then assign it from the review queue.</p>"
+              . "<div style='margin:20px 0'>" . self::ctaButton('Open the review queue', self::teamUrl($v)) . "</div>";
+        return ['subject' => "Unassigned request {$ref}: no planners set up", 'title' => 'Request Not Assigned', 'html' => $html];
+    }
+
+    private static function tpl_review_overdue_admin(array $v): array
+    {
+        $rows = '';
+        foreach (($v['items'] ?? []) as $it) {
+            $rows .= self::tableRow((string)$it['ref'], htmlspecialchars((string)$it['client_name']) . ' — ' . htmlspecialchars((string)$it['planner']) . ' — due ' . htmlspecialchars((string)$it['due']));
+        }
+        $n = count($v['items'] ?? []);
+        $html = "<p style='font-size:14px;line-height:1.7'>{$n} request" . ($n !== 1 ? 's have' : ' has') . " passed the review deadline without a first review:</p>"
+              . "<table width='100%' cellpadding='0' cellspacing='0' border='0'>{$rows}</table>"
+              . "<div style='margin:20px 0'>" . self::ctaButton('Open the review queue', self::teamUrl($v)) . "</div>";
+        return ['subject' => "{$n} request" . ($n !== 1 ? 's' : '') . ' overdue for review', 'title' => 'Overdue Reviews', 'html' => $html];
+    }
+
+    private static function tpl_payment_before_approval_admin(array $v): array
+    {
+        $ref = htmlspecialchars($v['booking_ref'] ?? '');
+        $html = "<p style='font-size:14px;line-height:1.7'>A payment of <strong>USD $" . number_format((float)($v['amount_paid'] ?? 0), 2) . "</strong> was recorded on booking <strong>{$ref}</strong> (" . htmlspecialchars($v['client_name'] ?? '') . ", via " . htmlspecialchars($v['source'] ?? '') . "), but its quotation has not been approved and sent yet. The payment is saved. The booking will confirm automatically once its quotation is approved and sent.</p>"
+              . "<div style='margin:20px 0'>" . self::ctaButton('Open the review queue', self::teamUrl($v)) . "</div>";
+        return ['subject' => "Payment received before approval: {$ref}", 'title' => 'Payment Before Approval', 'html' => $html];
     }
 
     // ══════════════════════════════════════════════════════════
@@ -688,34 +818,46 @@ HTML;
     {
         $name    = htmlspecialchars($v['client_name'] ?? 'Guest');
         $ref     = $v['quote_ref'] ?? '';
+        $bref    = (string)($v['booking_ref'] ?? '');
+        $pwd     = (string)($v['tracking_password'] ?? '');
         $deposit = (float)($v['deposit_amount'] ?? 0);
-        $waMsg   = 'Hi Safari Zangu, I\'m ready to pay my deposit for quotation ' . $ref;
+        $payUrl  = (string)($v['pay_url'] ?? '');
+        $open    = !array_key_exists('payment_open', $v) || !empty($v['payment_open']);
+        $waMsg   = 'Hi Safari Zangu, about ' . ($bref ?: 'quotation ' . $ref);
+
+        $next = $open
+            ? "Pay the deposit of USD \$" . number_format($deposit, 0) . " to confirm your booking"
+            : "Our team will send your payment details once your quotation is finalised";
+        $nextSub = $open
+            ? 'Your booking is confirmed when the deposit is received. We email you as soon as it is.'
+            : 'You do not need to pay anything yet.';
 
         $html = "
         <p style='font-size:15px;margin:0 0 8px'>Dear {$name},</p>
         <p style='font-size:14px;line-height:1.8;color:#0a0a0a;margin:0 0 20px'>
-          Wonderful news — we've received your acceptance of quotation <strong>{$ref}</strong>. Your Tanzania safari adventure is about to begin!
+          Thank you for accepting quotation <strong>" . htmlspecialchars($ref) . "</strong>." . ($bref ? " Your booking reference is below." : '') . "
         </p>
-
-        <div style='background:#f0fdf4;border:1px solid #bbf7d0;padding:18px 20px;margin:20px 0'>
+        <div style='background:#f7f7f5;border-left:4px solid #0a0a0a;padding:18px 20px;margin:20px 0'>
           <div style='font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0a0a0a;margin-bottom:6px'>Next Step</div>
-          <div style='font-size:14px;font-weight:700;color:#0a0a0a'>Pay deposit of USD \$" . number_format($deposit, 0) . " to confirm your dates</div>
-          <div style='font-size:12px;color:#0a0a0a;margin-top:4px'>Your dates are held for 48 hours pending receipt of deposit.</div>
+          <div style='font-size:14px;font-weight:700;color:#0a0a0a'>{$next}</div>
+          <div style='font-size:12px;color:#0a0a0a;margin-top:4px'>{$nextSub}</div>
         </div>
-
-        " . self::refBox($ref) . "
-        " . self::paymentBox() . "
+        " . ($bref && $pwd ? self::credentialBox($bref, $pwd) : self::refBox($bref ?: $ref)) . "
+        " . ($open ? self::paymentBox() : '') . "
         " . self::divider() . "
         <div style='text-align:center;margin:20px 0'>
-          " . self::waButton('Confirm Payment on WhatsApp', $waMsg) . "
+          " . ($open && $payUrl ? self::ctaButton('Pay Deposit Online →', $payUrl) : '') . "
+          " . self::waButton('Questions? WhatsApp Us', $waMsg) . "
         </div>";
 
         return [
-            'subject' => 'Quotation Accepted — Next Steps | Safari Zangu Ventures',
+            'subject' => 'Quotation Accepted: Next Steps | Safari Zangu Ventures',
             'title'   => 'Quotation Accepted',
-            'preview' => 'Your quotation ' . $ref . ' has been accepted. Pay your deposit to secure your safari dates.',
+            'preview' => 'Thank you for accepting quotation ' . $ref . '.',
             'html'    => $html,
-            'text'    => "Dear {$name},\n\nYour quotation {$ref} has been accepted. Please pay your deposit of USD \$" . number_format($deposit, 0) . " within 48 hours to confirm your dates.\n\nSafari Zangu Ventures · " . self::CONTACT_PHONE,
+            'text'    => "Dear {$name},\n\nThank you for accepting quotation {$ref}." . ($bref ? "\nBooking reference: {$bref}" : '') . ($pwd ? "\nTrack Booking password: {$pwd}" : '')
+                       . "\n\n" . ($open ? "Pay the deposit of USD \$" . number_format($deposit, 0) . " to confirm your booking." . ($payUrl ? "\nPay online: {$payUrl}" : '') : 'You do not need to pay anything yet.')
+                       . "\n\nSafari Zangu Ventures · " . self::CONTACT_PHONE,
         ];
     }
 
@@ -850,6 +992,7 @@ HTML;
         <p style='font-size:14px;line-height:1.8;color:#0a0a0a;margin:0 0 20px'>
           Thank you for reaching out to Safari Zangu Ventures with your custom safari request. Our specialist team is reviewing your requirements and will prepare a personalised itinerary proposal within <strong>24 hours</strong>.
         </p>
+        " . (!empty($v['request_ref']) ? self::refBox((string)$v['request_ref'], 'Quote this reference on WhatsApp or email') : '') . "
 
         <div style='background:#0a0a0a;color:#ffffff;padding:24px;margin:20px 0'>
           <div style='font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:12px'>What Happens Next</div>
@@ -880,7 +1023,7 @@ HTML;
           In a hurry? WhatsApp us and we'll respond immediately.
         </p>
         <div style='text-align:center;margin:16px 0'>
-          " . self::waButton('WhatsApp Us Now', 'Hi Safari Zangu, I just submitted a custom safari request and wanted to follow up.') . "
+          " . self::waButton('Continue on WhatsApp', 'Hi Safari Zangu, I just submitted custom safari request ' . ($v['request_ref'] ?? '') . '.') . "
         </div>";
 
         return [

@@ -90,6 +90,55 @@ try {
     $lockData['last_success'] = time();
     file_put_contents($lockFile, json_encode($lockData), LOCK_EX);
 
+    // ── Approval gate: before the team has approved and sent the
+    //    quotation, only the estimate, the basics and the review stage.
+    //    No cost breakdown, itinerary, payment note or download token. ──
+    if (!\App\Services\QuoteApproval::bookingReleased($db, $booking)) {
+        $planner = '';
+        if (!empty($booking['assigned_to'])) {
+            $pn = $db->prepare("SELECT full_name FROM admin_users WHERE id = ?");
+            $pn->execute([(int)$booking['assigned_to']]);
+            $planner = \App\Services\PlannerAssignment::firstName((string)($pn->fetchColumn() ?: ''));
+        }
+        $cancelled = ($booking['payment_status'] ?? '') === 'cancelled';
+        $stage     = $cancelled ? 'cancelled' : ($booking['review_status'] ?? 'received');
+        $stageLabels = [
+            'received'          => 'Request received',
+            'in_review'         => 'Being reviewed by your planner',
+            'awaiting_approval' => 'Quotation being checked',
+            'changes_needed'    => 'Quotation being updated',
+            'sent'              => 'Quotation sent',
+            'confirmed'         => 'Confirmed',
+            'cancelled'         => 'Cancelled',
+        ];
+        $total = (float)$booking['total_amount'];
+        jout([
+            'success'         => true,
+            'released'        => false,
+            'booking_ref'     => $booking['booking_ref'],
+            'client_name'     => $booking['full_name'],
+            'package_name'    => $booking['package_name'],
+            'accommodation'   => ucwords(str_replace(['_','-'], ' ', $booking['accommodation_level'] ?? '')),
+            'travel_date'     => date('d F Y', strtotime($booking['travel_date'])),
+            'travel_date_iso' => $booking['travel_date'],
+            'travelers'       => (int)$booking['travelers'],
+            'adults'          => (int)($booking['adults'] ?? 0),
+            'children'        => (int)($booking['children'] ?? 0),
+            'review_stage'    => $stage,
+            'stage_label'     => $stageLabels[$stage] ?? 'Request received',
+            'planner_first_name' => $planner,
+            'review_hours'    => \App\Services\PlannerAssignment::deadlineHours(),
+            'estimate_total'  => $total > 0 ? $total : null,
+            'status_label'    => $cancelled ? 'Cancelled' : 'Under review',
+            'status_color'    => $cancelled ? '#991b1b' : '#374151',
+            'payment_status'  => $cancelled ? 'cancelled' : 'review',
+            'payment_note'    => $cancelled ? '' : 'Nothing to pay yet. Payment opens when your planner sends your checked quotation.',
+            'has_quotation'   => false,
+            'booked_on'       => date('d F Y', strtotime($booking['created_at'])),
+            'itinerary'       => null,
+        ]);
+    }
+
     // ── Build response — a real password now gates this, so the full
     //    cost breakdown and special requests are safe to return ──
     $statusLabels = [
@@ -151,6 +200,8 @@ try {
 
     jout([
         'success'         => true,
+        'released'        => true,
+        'review_stage'    => $booking['review_status'] ?? 'sent',
         'booking_ref'     => $booking['booking_ref'],
         // SEC-10: a short-lived, download-only credential for the PDF
         // links below — see BookingTracking::issueDownloadToken().

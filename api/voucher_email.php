@@ -42,6 +42,13 @@ try {
     exit;
 }
 
+// Vouchers follow confirmation: only once the deposit has confirmed the booking.
+if (($b['review_status'] ?? '') !== 'confirmed') {
+    \App\Services\ActivityLog::record('email_blocked', 'booking', (int)$b['id'], ['booking_ref' => $ref, 'template' => 'voucher_sent', 'reason' => 'not_confirmed']);
+    header('Location: ../admin/bookings.php?msg=' . urlencode('✗ Vouchers can only be sent once the booking is confirmed (deposit received).'));
+    exit;
+}
+
 $subject = 'Your Service Voucher — ' . $ref . ' | Safari Zangu Ventures';
 $name    = htmlspecialchars($b['full_name'] ?? '');
 $refSafe = htmlspecialchars($ref);
@@ -96,7 +103,7 @@ try {
         'voucher_sent'
     );
     $sent = $queuedId !== false;
-    if (!$sent) $error = 'See error log for detail.';
+    if (!$sent) $error = \App\Mail\Mailer::lastRefusal() ?: 'See error log for detail.';
 } catch (\Exception $e) {
     $error = $e->getMessage();
     error_log('[voucher_email] ' . $error);

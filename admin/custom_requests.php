@@ -76,9 +76,9 @@ if ($statusFilter) {
     $params[] = $statusFilter;
 }
 if ($search) {
-    $where[] = '(custom_safari_requests.full_name LIKE ? OR custom_safari_requests.email LIKE ? OR custom_safari_requests.phone LIKE ?)';
+    $where[] = '(custom_safari_requests.full_name LIKE ? OR custom_safari_requests.email LIKE ? OR custom_safari_requests.phone LIKE ? OR custom_safari_requests.request_ref = ?)';
     $like    = "%{$search}%";
-    $params  = array_merge($params, [$like, $like, $like]);
+    $params  = array_merge($params, [$like, $like, $like, strtoupper($search)]);
 }
 if (OwnershipScope::isScoped()) {
     [$scopeSql, $scopeParams] = OwnershipScope::customRequestsListSql(OwnershipScope::currentAgentId());
@@ -94,9 +94,11 @@ try {
     $totalPages = max(1, (int)ceil($totalRows / $perPage));
 
     $rowStmt = $db->prepare(
-        "SELECT custom_safari_requests.*, agent.full_name AS agent_name
+        "SELECT custom_safari_requests.*, agent.full_name AS agent_name,
+                COALESCE(NULLIF(planner.full_name,''), planner.username) AS planner_name
          FROM custom_safari_requests
          LEFT JOIN admin_users agent ON agent.id = custom_safari_requests.submitted_by_agent_id
+         LEFT JOIN admin_users planner ON planner.id = custom_safari_requests.assigned_to
          $whereSQL
          ORDER BY custom_safari_requests.created_at DESC LIMIT {$perPage} OFFSET {$offset}"
     );
@@ -171,13 +173,14 @@ ob_start();
       <th>Travel Date</th>
       <th>Budget</th>
       <th>Status</th>
+      <th>Planner · Review</th>
       <th>Submitted</th>
       <th>Actions</th>
     </tr>
   </thead>
   <tbody>
   <?php if (empty($requests)): ?>
-    <tr><td colspan="10" class="admin-empty">No custom safari requests found.</td></tr>
+    <tr><td colspan="11" class="admin-empty">No custom safari requests found.</td></tr>
   <?php else: ?>
   <?php foreach ($requests as $r):
     $dests = $r['destinations'] ?? '';
@@ -197,7 +200,7 @@ ob_start();
     $groupStr = $adults ? $adults . ' adult' . ($adults!==1?'s':'') . ($children ? ' + '.$children.' child'.($children!==1?'ren':'') : '') : ($r['travelers'] ?? '—');
   ?>
   <tr>
-    <td style="color:var(--gray-500);font-size:.75rem"><?= $r['id'] ?></td>
+    <td style="color:var(--gray-500);font-size:.75rem"><?= htmlspecialchars($r['request_ref'] ?? ('#' . $r['id'])) ?></td>
     <td>
       <strong style="font-size:.85rem"><?= htmlspecialchars($r['full_name']) ?></strong>
       <?php if (!empty($r['agent_name'])): ?>
@@ -231,6 +234,11 @@ ob_start();
         <option value="<?= $sv ?>" <?= $r['status']===$sv?'selected':'' ?>><?= $sl['label'] ?></option>
         <?php endforeach; ?>
       </select>
+    </td>
+    <td style="font-size:.72rem;white-space:nowrap">
+      <?= $r['planner_name'] ? htmlspecialchars($r['planner_name']) : '<em>Unassigned</em>' ?><br>
+      <span style="color:var(--gray-500)"><?= htmlspecialchars(str_replace('_', ' ', $r['review_status'] ?? 'received')) ?></span>
+      <?php if (!empty($r['review_due_at']) && strtotime($r['review_due_at']) < time() && in_array($r['review_status'] ?? '', ['received','in_review','awaiting_approval','changes_needed'], true)): ?><br><strong style="color:var(--red,#991b1b)">overdue</strong><?php endif; ?>
     </td>
     <td style="font-size:.72rem;color:var(--gray-500);white-space:nowrap">
       <?= date('d M Y', strtotime($r['created_at'])) ?><br>

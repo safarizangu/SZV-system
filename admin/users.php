@@ -25,6 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_user'])) {
     $active   = isset($_POST['is_active']) ? 1 : 0;
     $canChangeStatus  = isset($_POST['can_change_status'])  ? 1 : 0;
     $canDeleteRecords = isset($_POST['can_delete_records']) ? 1 : 0;
+    // Approval gate roles. An agent can never be a planner or an approver,
+    // whatever the form sends.
+    $isPlanner  = ($role !== 'agent' && isset($_POST['is_planner'])) ? 1 : 0;
+    $canApprove = ($role !== 'agent' && isset($_POST['can_approve_quotes'])) ? 1 : 0;
 
     // SEC-3: a plain 'admin' account had no privilege-boundary check at
     // all here — it could set role=superadmin on itself or any other
@@ -65,6 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_user'])) {
                     $db->prepare("UPDATE admin_users SET username=?,full_name=?,email=?,role=?,is_active=?,can_change_status=?,can_delete_records=? WHERE id=?")
                        ->execute([$username,$fullName,$email,$role,$active,$canChangeStatus,$canDeleteRecords,$id]);
                 }
+                $db->prepare("UPDATE admin_users SET is_planner=?, can_approve_quotes=? WHERE id=?")->execute([$isPlanner, $canApprove, $id]);
+                \App\Services\ActivityLog::record('update_user_roles', 'admin_user', $id, ['is_planner' => $isPlanner, 'can_approve_quotes' => $canApprove, 'role' => $role]);
                 header('Location: users.php?msg='.urlencode('User updated.')); exit;
             } else {
                 if (!$newPw) { $error = 'Password is required for new users.'; }
@@ -72,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_user'])) {
                     $hash = password_hash($newPw, PASSWORD_BCRYPT, ['cost'=>12]);
                     $db->prepare("INSERT INTO admin_users(username,full_name,email,role,is_active,can_change_status,can_delete_records,password_hash,created_at) VALUES(?,?,?,?,?,?,?,?,NOW())")
                        ->execute([$username,$fullName,$email,$role,$active,$canChangeStatus,$canDeleteRecords,$hash]);
+                    $newId = (int)$db->lastInsertId();
+                    $db->prepare("UPDATE admin_users SET is_planner=?, can_approve_quotes=? WHERE id=?")->execute([$isPlanner, $canApprove, $newId]);
                     header('Location: users.php?msg='.urlencode('User created.')); exit;
                 }
             }
@@ -156,6 +164,8 @@ ob_start();
           <?php else: ?>
           <?= ($u['can_change_status']??1) ? '✓ Status' : '<span style="color:var(--red)">✗ Status</span>' ?><br>
           <?= ($u['can_delete_records']??1) ? '✓ Delete' : '<span style="color:var(--red)">✗ Delete</span>' ?>
+          <?php if (!empty($u['is_planner'])): ?><br>✓ Planner<?php endif; ?>
+          <?php if (!empty($u['can_approve_quotes']) || ($u['role'] ?? '') === 'superadmin'): ?><br>✓ Approves quotes<?php endif; ?>
           <?php endif; ?>
         </td>
         <td style="font-size:.75rem;color:var(--gray-500)">
@@ -267,6 +277,21 @@ ob_start();
           </p>
         </div>
 
+        <div style="border-top:1px solid var(--gray-100);margin:.5rem 0 .85rem;padding-top:.85rem">
+          <span class="admin-label" style="display:block;margin-bottom:.5rem">Quotation review</span>
+          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:.5rem">
+            <input type="checkbox" name="is_planner" value="1" <?= !empty($editUser['is_planner'])?'checked':'' ?> <?= ($editUser['role'] ?? '') === 'agent' ? 'disabled' : '' ?>>
+            <span style="font-size:.78rem">Planner <span style="color:var(--gray-500)">(receives new booking and custom requests in turn)</span></span>
+          </label>
+          <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin-bottom:0">
+            <input type="checkbox" name="can_approve_quotes" value="1" <?= ($editUser ? !empty($editUser['can_approve_quotes']) : true)?'checked':'' ?> <?= ($editUser['role'] ?? '') === 'agent' ? 'disabled' : '' ?>>
+            <span style="font-size:.78rem">Can approve quotations <span style="color:var(--gray-500)">(release them to travellers)</span></span>
+          </label>
+          <p style="font-size:.68rem;color:var(--gray-500);margin-top:.5rem;line-height:1.5">
+            Superadmin can always approve. Agents can never be planners or approvers; these boxes are ignored for the agent role.
+          </p>
+        </div>
+
         <div style="display:flex;gap:.5rem;margin-top:1rem">
           <button type="submit" class="admin-btn admin-btn--primary" style="flex:1;justify-content:center">
             <?= $editUser ? 'Update User' : '+ Create User' ?>
@@ -280,6 +305,19 @@ ob_start();
 
 <script>
 function openUserModal() { document.getElementById('userModal').classList.add('open'); }
+// Approval defaults follow the role: on for admin/superadmin, off for
+// staff, and never for agents (the server enforces the agent rule too).
+(function () {
+  var role = document.getElementById('role');
+  var appr = document.querySelector('input[name="can_approve_quotes"]');
+  var plan = document.querySelector('input[name="is_planner"]');
+  if (!role || !appr) return;
+  role.addEventListener('change', function () {
+    appr.checked = (role.value === 'admin' || role.value === 'superadmin');
+    var agent = role.value === 'agent';
+    appr.disabled = agent; if (plan) { plan.disabled = agent; if (agent) plan.checked = false; }
+  });
+})();
 function closeUserModal() { document.getElementById('userModal').classList.remove('open'); }
 document.getElementById('userModal').addEventListener('click', function(e){ if (e.target === this) closeUserModal(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeUserModal(); });

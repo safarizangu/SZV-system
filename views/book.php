@@ -31,7 +31,9 @@ try {
     — <?= htmlspecialchars($quoteData['client_name']) ?>
     · <?= (int)$quoteData['adults']+(int)$quoteData['children'] ?> traveler(s)
     · USD $<?= number_format($quoteData['grand_total'],0) ?></span>
-  <a href="<?= BASE_PATH ?>/admin/quotation_new.php?id=<?= $quoteData['id'] ?>" style="color:#fff;font-size:.72rem;text-decoration:underline">← Back to Quotation</a>
+  <?php if (!empty($_SESSION['admin_authenticated'])): ?>
+  <a href="<?= BASE_PATH ?>/admin/quotation_new.php?id=<?= (int)$quoteData['id'] ?>" style="color:#fff;font-size:.72rem;text-decoration:underline">← Back to Quotation</a>
+  <?php endif; ?>
 </div>
 <?php endif; ?>
 
@@ -310,7 +312,7 @@ try {
           </a>
           <div style="border-top:1px solid var(--gray-2);padding-top:1.25rem">
             <p style="font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#9ca3af;margin-bottom:.75rem">Why Book Direct</p>
-            <?php foreach (['Direct-booking rates','Private vehicle included','24h expert support','Free itinerary changes','Instant confirmation'] as $benefit): ?>
+            <?php foreach (['Direct-booking rates','Private vehicle included','24h expert support','Free itinerary changes','Personal review within ' . (int)\App\Services\PlannerAssignment::deadlineHours() . ' hours'] as $benefit): ?>
             <p style="font-size:.78rem;font-weight:500;color:var(--black);margin-bottom:.4rem;display:flex;align-items:center;gap:.4rem">
               <span style="color:#16a34a;font-size:.8rem">✓</span> <?= $benefit ?>
             </p>

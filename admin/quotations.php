@@ -19,6 +19,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
             throw new \RuntimeException('Invalid status.');
         }
 
+        // Approval gate: a quote can only be marked as with (or accepted
+        // by) the client once it is approved at its current version.
+        // Sending itself is the Send action (App\Services\QuoteApproval::send).
+        if (in_array($newStatus, ['sent','viewed','negotiating','accepted','converted'], true)) {
+            $cur = \App\Services\QuoteApproval::quote($db, $qId);
+            if (!\App\Services\QuoteApproval::isReleased($cur)) {
+                \App\Services\ActivityLog::record('status_blocked', 'quotation', $qId, ['status' => $newStatus, 'reason' => 'not approved']);
+                header('Location: quotations.php?msg=' . urlencode('✗ Not changed: quotation is not approved at its current version, so it cannot be marked "' . $newStatus . '".'));
+                exit;
+            }
+        }
+
         if ($isAgentUser) {
             $upd = $db->prepare("UPDATE quotations SET status=?, updated_at=NOW() WHERE id=? AND created_by=?");
             $upd->execute([$newStatus, $qId, $myId]);
@@ -52,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
                         'client_name'    => $quot['client_name'],
                         'quote_ref'      => $quot['quote_ref'],
                         'deposit_amount' => (float)($quot['deposit_amount'] ?? round($quot['grand_total'] * 0.25, 2)),
+                        'payment_open'   => \App\Services\QuoteApproval::isSentToTraveller($quot),
                         'to_email'       => $quot['client_email'],
                         'to_name'        => $quot['client_name'],
                     ], null, null, $attachments ?: null);
@@ -171,7 +184,11 @@ $manualStatuses = array_diff_key($statusColors, ['converted' => true]);
 
 $pageTitle = 'Quotations';
 ob_start();
+$flash = trim((string)($_GET['msg'] ?? ''));
 ?>
+<?php if ($flash !== ''): ?>
+<div class="admin-alert admin-alert--<?= str_starts_with($flash, '✗') ? 'error' : 'success' ?>" role="status"><?= htmlspecialchars($flash) ?></div>
+<?php endif; ?>
 
 <!-- Funnel rates — genuine computed stats, not a filterable category, so
      these stay as cards; the per-status counts below are the filter. -->
@@ -254,6 +271,10 @@ ob_start();
   </td>
   <td>
     <span class="badge-status badge-status--<?= $sc['badge'] ?>"><?= $sc['label'] ?></span>
+    <?php $apSt = $q['approval_status'] ?? 'draft'; $apRel = \App\Services\QuoteApproval::isReleased($q); ?>
+    <br><span style="font-size:.64rem;font-weight:700;color:<?= $apRel ? '#166534' : ($apSt === 'changes_needed' ? 'var(--red)' : '#92400e') ?>">
+      v<?= (int)$q['version'] ?> · <?= $apRel ? 'approved' : htmlspecialchars(str_replace('_', ' ', $apSt)) ?><?= !empty($q['is_legacy_approval']) ? ' (legacy)' : '' ?>
+    </span>
     <?php if ($expired): ?>
       <br><span style="font-size:.62rem;color:var(--red)">Expired</span>
     <?php endif; ?>
@@ -272,12 +293,14 @@ ob_start();
         <a href="../api/quotation_pdf.php?id=<?= $q['id'] ?>" target="_blank" class="admin-row-actions-item"><?= \App\Helpers\AdminIcon::render('invoices', 14) ?> PDF</a>
         <!-- Itinerary — day-by-day companion PDF -->
         <a href="../api/quotation_itinerary_pdf.php?id=<?= $q['id'] ?>" target="_blank" class="admin-row-actions-item"><?= \App\Helpers\AdminIcon::render('itineraries', 14) ?> Itinerary</a>
-        <!-- Email -->
-        <form method="POST" action="../api/quotation_email.php" target="_blank">
+        <!-- Email: only an approved version not yet sent (QuoteApproval::send re-checks) -->
+        <?php if ($apRel && !\App\Services\QuoteApproval::isSentToTraveller($q)): ?>
+        <form method="POST" action="../api/quotation_email.php">
           <?= \App\Middleware\CsrfMiddleware::field() ?>
           <input type="hidden" name="id" value="<?= $q['id'] ?>">
-          <button type="submit" class="admin-row-actions-item"><?= \App\Helpers\AdminIcon::render('email-template', 14) ?> Email</button>
+          <button type="submit" class="admin-row-actions-item"><?= \App\Helpers\AdminIcon::render('email-template', 14) ?> Send to client</button>
         </form>
+        <?php endif; ?>
         <!-- Status -->
         <form method="POST" style="padding:.4rem .65rem">
           <?= \App\Middleware\CsrfMiddleware::field() ?>

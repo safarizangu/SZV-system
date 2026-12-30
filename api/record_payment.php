@@ -38,9 +38,10 @@ try {
 $ref        = strtoupper(Formatter::sanitize($_POST['ref']              ?? ''));
 $travelDate = Formatter::sanitize($_POST['travel_date']                  ?? '');
 $password   = $_POST['password'] ?? '';
+$quoteToken = (string)($_POST['quote_token'] ?? '');
 $orderId    = Formatter::sanitize($_POST['paypal_order_id']              ?? '');
 
-if (!$ref || (!$travelDate && !$password) || !$orderId) {
+if (!$ref || (!$travelDate && !$password && !$quoteToken) || !$orderId) {
     pay_respond(['success' => false, 'message' => 'Missing booking reference or PayPal order ID.']);
 }
 
@@ -56,14 +57,13 @@ try {
     // first lookup is just authentication/identification, not locked —
     // the row is re-read under lock immediately below before anything
     // that matters reads or writes amount_paid.
-    if ($password !== '') {
-        $authBooking = \App\Services\BookingTracking::verify($pdo, $ref, $password);
-    } else {
-        // ARCH-9: was its own copy of this exact query, independently
-        // from views/confirmation.php and api/paypal_create_order.php —
-        // now all three call the one canonical method.
-        $authBooking = (new \App\Models\Booking())->findByRefAndDate($ref, $travelDate);
-    }
+    $authBooking = \App\Services\BookingAccess::resolve($pdo, $ref, [
+        'quote_token' => $quoteToken, 'password' => $password, 'travel_date' => $travelDate,
+    ]);
+    // Deliberately NO approval check here: PayPal has already captured
+    // this money, so it is always recorded. markPaymentReceived() below
+    // confirms the booking only if its quotation was approved and sent;
+    // otherwise it holds it and alerts an admin.
 
     if (!$authBooking) {
         pay_respond(['success' => false, 'message' => 'Booking not found.']);
@@ -126,6 +126,8 @@ try {
     // reaching this point is already a genuinely new payment (the
     // fully_paid short-circuit and paypal_order_id replay check above
     // rule out a duplicate), so this always fires, not just once.
+    $confirmResult = \App\Services\QuoteApproval::markPaymentReceived($pdo, $ref, 'paypal');
+
     if (AUTO_SEND_PAYMENT_EMAILS) {
         try {
             $bs = $pdo->prepare("SELECT * FROM bookings WHERE booking_ref=? LIMIT 1");

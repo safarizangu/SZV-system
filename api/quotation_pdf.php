@@ -416,7 +416,7 @@ $paypalEmail = defined('PAYPAL_EMAIL')      ? PAYPAL_EMAIL      : 'Contact us';
     <div class="dep-row"><span>Balance — due 45 days before safari</span><span class="val">USD <?= number_format($realBalance,2) ?></span></div>
     <?php else: ?>
     <div class="title">To Confirm Your Booking</div>
-    <div class="dep-row"><span>Deposit (<?= $depositPct ?>%) — due within 48 hours</span><span class="val">USD <?= number_format($deposit,2) ?></span></div>
+    <div class="dep-row"><span>Deposit (<?= $depositPct ?>%) — due to confirm your booking</span><span class="val">USD <?= number_format($deposit,2) ?></span></div>
     <div class="dep-row"><span>Balance (<?= $balancePct ?>%) — due 45 days before safari</span><span class="val">USD <?= number_format($balance,2) ?></span></div>
     <?php endif; ?>
   </div>

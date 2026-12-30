@@ -32,7 +32,8 @@ $templateForType = [
 // Get reminders due in the next hour that haven't been sent
 try {
     $due = $db->query(
-        "SELECT r.*, b.email, b.full_name, b.travel_date, b.total_amount, b.deposit_amount, b.package_name, b.quotation_id, b.created_at AS booking_created_at
+        "SELECT r.*, b.email, b.full_name, b.travel_date, b.total_amount, b.deposit_amount, b.package_name, b.quotation_id, b.created_at AS booking_created_at,
+                b.payment_status, b.review_status
          FROM booking_reminders r
          JOIN bookings b ON b.booking_ref = r.booking_ref COLLATE utf8mb4_unicode_ci
          WHERE r.status = 'pending'
@@ -59,6 +60,17 @@ foreach ($due as $r) {
     // scheduled, 6 months earlier) since that's the only point where the
     // answer is actually current. This is what makes it a real win-back
     // flow rather than a blanket "come back" blast to everyone.
+    // Approval gate: re-checked at send time, because a quote can be
+    // reopened or a booking cancelled after the reminder was scheduled.
+    $why = \App\Services\BookingReminderScheduler::ineligibleReason($db, $r, $r['type']);
+    if ($why !== null) {
+        $db->prepare("UPDATE booking_reminders SET status='cancelled' WHERE id=?")->execute([$r['id']]);
+        $line = 'Skipped ' . $r['type'] . ' for ' . $r['booking_ref'] . ' — ' . $why;
+        echo '[' . date('H:i:s') . '] ' . $line . "\n";
+        AppLog::write('reminders', $line);
+        continue;
+    }
+
     if ($r['type'] === 'win_back') {
         $rebooked = $db->prepare("
             SELECT 1 FROM bookings

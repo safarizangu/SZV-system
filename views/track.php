@@ -57,7 +57,7 @@ $_wa = defined('WHATSAPP_NUMBER') ? WHATSAPP_NUMBER : '255663430934';
     <div class="mt-5 pt-4" style="border-top:1px solid var(--gray-2)">
       <p class="eyebrow mb-3">Can't Find Your Booking?</p>
       <p style="font-size:.82rem;font-weight:500;color:var(--black);margin-bottom:1.25rem;line-height:1.7">
-        Check your email for subject <em>"Booking Confirmed — Safari Zangu Ventures"</em>.
+        Check your email for subject <em>"Request Received — Safari Zangu Ventures"</em>.
         Your Booking ID starts with <strong>SZV</strong>, and your Track Booking password is
         shown right next to it.
       </p>
@@ -85,6 +85,29 @@ window.WHATSAPP_BASE_URL = "https://wa.me/<?= htmlspecialchars($_wa) ?>";
 // Rate limiting is enforced server-side in api/track_lookup.php
 // (3 failed attempts → 15 min lockout per IP — cannot be bypassed by new tab/session)
 
+function szvEsc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+// The stages a request moves through, shown before and after approval.
+var SZV_STAGES = [
+  ['received', 'Request received'],
+  ['in_review', 'Planner review'],
+  ['awaiting_approval', 'Quotation checked'],
+  ['sent', 'Quotation sent'],
+  ['confirmed', 'Confirmed']
+];
+function szvStages(stage) {
+  var order = {received:0, in_review:1, changes_needed:1, awaiting_approval:2, sent:3, confirmed:4};
+  var at = order.hasOwnProperty(stage) ? order[stage] : 0;
+  return '<ol aria-label="Booking progress" style="list-style:none;padding:0;margin:0 0 1rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.35rem;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em">' +
+    SZV_STAGES.map(function (st, i) {
+      var done = i <= at;
+      return '<li' + (i === at ? ' aria-current="step"' : '') + ' style="border-top:3px solid ' + (done ? '#0a0a0a' : '#d1d5db') + ';padding-top:.4rem;font-weight:' + (i === at ? '700' : '500') + ';color:' + (done ? '#0a0a0a' : '#6b7280') + '">' + szvEsc(st[1]) + '</li>';
+    }).join('') + '</ol>';
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   var trackForm = document.getElementById('check-booking-form');
   if (trackForm) {
@@ -110,6 +133,25 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (!data.success) {
           result.innerHTML = '<div style="background:#fef3e2;border:1.5px solid #fcd34d;padding:1.25rem;color:#92400e;font-size:.85rem;line-height:1.7">' +
             data.message + '</div>';
+        } else if (data.released === false) {
+          var r = data;
+          result.innerHTML =
+            '<div style="background:#f7f7f5;border-left:4px solid #0a0a0a;padding:1.5rem;margin-bottom:1rem">' +
+              '<div style="font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.75rem">' + szvEsc(r.stage_label) + '</div>' +
+              '<div style="font-family:var(--font-display,Georgia),serif;font-size:1.4rem;margin-bottom:.25rem">' + szvEsc(r.booking_ref) + '</div>' +
+              '<div style="font-size:.8rem">Hello, ' + szvEsc(r.client_name) + '!</div>' +
+            '</div>' +
+            (r.review_stage !== 'cancelled' ? szvStages(r.review_stage) : '') +
+            '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:1rem">' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280;width:40%">Package</td><td style="font-weight:600">' + szvEsc(r.package_name) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Accommodation</td><td>' + szvEsc(r.accommodation) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travel Date</td><td style="font-weight:600">' + szvEsc(r.travel_date) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travelers</td><td>' + Number(r.travelers) + '</td></tr>' +
+              (r.planner_first_name ? '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Your planner</td><td>' + szvEsc(r.planner_first_name) + '</td></tr>' : '') +
+              '<tr><td style="padding:.65rem 0;color:#6b7280">Estimate</td><td>' + (r.estimate_total ? '$' + Number(r.estimate_total).toLocaleString() + ' (estimate)' : 'Price on request') + '</td></tr>' +
+            '</table>' +
+            (r.payment_note ? '<p style="font-size:.82rem;line-height:1.7;margin-bottom:1rem">' + szvEsc(r.payment_note) + ' Personal review within ' + Number(r.review_hours) + ' hours of your request.</p>' : '') +
+            '<a href="https://wa.me/' + window.WHATSAPP_NUMBER + '?text=' + encodeURIComponent('Hi Safari Zangu, I am following up on booking ' + r.booking_ref + '.') + '" target="_blank" rel="noopener" class="btn-sz-dark" style="font-size:.68rem;padding:.75rem;text-align:center;justify-content:center">Continue on WhatsApp</a>';
         } else {
           var d = data;
           var pwd = fd.get('password');
@@ -117,17 +159,18 @@ document.addEventListener('DOMContentLoaded', function () {
           var html =
             '<div style="background:#f0fdf4;border:1.5px solid #86efac;padding:1.75rem;margin-bottom:1rem">' +
               '<div style="font-size:.6rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#166534;margin-bottom:.75rem">Booking Found</div>' +
-              '<div style="font-family:var(--font-display,Georgia),serif;font-size:1.4rem;margin-bottom:.25rem">' + d.booking_ref + '</div>' +
-              '<div style="font-size:.8rem;color:#166534">Hello, ' + d.client_name + '!</div>' +
+              '<div style="font-family:var(--font-display,Georgia),serif;font-size:1.4rem;margin-bottom:.25rem">' + szvEsc(d.booking_ref) + '</div>' +
+              '<div style="font-size:.8rem;color:#166534">Hello, ' + szvEsc(d.client_name) + '!</div>' +
             '</div>' +
             '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:1rem">' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280;width:40%">Package</td><td style="font-weight:600">' + d.package_name + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Accommodation</td><td>' + d.accommodation + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travel Date</td><td style="font-weight:600">' + d.travel_date + '</td></tr>' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280;width:40%">Package</td><td style="font-weight:600">' + szvEsc(d.package_name) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Accommodation</td><td>' + szvEsc(d.accommodation) + '</td></tr>' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travel Date</td><td style="font-weight:600">' + szvEsc(d.travel_date) + '</td></tr>' +
               '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Travelers</td><td>' + d.travelers + ' guest' + (d.travelers !== 1 ? 's' : '') + (d.children > 0 ? ' (' + d.adults + ' adults, ' + d.children + ' children)' : '') + '</td></tr>' +
-              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Booked On</td><td>' + d.booked_on + '</td></tr>' +
-              '<tr><td style="padding:.65rem 0;color:#6b7280">Payment Status</td><td><span style="background:' + d.status_color + '20;color:' + d.status_color + ';padding:.15rem .5rem;font-weight:700;font-size:.75rem">' + d.status_label + '</span></td></tr>' +
+              '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 0;color:#6b7280">Booked On</td><td>' + szvEsc(d.booked_on) + '</td></tr>' +
+              '<tr><td style="padding:.65rem 0;color:#6b7280">Payment Status</td><td><span style="background:' + d.status_color + '20;color:' + d.status_color + ';padding:.15rem .5rem;font-weight:700;font-size:.75rem">' + szvEsc(d.status_label) + '</span></td></tr>' +
             '</table>' +
+            szvStages(d.review_stage) +
             '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:1rem;background:#f9fafb;border:1px solid #e5e7eb">' +
               '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 1rem;color:#6b7280">Total Cost</td><td style="padding:.65rem 1rem;font-weight:700;text-align:right">$' + Number(d.total_amount).toLocaleString() + '</td></tr>' +
               (d.payment_status === 'pending'
@@ -135,14 +178,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 : '<tr style="border-bottom:1px solid #e5e7eb"><td style="padding:.65rem 1rem;color:#6b7280">Amount Paid</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.amount_paid).toLocaleString() + '</td></tr>') +
               '<tr><td style="padding:.65rem 1rem;color:#6b7280">Balance Due</td><td style="padding:.65rem 1rem;text-align:right">$' + Number(d.balance_due).toLocaleString() + '</td></tr>' +
             '</table>' +
-            (d.payment_note ? '<div style="background:#eff6ff;border:1.5px solid #bfdbfe;padding:1rem;font-size:.82rem;color:#1d4ed8;margin-bottom:1rem">' + d.payment_note + '</div>' : '') +
-            (d.special_request ? '<div style="border:1.5px solid var(--gray-2);padding:1rem;margin-bottom:1rem"><p style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;color:#6b7280">Your Special Requests</p><p style="font-size:.85rem;line-height:1.7">' + d.special_request + '</p></div>' : '');
+            (d.payment_note ? '<div style="background:#eff6ff;border:1.5px solid #bfdbfe;padding:1rem;font-size:.82rem;color:#1d4ed8;margin-bottom:1rem">' + szvEsc(d.payment_note) + '</div>' : '') +
+            (d.special_request ? '<div style="border:1.5px solid var(--gray-2);padding:1rem;margin-bottom:1rem"><p style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;color:#6b7280">Your Special Requests</p><p style="font-size:.85rem;line-height:1.7">' + szvEsc(d.special_request) + '</p></div>' : '');
 
           if (d.itinerary && d.itinerary.day_titles && d.itinerary.day_titles.length) {
             html += '<div style="border:1.5px solid var(--gray-2);padding:1.25rem;margin-bottom:1rem">' +
               '<p style="font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.85rem">' + d.itinerary.duration_days + '-Day Itinerary</p>' +
               '<ol style="padding-left:1.1rem;font-size:.82rem;line-height:2;color:#374151">' +
-              d.itinerary.day_titles.map(function(t){ return '<li>' + t + '</li>'; }).join('') +
+              d.itinerary.day_titles.map(function(t){ return '<li>' + szvEsc(t) + '</li>'; }).join('') +
               '</ol></div>';
           }
 

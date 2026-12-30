@@ -1225,6 +1225,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (data.success) {
         showMsg(data.message, 'success');
+        // "Continue on WhatsApp" with the reference pre-filled. Built with
+        // DOM methods (never innerHTML) from the server's own URL.
+        if (msgDiv && data.whatsapp && /^https:\/\/wa\.me\//.test(data.whatsapp)) {
+          var wa = document.createElement('a');
+          wa.href = data.whatsapp; wa.target = '_blank'; wa.rel = 'noopener';
+          wa.className = 'btn-sz-dark';
+          wa.style.cssText = 'display:inline-flex;margin-top:.75rem;background:#25D366;border-color:#25D366;font-size:.72rem';
+          wa.textContent = 'Continue on WhatsApp';
+          msgDiv.appendChild(document.createElement('br'));
+          msgDiv.appendChild(wa);
+        }
         form.reset();
         document.querySelectorAll('.cs-exp-tag').forEach(function(el){ el.classList.remove('selected'); });
         document.querySelectorAll('.cs-exp-tag input').forEach(function(cb){ cb.checked=false; });

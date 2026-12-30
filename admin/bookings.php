@@ -85,6 +85,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 } catch (\Throwable $e) { error_log('[SZV Booking Cancel Clawback] '.$e->getMessage()); }
             }
 
+            // Money is on the booking: confirm it (and send "Booking
+            // Confirmed") only if its quotation was approved and sent;
+            // otherwise the payment stays recorded and an admin is alerted.
+            $confirmResult = null;
+            if (in_array($status, ['deposit_paid', 'fully_paid'], true)) {
+                $confirmResult = \App\Services\QuoteApproval::markPaymentReceived($db, $ref, 'admin_manual');
+            }
+
             $invoiceEmailSent = false;
             // Fires once per genuine transition INTO fully_paid — not on
             // every save of an already-paid booking — converting the
@@ -120,7 +128,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 }
             }
 
-            echo json_encode(['success'=>true, 'invoice_email_sent'=>$invoiceEmailSent]);
+            echo json_encode(['success'=>true, 'invoice_email_sent'=>$invoiceEmailSent, 'confirmation'=>$confirmResult,
+                'message' => $confirmResult === 'held'
+                    ? 'Payment recorded. The booking is NOT confirmed yet because its quotation has not been approved and sent; no confirmation email went out.'
+                    : null]);
         } else {
             echo json_encode(['success'=>false,'message'=>'Invalid data.']);
         }
@@ -215,6 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $pdfsRewritten = false;
         if (!empty($existing['quotation_id'])) {
             try {
+                $quoteBefore = \App\Services\QuoteApproval::quote($db, (int)$existing['quotation_id']);
                 $db->prepare("UPDATE quotations SET
                         client_name=?, client_email=?, client_phone=?, client_country=?,
                         adults=?, children=?, start_date=?, accommodation_level=?,
@@ -226,6 +238,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         $packageIdVal, $packageName, $itineraryIdVal,
                         (int)$existing['quotation_id'],
                     ]);
+                // Dates, travellers, level or trip changed on an approved
+                // quote: new version, back to draft, needs approval again.
+                $quoteBumped = $quoteBefore
+                    ? \App\Services\QuoteApproval::recordEdit($db, (int)$existing['quotation_id'], $quoteBefore, (int)($_SESSION['admin_user_id'] ?? 0) ?: null)
+                    : false;
 
                 // Rewrite the actual Quotation + Itinerary PDF files on
                 // disk so they reflect this edit immediately, not just on
@@ -254,7 +271,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         $s = $db->prepare("SELECT * FROM bookings WHERE booking_ref=?");
         $s->execute([$ref]);
-        echo json_encode(['success'=>true, 'booking'=>$s->fetch(), 'pdfs_rewritten'=>$pdfsRewritten]);
+        echo json_encode(['success'=>true, 'booking'=>$s->fetch(), 'pdfs_rewritten'=>$pdfsRewritten,
+            'message' => !empty($quoteBumped) ? 'The linked quotation changed, so it is now a new version back in draft and must be approved again before the traveller sees it.' : null]);
         exit;
     }
     if ($action === 'get_booking') {
@@ -298,12 +316,15 @@ try {
     $totalRows  = (int)$total->fetchColumn();
     $totalPages = (int)ceil($totalRows/$perPage);
     $stmt = $db->prepare("
-        SELECT bookings.*, COALESCE(p.duration_days, i.duration_days) AS trip_duration, agent.full_name AS agent_name
+        SELECT bookings.*, COALESCE(p.duration_days, i.duration_days) AS trip_duration, agent.full_name AS agent_name,
+               COALESCE(NULLIF(planner.full_name,''), planner.username) AS planner_name,
+               q.approval_status AS quote_approval, q.version AS quote_version, q.quote_ref AS quote_ref_link
         FROM bookings
         LEFT JOIN packages p ON p.id = bookings.package_id
         LEFT JOIN itineraries i ON i.id = bookings.itinerary_id
         LEFT JOIN quotations q ON q.id = bookings.quotation_id
         LEFT JOIN admin_users agent ON agent.id = q.created_by AND agent.role = 'agent'
+        LEFT JOIN admin_users planner ON planner.id = bookings.assigned_to
         $whereSQL ORDER BY bookings.created_at DESC LIMIT $perPage OFFSET $offset
     ");
     $stmt->execute($params);
@@ -396,7 +417,14 @@ ob_start();
     ?>
     <tr id="row-<?= htmlspecialchars($b['booking_ref']) ?>"
         class="<?= ($viewRef && $viewRef===$b['booking_ref']) ? 'highlighted-row' : '' ?>">
-      <td><code><?= htmlspecialchars($b['booking_ref']) ?></code></td>
+      <td><code><?= htmlspecialchars($b['booking_ref']) ?></code>
+        <div style="font-size:.66rem;margin-top:.2rem;line-height:1.4">
+          <?= htmlspecialchars(str_replace('_', ' ', $b['review_status'] ?? 'received')) ?>
+          <?php if (!empty($b['review_due_at']) && strtotime($b['review_due_at']) < time() && in_array($b['review_status'] ?? '', ['received','in_review','awaiting_approval','changes_needed'], true)): ?><strong style="color:var(--red,#991b1b)"> · overdue</strong><?php endif; ?>
+          <br><span style="color:#9ca3af"><?= $b['planner_name'] ? htmlspecialchars($b['planner_name']) : 'unassigned' ?></span>
+          <?php if (!empty($b['quotation_id'])): ?><br><a href="quotation_new.php?id=<?= (int)$b['quotation_id'] ?>" style="color:#9ca3af"><?= htmlspecialchars($b['quote_ref_link'] ?? 'quote') ?> v<?= (int)$b['quote_version'] ?>: <?= htmlspecialchars(str_replace('_',' ', $b['quote_approval'] ?? '')) ?></a><?php endif; ?>
+        </div>
+      </td>
       <td>
         <div style="font-weight:600;font-size:.85rem">
           <?= htmlspecialchars($b['full_name']) ?>
@@ -551,7 +579,8 @@ async function updateStatus(ref, newStatus, sel) {
     var r = await fetch('bookings.php',{method:'POST',body:fd});
     var d = await r.json();
     if (d.success) {
-      toast(d.invoice_email_sent ? 'Status updated — Invoice emailed to client' : 'Status updated: '+newStatus,'ok');
+      if (d.message) { alert(d.message); }
+      toast(d.invoice_email_sent ? 'Status updated — Invoice emailed to client' : 'Status updated: '+newStatus, d.message ? 'err' : 'ok');
       var meta = STATUS_META[newStatus];
       if (meta) { sel.style.background = meta.bg; sel.style.color = meta.color; }
       sel.dataset.prev = newStatus;
@@ -728,6 +757,7 @@ async function saveBooking(e) {
     var r = await fetch('bookings.php',{method:'POST',body:fd});
     var d = await r.json();
     if (d.success) {
+      if (d.message) { alert(d.message); }
       toast(d.pdfs_rewritten ? 'Booking updated — Quotation & Itinerary PDFs rewritten' : 'Booking updated','ok');
       CURRENT_BOOKING = d.booking;
       viewBooking(d.booking.booking_ref);

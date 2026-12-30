@@ -182,6 +182,12 @@ $pendingQuotes   = (int)sv($db,"SELECT COUNT(*) FROM quotations WHERE status IN 
 $newRequests     = (int)sv($db,"SELECT COUNT(*) FROM custom_safari_requests WHERE status='new'");
 $unreadMsgs      = (int)sv($db,"SELECT COUNT(*) FROM contact_messages WHERE is_read=0");
 $pendingRem      = (int)sv($db,"SELECT COUNT(*) FROM booking_reminders WHERE status='pending'");
+// Approval gate: requests not yet sent to the traveller, and those past their deadline.
+$reviewOpenAll   = (int)sv($db,"SELECT (SELECT COUNT(*) FROM bookings WHERE review_status IN ('received','in_review','awaiting_approval','changes_needed') AND payment_status <> 'cancelled')
+                                    + (SELECT COUNT(*) FROM custom_safari_requests WHERE review_status IN ('received','in_review','awaiting_approval','changes_needed') AND status NOT IN ('closed','converted'))");
+$reviewOverdue   = (int)sv($db,"SELECT (SELECT COUNT(*) FROM bookings WHERE review_status IN ('received','in_review','awaiting_approval','changes_needed') AND payment_status <> 'cancelled' AND review_due_at <= NOW())
+                                    + (SELECT COUNT(*) FROM custom_safari_requests WHERE review_status IN ('received','in_review','awaiting_approval','changes_needed') AND status NOT IN ('closed','converted') AND review_due_at <= NOW())");
+$awaitingApproval = (int)sv($db,"SELECT COUNT(*) FROM quotations WHERE approval_status='awaiting_approval'");
 // "Overdue" mirrors the same 45-days-before-travel balance deadline used
 // everywhere else in the system (BookingReminderScheduler, the Live Cost
 // Summary's "Balance — due 45 days before" label): a booking that still
@@ -216,6 +222,12 @@ ob_start();
 
 <!-- METRIC CARDS -->
 <div class="admin-metrics-grid" style="margin-bottom:1.5rem">
+  <a href="review_queue.php" style="text-decoration:none">
+  <div class="metric-card <?= $reviewOverdue>0?'metric-card--red':($reviewOpenAll>0?'metric-card--amber':'') ?>">
+    <span class="metric-label">Review Queue</span>
+    <span class="metric-value"><?= $reviewOpenAll ?></span>
+    <span class="metric-sub"><?= $reviewOverdue ?> overdue · <?= $awaitingApproval ?> awaiting approval</span>
+  </div></a>
   <a href="bookings.php" style="text-decoration:none">
   <div class="metric-card <?= $overdueBalances>0?'metric-card--red':'' ?>">
     <span class="metric-label">Overdue Balances</span>

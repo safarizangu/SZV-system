@@ -17,13 +17,10 @@ class BookingReminderScheduler
             $daysAway = (int)$now->diff($travel)->days;
             $reminders = [];
 
-            // Deposit due — 48 hours from now
-            $depositDue = (clone $now)->modify('+48 hours');
-            $reminders[] = [
-                'type'    => 'deposit_due',
-                'send_at' => $depositDue->format('Y-m-d H:i:s'),
-                'subject' => "Deposit Due — Booking $ref | Safari Zangu Ventures",
-            ];
+            // Deposit due is NOT scheduled here any more: nobody owes a
+            // deposit until the team has approved and sent the quotation.
+            // QuoteApproval::send() calls scheduleDeposit() at that moment.
+            // process_reminders.php also re-checks eligibility at send time.
 
             // Balance due — 45 days before travel (only if far enough away)
             if ($daysAway > 50) {
@@ -76,5 +73,46 @@ class BookingReminderScheduler
             error_log('[SZV Reminders] Failed to schedule for ' . $ref . ': ' . $e->getMessage());
             // Non-fatal — booking still created
         }
+    }
+
+    /** Deposit reminder 48 hours from now: called when an approved quote is sent. Replaces any pending one. */
+    public static function scheduleDeposit(\PDO $pdo, string $ref): void
+    {
+        try {
+            self::cancelPending($pdo, $ref, ['deposit_due']);
+            $pdo->prepare("INSERT INTO booking_reminders (booking_ref, type, send_at, subject) VALUES (?, 'deposit_due', DATE_ADD(NOW(), INTERVAL 48 HOUR), ?)")
+                ->execute([$ref, "Deposit Due — Booking $ref | Safari Zangu Ventures"]);
+        } catch (\Exception $e) {
+            error_log('[SZV Reminders] Failed to schedule deposit for ' . $ref . ': ' . $e->getMessage());
+        }
+    }
+
+    /** @param string[] $types */
+    public static function cancelPending(\PDO $pdo, string $ref, array $types): void
+    {
+        if (!$types) return;
+        $in = implode(',', array_fill(0, count($types), '?'));
+        $pdo->prepare("UPDATE booking_reminders SET status = 'cancelled' WHERE booking_ref = ? AND status = 'pending' AND type IN ($in)")
+            ->execute(array_merge([$ref], $types));
+    }
+
+    /**
+     * Checked by api/cron/process_reminders.php just before each send.
+     * Deposit and balance reminders need the approved quote to have been
+     * sent; departure, feedback and win-back go to confirmed bookings only.
+     * Returns null when it may go, else why not.
+     */
+    public static function ineligibleReason(\PDO $pdo, array $booking, string $type): ?string
+    {
+        if (($booking['payment_status'] ?? '') === 'cancelled') return 'booking cancelled';
+        $released = \App\Services\QuoteApproval::bookingReleased($pdo, $booking);
+        return match ($type) {
+            'deposit_due' => !$released ? 'quotation not approved and sent'
+                           : (in_array($booking['payment_status'], ['deposit_paid', 'fully_paid'], true) ? 'deposit already received' : null),
+            'balance_due' => !$released ? 'quotation not approved and sent'
+                           : ($booking['payment_status'] === 'fully_paid' ? 'already fully paid' : null),
+            'departure', 'post_trip', 'win_back' => ($booking['review_status'] ?? '') !== 'confirmed' ? 'booking not confirmed' : null,
+            default => null,
+        };
     }
 }

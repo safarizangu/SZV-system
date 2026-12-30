@@ -85,6 +85,15 @@ $lockData['attempts']     = 0;
 $lockData['last_success'] = time();
 file_put_contents($lockFile, json_encode($lockData), LOCK_EX);
 
+// Approval gate: no priced document before the team approved and sent it.
+$gateDb = \App\Models\Database::getInstance();
+$gateB  = $gateDb->prepare("SELECT * FROM bookings WHERE booking_ref = ? LIMIT 1");
+$gateB->execute([$ref]);
+if (!\App\Services\QuoteApproval::bookingReleased($gateDb, $gateB->fetch(\PDO::FETCH_ASSOC) ?: null)) {
+    \App\Services\ActivityLog::record('document_blocked', 'booking', null, ['booking_ref' => $ref, 'route' => basename(__FILE__)]);
+    track_ipdf_fail('Your documents are being prepared and checked by our team. We will email them to you.', 403);
+}
+
 define('SZV_PDF_INTERNAL_RENDER', true);
 $_GET['id'] = (int)$found['quotation_id'];
 require __DIR__ . '/quotation_itinerary_pdf.php';

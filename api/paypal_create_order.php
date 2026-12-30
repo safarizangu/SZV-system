@@ -39,8 +39,9 @@ try {
 $ref        = strtoupper(Formatter::sanitize($_POST['ref']         ?? ''));
 $travelDate = Formatter::sanitize($_POST['travel_date']             ?? '');
 $password   = $_POST['password'] ?? '';
+$quoteToken = (string)($_POST['quote_token'] ?? '');
 
-if (!$ref || (!$travelDate && !$password)) {
+if (!$ref || (!$travelDate && !$password && !$quoteToken)) {
     ppc_respond(['success' => false, 'message' => 'Missing booking reference.']);
 }
 
@@ -50,20 +51,22 @@ try {
     // proves ownership with travel_date; track.php (a separate, later
     // visit) now proves it with the Track Booking password instead — see
     // app/Services/BookingTracking.php.
-    if ($password !== '') {
-        $booking = \App\Services\BookingTracking::verify($pdo, $ref, $password);
-    } else {
-        // ARCH-9: was its own copy of this exact query, independently
-        // from views/confirmation.php and api/record_payment.php — now
-        // all three call the one canonical method.
-        $booking = (new \App\Models\Booking())->findByRefAndDate($ref, $travelDate);
-    }
+    // Ownership: quote token (approved-quote email link), Track Booking
+    // password, or travel_date (the page shown straight after booking).
+    $booking = \App\Services\BookingAccess::resolve($pdo, $ref, [
+        'quote_token' => $quoteToken, 'password' => $password, 'travel_date' => $travelDate,
+    ]);
 
     if (!$booking) {
         ppc_respond(['success' => false, 'message' => 'Booking not found.']);
     }
     if ($booking['payment_status'] === 'cancelled') {
         ppc_respond(['success' => false, 'message' => 'This booking has been cancelled.']);
+    }
+    // Approval gate: no payment request before the team approved and sent the quotation.
+    if (!\App\Services\QuoteApproval::bookingReleased($pdo, $booking)) {
+        \App\Services\ActivityLog::record('payment_blocked', 'booking', (int)$booking['id'], ['reason' => 'not_released']);
+        ppc_respond(['success' => false, 'message' => 'Your quotation is still being reviewed. Payment opens once it is sent to you.']);
     }
     if ($booking['payment_status'] === 'fully_paid') {
         ppc_respond(['success' => false, 'message' => 'This booking is already fully paid.']);

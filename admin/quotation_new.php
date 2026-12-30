@@ -68,6 +68,32 @@ $allLocations  = \App\Services\LocationRegistry::allLocations($db);
 $allCountries  = \App\Services\LocationRegistry::allCountries($db);
 $activitiesDB  = fetchAll($db,"SELECT id,name,price,price_unit,location FROM activities WHERE is_active=1 ORDER BY name");
 
+// ── APPROVAL ACTIONS (App\Services\QuoteApproval) ──────────────
+// submit / approve / request changes / reopen / approve-and-send / send.
+// Every rule (who may approve, self-approval, one send per version) lives
+// in the service; this only routes the button.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['approval_action']) && $id > 0) {
+    \App\Middleware\CsrfMiddleware::validateOrDie();
+    if ($isAgentUser && (!$q || (int)($q['created_by'] ?? 0) !== $myId)) {
+        \App\Services\AccessGuard::denyRedirect('quotations.php', 'quotation', (string)$id, 'approval_action');
+    }
+    $QA = \App\Services\QuoteApproval::class;
+    $res = match ($_POST['approval_action']) {
+        'submit'          => $QA::submit($db, $id, $myId),
+        'approve'         => $QA::approve($db, $id, $myId, $_POST['self_reason'] ?? null),
+        'approve_send'    => (function () use ($QA, $db, $id, $myId) {
+                                $r = $QA::approve($db, $id, $myId, $_POST['self_reason'] ?? null);
+                                return $r['ok'] ? $QA::send($db, $id, $myId) : $r;
+                             })(),
+        'request_changes' => $QA::requestChanges($db, $id, $myId, (string)($_POST['notes'] ?? '')),
+        'reopen'          => $QA::reopen($db, $id, $myId, (string)($_POST['notes'] ?? '')),
+        'send'            => $QA::send($db, $id, $myId),
+        default           => ['ok' => false, 'message' => 'Unknown action.'],
+    };
+    header('Location: quotation_new.php?id=' . $id . '&msg=' . urlencode(($res['ok'] ? '' : 'Error: ') . $res['message']));
+    exit;
+}
+
 // ── SAVE ─────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quote'])) {
     \App\Middleware\CsrfMiddleware::validateOrDie();
@@ -239,7 +265,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quote'])) {
         'package_name'        => $postedPkgName,
         'notes'               => trim($_POST['notes']          ?? ''),
         'valid_until'         => $validUntil,
-        'status'              => $_POST['status']              ?? 'draft',
+        // Approval gate: a client-facing status is only accepted when the
+        // quotation is already approved at its current version; otherwise
+        // the existing status stays. New quotations always start as drafts.
+        'status'              => (function () use ($q, $id) {
+                                    $posted = (string)($_POST['status'] ?? 'draft');
+                                    $valid  = ['draft','sent','viewed','negotiating','accepted','declined','expired','converted'];
+                                    if (!in_array($posted, $valid, true)) $posted = 'draft';
+                                    if ($id <= 0 || !$q) return 'draft';
+                                    $clientFacing = ['sent','viewed','negotiating','accepted','converted'];
+                                    if (in_array($posted, $clientFacing, true) && !\App\Services\QuoteApproval::isReleased($q)) {
+                                        return $q['status'];
+                                    }
+                                    return $posted;
+                                 })(),
         'line_items'          => json_encode($lineItems),
         'itinerary'           => json_encode($itinerary),
         'includes'            => json_encode($includes),
@@ -268,6 +307,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quote'])) {
             $db->prepare("UPDATE quotations SET $set, updated_at=NOW() WHERE id=?")
                ->execute(array_merge(array_values($data), [$id]));
             $newId = $id;
+            // A change to price, dates, party, level, itinerary or line
+            // items on a submitted/approved quote: new version, back to draft.
+            $bumped = $q ? \App\Services\QuoteApproval::recordEdit($db, $id, $q, $myId) : false;
         } else {
             $ref = 'SZV-Q' . strtoupper(substr(md5(uniqid()), 0, 6));
             $data['quote_ref'] = $ref;
@@ -324,7 +366,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_quote'])) {
             error_log('[SZV Quotation Edit Booking Sync] ' . $e->getMessage());
         }
 
-        header("Location: quotation_new.php?id=$newId&msg=".urlencode('Quotation saved.')); exit;
+        $savedMsg = !empty($bumped)
+            ? 'Quotation saved as a new version (draft). It changed after approval, so it needs approval again before it can be sent.'
+            : 'Quotation saved.';
+        header("Location: quotation_new.php?id=$newId&msg=".urlencode($savedMsg)); exit;
     } catch(Exception $e) { $msg = 'Error: '.$e->getMessage(); }
 }
 
@@ -424,12 +469,7 @@ ob_start();
     &nbsp;·&nbsp;
     <a href="quotations.php" style="font-weight:700">← All Quotations</a>
     &nbsp;·&nbsp;
-    <form method="POST" action="../api/quotation_email.php" style="display:inline">
-      <?= \App\Middleware\CsrfMiddleware::field() ?>
-      <input type="hidden" name="id" value="<?= $id ?>">
-      <button type="submit" style="font-weight:700;background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-family:inherit;font-size:inherit;padding:0">Send Email</button>
-    </form>
-    &nbsp;·&nbsp;
+
     <a href="../api/quotation_pdf.php?id=<?= $id ?>" target="_blank" style="font-weight:700">PDF <?= \App\Helpers\AdminIcon::render('external-link', 12) ?></a>
     &nbsp;·&nbsp;
     <a href="../api/quotation_itinerary_pdf.php?id=<?= $id ?>" target="_blank" style="font-weight:700">Itinerary PDF <?= \App\Helpers\AdminIcon::render('external-link', 12) ?></a>
@@ -451,14 +491,11 @@ ob_start();
     <?php if($id): ?>
     <a href="../api/quotation_pdf.php?id=<?= $id ?>" target="_blank" class="admin-btn admin-btn--outline">PDF <?= \App\Helpers\AdminIcon::render('external-link', 13) ?></a>
     <a href="../api/quotation_itinerary_pdf.php?id=<?= $id ?>" target="_blank" class="admin-btn admin-btn--outline">Itinerary PDF <?= \App\Helpers\AdminIcon::render('external-link', 13) ?></a>
-    <form method="POST" action="../api/quotation_email.php" style="display:inline">
-      <?= \App\Middleware\CsrfMiddleware::field() ?>
-      <input type="hidden" name="id" value="<?= $id ?>">
-      <button type="submit" class="admin-btn admin-btn--primary">Send Email</button>
-    </form>
     <?php endif; ?>
     <a href="quotations.php" class="admin-btn admin-btn--muted">← All Quotations</a>
 </div>
+
+<?php if ($id && $q): include __DIR__ . '/partials/approval_panel.php'; endif; ?>
 
 <?php if ($bkPrefill): ?>
 <div id="booking-prefill-banner" style="background:var(--blue-light);border:1.5px solid var(--blue-border);padding:.85rem 1.25rem;margin-bottom:1.25rem;font-size:.82rem;color:var(--blue);display:flex;justify-content:space-between;align-items:center;border-radius:2px">
@@ -925,9 +962,15 @@ ob_start();
                class="admin-btn admin-btn--outline" style="width:100%;justify-content:center;margin-bottom:.5rem">
                 Itinerary PDF Preview <?= \App\Helpers\AdminIcon::render('external-link', 13) ?>
             </a>
+            <?php if (\App\Services\QuoteApproval::isReleased($q) && !\App\Services\QuoteApproval::isSentToTraveller($q)): ?>
             <button type="submit" form="send-quote-email-form" class="admin-btn admin-btn--success" style="width:100%;justify-content:center">
-                Send to Client
+                Send Approved Quote to Client
             </button>
+            <?php else: ?>
+            <p style="font-size:.75rem;color:var(--gray-6,#6b7280);margin:.25rem 0 0">
+                <?= \App\Services\QuoteApproval::isSentToTraveller($q) ? 'This version has been sent.' : 'Sending unlocks once this version is approved (see Approval, above the form).' ?>
+            </p>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
     </div>
@@ -946,6 +989,7 @@ ob_start();
 <form method="POST" action="../api/quotation_email.php" id="send-quote-email-form" style="display:none">
   <?= \App\Middleware\CsrfMiddleware::field() ?>
   <input type="hidden" name="id" value="<?= $id ?>">
+  <input type="hidden" name="return" value="editor">
 </form>
 <?php endif; ?>
 

@@ -37,7 +37,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_mysql, mbstring, json
+          extensions: pdo_mysql, mbstring, json, curl
           tools: composer
 
       - name: Install composer dependencies
@@ -68,7 +68,12 @@ jobs:
           MAIL_FROM_NAME=CI
           ADMIN_EMAIL=ci@example.test
           SITE_EMAIL=ci@example.test
+          MAIL_IMMEDIATE_SEND=off
+          PDF_STORAGE_DIR=/tmp/szv-ci-pdfs
           EOF
 
       - name: Run test suite
         run: php tests/run.php
+
+      - name: Run HTTP smoke tests (approval gate routes, built-in server)
+        run: php tests/http/run.php

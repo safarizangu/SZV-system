@@ -42,6 +42,7 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
     $remindersDue = 0;
     $newRequests  = 0;
     $openIncidents = 0;
+    $reviewOpen   = 0;
     // Topbar notification bell — same "new/unactioned" counts as the nav
     // badges above, plus new leads and recent bookings, which don't have
     // their own nav badge. Small preview rows (LIMIT 5 each) so the
@@ -65,6 +66,9 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
       $leadP     = $navScoped ? [$navMe] : [];
       $newRequests  = (int)(function() use ($db_nav, $reqScope, $reqP) { $s = $db_nav->prepare("SELECT COUNT(*) FROM custom_safari_requests WHERE status='new' AND $reqScope"); $s->execute($reqP); return $s->fetchColumn(); })();
       $openIncidents = (int)$db_nav->query("SELECT COUNT(*) FROM incidents WHERE status='open'")->fetchColumn();
+      // Review queue badge: requests past their review deadline, not yet sent.
+      $reviewOpen = (int)$db_nav->query("SELECT (SELECT COUNT(*) FROM bookings WHERE review_status IN ('received','in_review','awaiting_approval','changes_needed') AND payment_status <> 'cancelled' AND review_due_at <= NOW())
+                                              + (SELECT COUNT(*) FROM custom_safari_requests WHERE review_status IN ('received','in_review','awaiting_approval','changes_needed') AND status NOT IN ('closed','converted') AND review_due_at <= NOW())")->fetchColumn();
       $ls = $db_nav->prepare("SELECT COUNT(*) FROM leads WHERE pipeline_stage='lead' AND $leadScope"); $ls->execute($leadP);
       $newLeadsCount = (int)$ls->fetchColumn();
       $bs = $db_nav->prepare("SELECT COUNT(*) FROM bookings WHERE created_at>=DATE_SUB(NOW(),INTERVAL 24 HOUR) AND $bkScope"); $bs->execute($bkP);
@@ -99,6 +103,7 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
         ['index.php',            'Overview',         'dashboard', ''],
       ],
       'Operations' => [
+        ['review_queue.php',     'Review Queue',     'clock', $reviewOpen > 0 ? $reviewOpen : ''],
         ['bookings.php',         'Bookings',         'bookings', ''],
         ['custom_requests.php',  'Requests',         'requests', $newRequests > 0 ? $newRequests : ''],
         ['leads.php',            'Leads',            'leads', $newLeadsCount > 0 ? $newLeadsCount : ''],
@@ -171,7 +176,7 @@ window.CSRF_TOKEN = "<?= \App\Middleware\CsrfMiddleware::token() ?>";
         // Operations group) but admin/incidents.php still denies agents
         // server-side — same "no dead link" reasoning as Profitability/
         // Agent Performance above.
-        $groups['Operations'] = array_values(array_filter($groups['Operations'], fn($l) => $l[0] !== 'incidents.php'));
+        $groups['Operations'] = array_values(array_filter($groups['Operations'], fn($l) => !in_array($l[0], ['incidents.php', 'review_queue.php'], true)));
         $groups = [
             'Dashboard'  => $groups['Dashboard'],
             'Operations' => $groups['Operations'],

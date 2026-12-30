@@ -44,6 +44,16 @@ try {
     exit;
 }
 
+// Approval gate: the booking's quotation must be approved and sent at its
+// current version before its prices or itinerary go to the client, and
+// this email says "confirmed", so the booking must actually be confirmed.
+// (Mailer re-checks the PDFs themselves at queue and send time.)
+if (!\App\Services\QuoteApproval::bookingReleased($db, $b) || ($b['review_status'] ?? '') !== 'confirmed') {
+    \App\Services\ActivityLog::record('email_blocked', 'booking', (int)$b['id'], ['booking_ref' => $ref, 'template' => 'booking_confirmation_resend']);
+    header('Location: ../admin/bookings.php?msg=' . urlencode('✗ Not sent: booking ' . $ref . ' is not confirmed yet. Its quotation must be approved and sent, and the deposit received. To send the quotation, use Send on the quotation.'));
+    exit;
+}
+
 // Load the linked itinerary — prefer the booking's own itinerary_id (a
 // direct FK) and only fall back to matching by package name (fragile —
 // breaks if the package was ever renamed) for older bookings made before

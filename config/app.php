@@ -128,6 +128,9 @@ if (!defined('SMTP_SECURE'))     define('SMTP_SECURE',     env('SMTP_SECURE',   
 if (!defined('SMTP_USERNAME'))   define('SMTP_USERNAME',   env('SMTP_USERNAME', 'admin@safarizanguven.com'));
 if (!defined('SMTP_PASSWORD'))   define('SMTP_PASSWORD',   env('SMTP_PASSWORD', ''));
 if (!defined('MAIL_FROM_NAME'))  define('MAIL_FROM_NAME',  'Safari Zangu Ventures');
+if (!defined('MAIL_IMMEDIATE_SEND')) define('MAIL_IMMEDIATE_SEND', strtolower((string)env('MAIL_IMMEDIATE_SEND', 'on')) !== 'off'); // 'off' = leave emails in email_queue for the cron (tests and staging set this). Not '0': Env::get() treats a falsy value as unset
+// Where rendered PDFs are written. Empty = storage/uploads/quotations (the default; tests point it at a temp dir).
+define('PDF_STORAGE_DIR', env('PDF_STORAGE_DIR', ''));
 if (!defined('MAIL_FROM_EMAIL')) define('MAIL_FROM_EMAIL', env('SMTP_USERNAME', 'admin@safarizanguven.com'));
 
 // ── PayPal ────────────────────────────────────────────────────
@@ -196,6 +199,11 @@ if (!defined('MAX_PARTY_SIZE'))          define('MAX_PARTY_SIZE',          (int)
 if (!defined('MAINTENANCE_MODE'))               define('MAINTENANCE_MODE',               (bool)(int)_setting('maintenance_mode', 0));                 // when on, public booking + custom-request submission politely decline — see api/book.php, api/custom_safari.php
 if (!defined('AGENT_DIRECT_BOOKING_ENABLED'))   define('AGENT_DIRECT_BOOKING_ENABLED',   (bool)(int)_setting('agent_direct_booking_enabled', 1));    // when off, agents can still submit custom requests but not book packages directly — see agent-portal/leads.php
 if (!defined('AUTO_SEND_PAYMENT_EMAILS'))       define('AUTO_SEND_PAYMENT_EMAILS',       (bool)(int)_setting('auto_send_payment_emails', 1));        // when off, a Deposit Paid/Fully Paid status change still saves normally but skips the branded Invoice/Receipt email — see admin/bookings.php, api/record_payment.php
+
+// ── Approval gate (sql/2026_12_approval_gate.sql, App\Services\QuoteApproval) ──
+if (!defined('REVIEW_DEADLINE_HOURS'))            define('REVIEW_DEADLINE_HOURS',            max(1, (int)_setting('review_deadline_hours', 24)));      // planner's deadline for a first review; past it the manager is alerted once (api/cron/process_review_escalations.php)
+if (!defined('APPROVAL_SMALL_BOOKING_BYPASS'))    define('APPROVAL_SMALL_BOOKING_BYPASS',    (bool)(int)_setting('approval_small_booking_bypass', 0)); // OFF by default: every quote needs a human approval. When on, a submitted quote at or under the amount below is auto-approved and logged as such
+if (!defined('APPROVAL_SMALL_BOOKING_MAX_USD'))   define('APPROVAL_SMALL_BOOKING_MAX_USD',   (float)_setting('approval_small_booking_max_usd', 0));
 
 // ── Security ──────────────────────────────────────────────────────
 if (!defined('SESSION_TIMEOUT_MINUTES')) define('SESSION_TIMEOUT_MINUTES', max(5, (int)_setting('session_timeout_minutes', 30)));  // inactivity timeout for admin/agent sessions — see AuthMiddleware

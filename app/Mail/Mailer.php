@@ -33,6 +33,31 @@ use PHPMailer\PHPMailer\Exception as PHPMailerException;
  */
 class Mailer
 {
+    /** Why the last queue()/queueRaw() call refused, for an admin message. */
+    private static ?string $lastRefusal = null;
+
+    public static function lastRefusal(): ?string { return self::$lastRefusal; }
+
+    /**
+     * The approval gate (App\Services\QuoteApproval::attachmentRefusal):
+     * a quotation, itinerary or booking PDF may only go out while its
+     * quotation is approved at its current version, and a voucher only for
+     * a confirmed booking. Every PDF must declare its type. Checked when an
+     * email is queued AND again when it is sent, so an email queued before
+     * an edit (or retried from admin/email_queue.php) is still stopped.
+     */
+    private static function gateRefuses(?array $attachments, string $template, string $toEmail): ?string
+    {
+        $reason = \App\Services\QuoteApproval::attachmentRefusal($attachments);
+        if ($reason !== null) {
+            self::$lastRefusal = $reason;
+            error_log("[SZV Mailer] Blocked {$template} to {$toEmail}: {$reason}");
+            \App\Services\ActivityLog::record('email_blocked', 'email', null, [
+                'template' => $template, 'to' => $toEmail, 'reason' => $reason,
+            ]);
+        }
+        return $reason;
+    }
     /**
      * Queue an email using a named template.
      * Returns the email_queue id or false on failure.
@@ -49,8 +74,8 @@ class Mailer
         ?array  $attachments = null
     ): int|false
     {
+        self::$lastRefusal = null;
         try {
-            $rendered = EmailTemplate::render($template, $vars);
             $email    = $toEmail ?? $vars['to_email'] ?? $vars['client_email'] ?? $vars['email'] ?? null;
             $name     = $toName  ?? $vars['to_name']  ?? $vars['client_name']  ?? $vars['full_name'] ?? '';
 
@@ -58,6 +83,8 @@ class Mailer
                 error_log("[SZV Mailer] Invalid email for template {$template}: " . var_export($email, true));
                 return false;
             }
+            if (self::gateRefuses($attachments, $template, $email) !== null) return false;
+            $rendered = EmailTemplate::render($template, $vars);
 
             $db = Database::getInstance();
             $db->prepare("INSERT INTO email_queue (to_email, to_name, subject, body, template, attachments, status, created_at)
@@ -103,10 +130,12 @@ class Mailer
         bool $isPlainText = false
     ): int|false
     {
+        self::$lastRefusal = null;
         if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
             error_log('[SZV Mailer] queueRaw(): invalid email ' . var_export($toEmail, true));
             return false;
         }
+        if (self::gateRefuses($attachments, $templateLabel, $toEmail) !== null) return false;
 
         try {
             $db = Database::getInstance();
@@ -141,6 +170,9 @@ class Mailer
      */
     private static function attemptImmediateSend(int $queueId): void
     {
+        // MAIL_IMMEDIATE_SEND=0 (tests, staging) leaves every email in the
+        // queue for inspection instead of handing it to SMTP.
+        if (defined('MAIL_IMMEDIATE_SEND') && !MAIL_IMMEDIATE_SEND) return;
         if (self::dispatchBackground($queueId)) {
             return;
         }
@@ -199,6 +231,13 @@ class Mailer
     public static function sendRow(array $row, int $timeoutSeconds = 20): bool
     {
         $db   = Database::getInstance();
+        $rowAttachments = !empty($row['attachments']) ? (json_decode($row['attachments'], true) ?: []) : null;
+        $blocked = self::gateRefuses($rowAttachments, (string)($row['template'] ?? 'queued'), (string)$row['to_email']);
+        if ($blocked !== null) {
+            $db->prepare("UPDATE email_queue SET status='failed', last_error=? WHERE id=?")
+               ->execute(['Blocked by approval gate: ' . $blocked, $row['id']]);
+            return false;
+        }
         $mail = new PHPMailer(true);
         try {
             $mail->isSMTP();

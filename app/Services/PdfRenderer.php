@@ -25,13 +25,13 @@ class PdfRenderer
     /** @return array{path:string,name:string}|null */
     public static function renderQuotation(int $quotationId, string $fileName): ?array
     {
-        return self::render(__DIR__ . '/../../api/quotation_pdf.php', ['id' => $quotationId], $fileName);
+        return self::declare(self::render(__DIR__ . '/../../api/quotation_pdf.php', ['id' => $quotationId], $fileName), 'quotation', ['quotation_id' => $quotationId]);
     }
 
     /** @return array{path:string,name:string}|null */
     public static function renderQuotationItinerary(int $quotationId, string $fileName): ?array
     {
-        return self::render(__DIR__ . '/../../api/quotation_itinerary_pdf.php', ['id' => $quotationId], $fileName);
+        return self::declare(self::render(__DIR__ . '/../../api/quotation_itinerary_pdf.php', ['id' => $quotationId], $fileName), 'quotation_itinerary', ['quotation_id' => $quotationId]);
     }
 
     /**
@@ -43,13 +43,13 @@ class PdfRenderer
      */
     public static function renderQuotationInvoice(int $quotationId, string $fileName): ?array
     {
-        return self::render(__DIR__ . '/../../api/quotation_pdf.php', ['id' => $quotationId, 'invoice' => 1], $fileName);
+        return self::declare(self::render(__DIR__ . '/../../api/quotation_pdf.php', ['id' => $quotationId, 'invoice' => 1], $fileName), 'quotation_invoice', ['quotation_id' => $quotationId]);
     }
 
     /** @return array{path:string,name:string}|null */
     public static function renderBooking(string $bookingRef, string $fileName): ?array
     {
-        return self::render(__DIR__ . '/../../api/booking_pdf.php', ['ref' => $bookingRef], $fileName);
+        return self::declare(self::render(__DIR__ . '/../../api/booking_pdf.php', ['ref' => $bookingRef], $fileName), 'booking', ['booking_ref' => $bookingRef]);
     }
 
     /**
@@ -60,19 +60,29 @@ class PdfRenderer
      */
     public static function renderBookingInvoice(string $bookingRef, string $fileName): ?array
     {
-        return self::render(__DIR__ . '/../../api/booking_pdf.php', ['ref' => $bookingRef, 'invoice' => 1], $fileName);
+        return self::declare(self::render(__DIR__ . '/../../api/booking_pdf.php', ['ref' => $bookingRef, 'invoice' => 1], $fileName), 'booking_invoice', ['booking_ref' => $bookingRef]);
     }
 
     /** @return array{path:string,name:string}|null */
     public static function renderBookingItinerary(string $bookingRef, string $fileName): ?array
     {
-        return self::render(__DIR__ . '/../../api/booking_itinerary_pdf.php', ['ref' => $bookingRef], $fileName);
+        return self::declare(self::render(__DIR__ . '/../../api/booking_itinerary_pdf.php', ['ref' => $bookingRef], $fileName), 'booking_itinerary', ['booking_ref' => $bookingRef]);
     }
 
     /** @return array{path:string,name:string}|null */
     public static function renderVoucher(string $bookingRef, string $fileName): ?array
     {
-        return self::render(__DIR__ . '/../../api/voucher_pdf.php', ['ref' => $bookingRef], $fileName);
+        return self::declare(self::render(__DIR__ . '/../../api/voucher_pdf.php', ['ref' => $bookingRef], $fileName), 'voucher', ['booking_ref' => $bookingRef]);
+    }
+
+    /**
+     * Every rendered PDF says what it is and whose it is, so the mailer's
+     * approval gate (QuoteApproval::attachmentRefusal) can check it.
+     * @return array{path:string,name:string,doc:string}|null
+     */
+    private static function declare(?array $file, string $doc, array $owner): ?array
+    {
+        return $file ? $file + ['doc' => $doc] + $owner : null;
     }
 
     private static function render(string $file, array $getParams, string $fileName): ?array
@@ -123,11 +133,16 @@ class PdfRenderer
             $pdf->setPaper('A4', 'portrait');
             $pdf->render();
 
-            $dir = __DIR__ . '/../../storage/uploads/quotations';
+            $dir = (defined('PDF_STORAGE_DIR') && PDF_STORAGE_DIR) ? rtrim(PDF_STORAGE_DIR, '/') : __DIR__ . '/../../storage/uploads/quotations';
             if (!is_dir($dir)) { @mkdir($dir, 0775, true); }
             $safeName = preg_replace('/[^A-Za-z0-9_-]/', '', $fileName) . '.pdf';
             $path     = $dir . '/' . $safeName;
-            file_put_contents($path, $pdf->output());
+            // A failed write used to still return the path, so an email
+            // could be queued pointing at a file that does not exist.
+            if (@file_put_contents($path, $pdf->output()) === false) {
+                error_log('[PdfRenderer] Could not write ' . $path);
+                return null;
+            }
 
             return ['path' => $path, 'name' => $safeName];
         } catch (\Throwable $e) {

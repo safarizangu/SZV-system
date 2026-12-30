@@ -285,7 +285,7 @@ body{font-family:'Times New Roman',Times,'Liberation Serif',serif;font-size:13.5
         <tr><td>Amount Paid</td><td class="r">$<?= number_format($amountPaid,2) ?></td></tr>
         <tr><td><strong>Balance Due</strong> — 45 days before departure</td><td class="r"><strong>$<?= number_format($realBalance,2) ?></strong></td></tr>
         <?php else: ?>
-        <tr><td>Deposit Due (25%) — payable within 48 hours to secure dates</td><td class="r">$<?= number_format($deposit,2) ?></td></tr>
+        <tr><td>Deposit Due (25%) — payable to confirm your booking</td><td class="r">$<?= number_format($deposit,2) ?></td></tr>
         <tr><td><strong>Balance Due</strong> — 45 days before departure</td><td class="r"><strong>$<?= number_format($balance,2) ?></strong></td></tr>
         <?php endif; ?>
       </tbody>

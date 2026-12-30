@@ -16,9 +16,17 @@ $quoteData = null;
 if ($qToken = trim($_GET['quote'] ?? '')) {
     try {
         $qPdo  = App\Models\Database::getInstance();
-        $qStmt = $qPdo->prepare("SELECT * FROM quotations WHERE public_token=? AND status IN ('accepted','sent') LIMIT 1");
+        $qStmt = $qPdo->prepare("SELECT * FROM quotations WHERE public_token=? AND status IN ('accepted','sent','viewed','negotiating') LIMIT 1");
         $qStmt->execute([$qToken]);
         $quoteData = $qStmt->fetch() ?: null;
+        // Approval gate: pre-fill only from a version the team approved and sent.
+        if ($quoteData && !\App\Services\QuoteApproval::isSentToTraveller($quoteData)) $quoteData = null;
+        // A quotation is accepted on its own page; it must never become a
+        // second, separate package booking here.
+        if ($quoteData && \App\Services\BookingAccess::byQuoteToken($qPdo, $qToken)) {
+            header('Location: ' . BASE_PATH . '/api/quote_view.php?t=' . $qToken, true, 303);
+            exit;
+        }
     } catch(Exception $e) { error_log($e->getMessage()); }
 }
 

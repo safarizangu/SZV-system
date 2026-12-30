@@ -103,6 +103,18 @@ try {
     cs_respond(['success' => false, 'message' => 'Could not save your request. Please email us at info@safarizanguven.com.']);
 }
 
+// Reference + planner + 24-hour review deadline (App\Services\PlannerAssignment).
+$pdo = \App\Models\Database::getInstance();
+$requestRef = 'SZV-R' . str_pad((string)$id, 6, '0', STR_PAD_LEFT);
+try {
+    $pdo->prepare("UPDATE custom_safari_requests SET request_ref = ? WHERE id = ?")->execute([$requestRef, $id]);
+    $plannerId = \App\Services\PlannerAssignment::assign($pdo, 'custom_request', $id);
+    \App\Services\BookingIntake::notifyTeam($pdo, 'custom_request', $requestRef, $data['full_name'], $plannerId);
+} catch (\Throwable $e) {
+    error_log('[SZV Custom assign] ' . $e->getMessage());
+}
+$data['request_ref'] = $requestRef;
+
 // Auto-queue acknowledgement + admin notification — through the branded
 // template system (EmailTemplate::tpl_custom_request_ack/_admin), which
 // already existed and was documented as used here, but this handler was
@@ -120,6 +132,8 @@ try {
 
 // Respond immediately — email sends via cron
 cs_respond([
-    'success' => true,
-    'message' => "Thank you, {$data['full_name']}! We've received your request and will send a personalised proposal within 24 hours.",
+    'success'     => true,
+    'request_ref' => $requestRef,
+    'whatsapp'    => 'https://wa.me/' . WHATSAPP_NUMBER . '?text=' . rawurlencode("Hi Safari Zangu, I just sent custom safari request {$requestRef}."),
+    'message'     => "Request received, {$data['full_name']}. Your reference is {$requestRef}. A safari planner will review it personally within " . \App\Services\PlannerAssignment::deadlineHours() . " hours and send you a proposal.",
 ]);

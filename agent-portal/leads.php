@@ -46,94 +46,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
 
         $travelers = $adults + $children;
-        $builtQuote = null; $quoteTotals = null; $itinerary = null;
-        if (!empty($package['itinerary_id'])) {
-            try {
-                $itinStmt = $db->prepare("SELECT * FROM itineraries WHERE id=? AND is_active=1 LIMIT 1");
-                $itinStmt->execute([(int)$package['itinerary_id']]);
-                $itinerary = $itinStmt->fetch() ?: null;
-                if ($itinerary) {
-                    // This package's own Adults/Children Service Charge
-                    // rates (admin/package_edit.php) — same fallback as
-                    // api/book.php for a package saved before that split.
-                    $pkgCostBreakdown = json_decode($package['cost_breakdown'] ?? '{}', true) ?: [];
-                    $svcFeeRates = [
-                        'adult' => (float)($pkgCostBreakdown['service_charge_adult'] ?? $pkgCostBreakdown['service_charge_pax'] ?? 100),
-                        'child' => (float)($pkgCostBreakdown['service_charge_child'] ?? $pkgCostBreakdown['service_charge_pax'] ?? 100),
-                    ];
-                    $builtQuote  = \App\Services\ItineraryQuoteBuilder::build($itinerary, $adults, $children, true, $travelDate, $country ?: null, $svcFeeRates);
-                    $quoteTotals = \App\Services\ItineraryQuoteBuilder::totals($builtQuote['line_items']);
-                }
-            } catch (\Exception $e) { $itinerary = null; }
-        }
-        if ($quoteTotals) {
-            $total   = $quoteTotals['grand_total'];
-            $deposit = $quoteTotals['deposit'];
-        } else {
-            $price   = (float)($package['price_1pax'] ?? 0);
-            $total   = round($price * $travelers, 2);
-            $deposit = round($total * (DEPOSIT_PERCENT / 100), 2);
+        if ($accLevel === '' || !array_key_exists($accLevel, ACCOMMODATION_LEVELS)) {
+            $accLevel = $package['accommodation_level'] ?: 'midrange';
         }
 
+        // Same gate as public bookings (App\Services\BookingIntake): a
+        // booking in review + a DRAFT quotation owned by this agent
+        // (created_by, so OwnershipScope still works), a planner, and a
+        // "Request received" email to the client. Nothing is confirmed or
+        // priced to the client until the team approves the quotation.
         try {
             $db->beginTransaction();
+            $intake = \App\Services\BookingIntake::createFromPackage($db, $package, [
+                'full_name' => $fullName, 'email' => $email, 'phone' => $phone, 'nationality' => $country,
+                'adults' => $adults, 'children' => $children, 'travel_date' => $travelDate,
+                'accommodation_level' => $accLevel, 'special_request' => $notes, 'payment_method' => 'agent_booking',
+            ], ['source' => 'agent', 'created_by' => $myId]);
+            $ref = $intake['booking_ref'];
+            $bookingId = $intake['booking_id'];
+            $total = $intake['total'];
+            $trackingPassword = $intake['tracking_password'];
 
-            $customerId = null;
-            try { $customerId = (new \App\Models\Customer())->findOrCreateByEmail($email, $fullName, $phone, $country ?: null); }
-            catch (\Exception $e) {}
-
-            $ref = generateBookingRef();
-            $db->prepare("
-                INSERT INTO bookings
-                    (booking_ref, customer_id, full_name, email, phone, country, travelers, adults, children,
-                     package_id, package_name, accommodation_level,
-                     travel_date, special_request, total_amount, deposit_amount,
-                     payment_status, payment_method, created_at)
-                VALUES
-                    (?,?,?,?,?,?,?,?,?, ?,?,?, ?,?,?,?, 'pending','agent_booking', NOW())
-            ")->execute([
-                $ref, $customerId, $fullName, $email, $phone, $country, $travelers, $adults, $children,
-                $packageId, $package['name'], $accLevel,
-                $travelDate, $notes, $total, $deposit,
-            ]);
-            $bookingId = (int)$db->lastInsertId();
-
-            // Linked quotation — itemised when the package has a real
-            // itinerary (same builder api/book.php uses for public
-            // bookings), otherwise a single flat line so the agent's
-            // created_by still gives OwnershipScope something to derive
-            // ownership from regardless of which pricing path ran.
-            $quoteRef = 'SZV-Q' . strtoupper(bin2hex(random_bytes(4)));
-            $lineItems = $builtQuote['line_items'] ?? [[
-                'label' => $package['name'], 'qty' => $travelers, 'unit_price' => round($total / max(1,$travelers), 2), 'total' => $total,
-            ]];
-            $destinations = $builtQuote
-                ? array_values(array_unique(array_filter(array_map(fn($d) => $d['location'] ?? '', $builtQuote['day_titles']))))
-                : [];
-            $db->prepare("
-                INSERT INTO quotations
-                    (quote_ref, customer_id, package_id, package_name, itinerary_id, created_by,
-                     client_name, client_email, client_phone, client_country,
-                     adults, children, duration_days, start_date, destinations,
-                     accommodation_level, line_items, subtotal, grand_total,
-                     per_person, deposit_amount, balance_due, status, booking_ref,
-                     valid_until, sent_at, accepted_at, created_at)
-                VALUES
-                    (?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?, ?,?,?,?, ?,?,?, 'converted', ?,
-                     CURDATE(), NOW(), NOW(), NOW())
-            ")->execute([
-                $quoteRef, $customerId, $packageId, $package['name'], $package['itinerary_id'] ?? null, $myId,
-                $fullName, $email, $phone, $country,
-                $adults, $children, (int)($package['duration_days'] ?? 5), $travelDate, json_encode($destinations),
-                $accLevel, json_encode($lineItems), $quoteTotals['subtotal'] ?? $total, $total,
-                round($total / max(1,$travelers), 2), $deposit, $total - $deposit, $ref,
-            ]);
-            $quotationId = (int)$db->lastInsertId();
-            $db->prepare("UPDATE bookings SET quotation_id=? WHERE booking_ref=?")->execute([$quotationId, $ref]);
-
-            // Lead row, carried straight to 'booked' so the shared
-            // PipelineSync commission logic fires exactly as it would from
-            // a manual stage change in admin/leads.php.
+            // Lead row. Commission rules are unchanged: the lead goes to
+            // 'booked' at submission exactly as before (PipelineSync).
             $db->prepare("
                 INSERT INTO leads (full_name, email, phone, country, package_name, party_size,
                                     travel_date, booking_value, booking_ref, pipeline_stage,
@@ -142,39 +77,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             ")->execute([$fullName, $email, $phone, $country, $package['name'], $travelers,
                          $travelDate, $total, $ref, $notes, $myId]);
             $leadId = (int)$db->lastInsertId();
-
-            // Track Booking password — same issuance every booking-creation
-            // path uses, issued inside the transaction so a failure here
-            // rolls back the whole booking rather than leaving one without
-            // a way for the client to ever look it up again.
-            $trackingPassword = \App\Services\BookingTracking::issue($db, $ref);
+            $db->prepare("UPDATE quotations SET lead_id = ? WHERE id = ?")->execute([$leadId, $intake['quotation_id']]);
 
             $db->commit();
 
             $result = \App\Services\PipelineSync::setLeadStageManual($db, $leadId, 'booked', true, $myId);
             \App\Services\ActivityLog::record('create', 'booking', $bookingId, ['booking_ref'=>$ref, 'via'=>'agent_portal', 'agent_id'=>$myId]);
-            \App\Services\LocationRegistry::touchCountry($db, $country);
-
-            // Client confirmation — same branded template every other
-            // booking-creation path sends; previously skipped on this path,
-            // but the client needs their tracking password regardless of
-            // who created the booking.
-            try {
-                \App\Mail\Mailer::queue('booking_confirmation', [
-                    'to_email'            => $email,
-                    'to_name'             => $fullName,
-                    'client_name'         => $fullName,
-                    'booking_ref'         => $ref,
-                    'tracking_password'   => $trackingPassword,
-                    'package_name'        => $package['name'],
-                    'travel_date'         => $travelDate,
-                    'travelers'           => $travelers,
-                    'accommodation_level' => $accLevel,
-                    'total_amount'        => $total,
-                    'deposit_amount'      => $deposit,
-                ]);
-                $db->prepare("UPDATE bookings SET confirmation_email_sent=1 WHERE booking_ref=?")->execute([$ref]);
-            } catch (\Exception $e) {}
 
             echo json_encode(['success'=>true, 'booking_ref'=>$ref, 'tracking_password'=>$trackingPassword, 'commission_created'=>$result['commission_created'] ?? false]);
         } catch (\Exception $e) {
