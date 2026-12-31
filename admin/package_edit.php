@@ -374,8 +374,8 @@ ob_start();
      has no linked template of its own (see $isLinked branch on the
      Day-by-Day Itinerary card below). -->
 <div class="admin-card" style="margin-bottom:1.25rem;border:1.5px solid var(--black)">
-  <div class="admin-card-header" style="background:var(--black);color:var(--white)">
-    <h3 style="color:var(--white)">Load or Link Itinerary Template</h3>
+  <div class="admin-card-header" style="background:var(--gold-light);color:var(--black)">
+    <h3 style="color:var(--black)">Load or Link Itinerary Template</h3>
     <span style="font-size:.72rem;opacity:.7">Copy to customize, or link permanently</span>
   </div>
   <div class="admin-card-body">
@@ -464,7 +464,7 @@ ob_start();
             <input type="checkbox" name="day_is_arrival[<?= $i ?>]" value="1" <?= !empty($day['is_arrival'])?'checked':'' ?> onchange="renumberDays()">
             Arrival day — pickup &amp; overnight (Day 0)
           </label>
-          <span class="day-cost-badge" style="font-size:.65rem;background:var(--black);color:var(--white);padding:.2rem .6rem;font-weight:600">$0</span>
+          <span class="day-cost-badge" style="font-size:.65rem;background:var(--gold-light);color:var(--gold-deep);border-radius:999px;padding:.2rem .6rem;font-weight:600">$0</span>
           <button type="button" onclick="deleteDay(this)" class="admin-icon-btn admin-icon-btn--danger" title="Delete this day"><?= \App\Helpers\AdminIcon::render('trash', 14) ?></button>
         </div>
       </div>
@@ -675,7 +675,7 @@ ob_start();
           <tbody>
             <tr style="border-top:1px solid var(--gray-200)"><td colspan="3" style="padding:.6rem 0;font-weight:600">Subtotal</td><td style="padding:.6rem 0;text-align:right;font-weight:600" id="qs-subtotal">$0</td></tr>
             <tr style="border-bottom:1px solid var(--gray-100)"><td colspan="3" style="padding:.4rem 0;color:var(--gray-500);font-size:.78rem">VAT (<?= (int) round((defined('VAT_RATE') ? VAT_RATE : 0.18) * 100) ?>%)</td><td style="padding:.4rem 0;text-align:right;font-size:.78rem" id="qs-vat">$0</td></tr>
-            <tr style="background:var(--black);color:var(--white)"><td colspan="3" style="padding:.75rem;font-weight:700">TOTAL</td><td style="padding:.75rem;text-align:right;font-family:'Times New Roman',Times,serif;font-size:1.1rem" id="qs-total">$0</td></tr>
+            <tr style="background:var(--gold-light);color:var(--black)"><td colspan="3" style="padding:.75rem;font-weight:700">TOTAL</td><td style="padding:.75rem;text-align:right;font-family:'Times New Roman',Times,serif;font-size:1.1rem" id="qs-total">$0</td></tr>
             <tr><td colspan="3" style="padding:.5rem 0;font-size:.75rem;color:var(--gray-500)" id="qs-pp-label">Per Person (÷2)</td><td style="padding:.5rem 0;text-align:right;font-size:.9rem;font-weight:700" id="qs-pp">$0</td></tr>
           </tbody>
         </table>
@@ -1254,7 +1254,7 @@ function peDayBlockHtml(i) {
           +'<input type="checkbox" name="day_is_arrival['+i+']" value="1" onchange="renumberDays()">'
           +'Arrival day — pickup &amp; overnight (Day 0)'
         +'</label>'
-        +'<span class="day-cost-badge" style="font-size:.65rem;background:var(--black);color:var(--white);padding:.2rem .6rem;font-weight:600">$0</span>'
+        +'<span class="day-cost-badge" style="font-size:.65rem;background:var(--gold-light);color:var(--gold-deep);border-radius:999px;padding:.2rem .6rem;font-weight:600">$0</span>'
         +'<button type="button" onclick="deleteDay(this)" class="admin-icon-btn admin-icon-btn--danger" title="Delete this day"><?= \App\Helpers\AdminIcon::render('trash', 14) ?></button></div>'
     +'</div>'
     +'<div class="admin-card-body">'

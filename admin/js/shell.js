@@ -3,7 +3,7 @@
  *
  *  - menu button: folds the side menu to icons on wide screens, opens it
  *    as a drawer on phones (also from the phone bar's Menu)
- *  - menu groups: accordion, the current page's group always open
+ *  - side menu: one link per group; the group's pages are the section tabs
  *  - bell and account menu: one open at a time, close on outside click/Escape
  *  - ⋮ page menu: collects the page's secondary buttons ([data-page-action])
  *    and "Search and filter"; hidden when it would be empty
@@ -53,11 +53,6 @@
   if (sidebar) sidebar.querySelectorAll('.admin-nav-link').forEach(function (a) {
     a.addEventListener('click', function () { if (!wide.matches) closeDrawer(); });
   });
-  // a folded menu unfolds when a group heading is used
-  if (sidebar) sidebar.addEventListener('click', function (e) {
-    if (body.classList.contains('nav-folded') && e.target.closest('.admin-nav-group')) setFolded(false);
-  });
-
   // ── Find anything (top of the side menu) ───────────────────────
   // Suggestions: the pages in this person's menu (by name, group and common
   // words), then "Search <list> for …" on the lists they can open.
@@ -145,33 +140,6 @@
     document.querySelectorAll('[data-find-open]').forEach(function (b) { b.addEventListener('click', focusFind); });
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); focusFind(); }
-    });
-  })();
-
-  // ── Menu groups: accordion; the current page's group stays open ─
-  (function () {
-    var KEY = 'szv_admin_nav_open_group';
-    var openKey = read(KEY), groups = [];
-    document.querySelectorAll('.admin-nav-group').forEach(function (btn) {
-      var key = btn.getAttribute('data-group');
-      var items = document.querySelector('.admin-nav-items[data-group-items="' + key + '"]');
-      if (!items) return;
-      var hasActive = items.getAttribute('data-has-active') === '1';
-      if (!hasActive && key !== openKey) { items.classList.add('collapsed'); btn.setAttribute('aria-expanded', 'false'); }
-      groups.push({ btn: btn, items: items, key: key, hasActive: hasActive });
-    });
-    groups.forEach(function (g) {
-      g.btn.addEventListener('click', function () {
-        if (g.hasActive) return;
-        var opening = g.items.classList.contains('collapsed');
-        if (opening) groups.forEach(function (o) {
-          if (o === g || o.hasActive) return;
-          o.items.classList.add('collapsed'); o.btn.setAttribute('aria-expanded', 'false');
-        });
-        var shut = g.items.classList.toggle('collapsed');
-        g.btn.setAttribute('aria-expanded', shut ? 'false' : 'true');
-        openKey = shut ? null : g.key; store(KEY, openKey);
-      });
     });
   })();
 

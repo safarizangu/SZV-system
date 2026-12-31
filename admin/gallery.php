@@ -105,8 +105,8 @@ ob_start();
 }
 .gallery-sidebar a:hover { background:var(--gray-100); color:var(--black); }
 .gallery-sidebar a.active {
-  background:var(--black);
-  color:var(--white);
+  background:var(--gold-light);
+  color:var(--black);
   border-left-color:var(--gold);
 }
 .gallery-sidebar span.count {

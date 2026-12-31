@@ -87,7 +87,7 @@ ob_start();
     <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
       <div style="width:100px;font-size:.78rem;color:var(--gray-500)"><?= $label ?></div>
       <div style="flex:1;background:var(--gray-100);height:22px;position:relative">
-        <div style="width:<?= max(2,$pct) ?>%;background:var(--black);height:100%"></div>
+        <div style="width:<?= max(2,$pct) ?>%;background:var(--gold);height:100%;border-radius:0 3px 3px 0"></div>
       </div>
       <div style="width:40px;text-align:right;font-weight:700;font-size:.85rem"><?= $v ?></div>
     </div>
@@ -103,7 +103,7 @@ ob_start();
       <div style="display:flex;align-items:flex-end;gap:8px;height:120px;min-width:320px">
         <?php foreach ($monthlyRevenue as $ym => $d): $barH = max(2, round($d['revenue'] / $maxRev * 120)); ?>
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px" title="<?= $ym ?>: $<?= number_format($d['revenue'],0) ?> (<?= $d['bookings'] ?> bookings)">
-          <div style="width:100%;height:<?= $barH ?>px;background:var(--black);opacity:.85;min-height:2px"></div>
+          <div style="width:100%;height:<?= $barH ?>px;background:linear-gradient(180deg,#d9ab55,var(--gold));border-radius:3px 3px 0 0;min-height:2px"></div>
         </div>
         <?php endforeach; ?>
       </div>

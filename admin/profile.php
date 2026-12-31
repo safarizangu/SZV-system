@@ -72,7 +72,7 @@ ob_start();
 
   <div class="admin-card">
     <div class="admin-card-body" style="display:flex;align-items:center;gap:1rem">
-      <span style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--black);color:var(--white);font-size:1.1rem;font-weight:700;flex-shrink:0">
+      <span style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#e2b765,var(--gold));color:#1c1408;font-size:1.1rem;font-weight:700;flex-shrink:0">
         <?= htmlspecialchars($initials ?: 'A') ?>
       </span>
       <div>

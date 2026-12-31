@@ -223,19 +223,19 @@ ob_start();
 </div>
 
 <!-- Grand total bar -->
-<div style="background:var(--black);color:var(--white);padding:1rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
+<div style="background:linear-gradient(135deg,var(--gold-light),var(--white));color:var(--black);border:1px solid var(--gray-200);border-top:4px solid var(--gold);border-radius:12px;padding:1rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
   <div>
-    <div style="font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;opacity:.5">Estimated Base Cost</div>
+    <div style="font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--text-muted)">Estimated Base Cost</div>
     <div style="font-family:'Times New Roman',Times,serif;font-size:1.5rem" id="itin-total">$0</div>
   </div>
   <div style="text-align:center">
-    <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.5">Travelers (for preview)</div>
+    <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)">Travelers (for preview)</div>
     <input type="number" id="preview_pax" value="2" min="1" max="20"
-           style="width:56px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--white);text-align:center;padding:.35rem;font-size:1rem;font-family:inherit"
+           style="width:56px;background:var(--white);border:1px solid var(--gray-300);border-radius:6px;color:var(--black);text-align:center;padding:.35rem;font-size:1rem;font-family:inherit"
            oninput="calcItinTotal()">
   </div>
   <div style="text-align:right">
-    <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;opacity:.5">Per Person</div>
+    <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)">Per Person</div>
     <div style="font-family:'Times New Roman',Times,serif;font-size:1.3rem" id="itin-pp">$0</div>
   </div>
 </div>
@@ -256,7 +256,7 @@ ob_start();
         <input type="checkbox" name="day_is_arrival[<?= $i ?>]" value="1" <?= !empty($day['is_arrival'])?'checked':'' ?> onchange="renumberDays()">
         Arrival day — pickup &amp; overnight (Day 0)
       </label>
-      <span class="day-cost-badge" style="font-size:.65rem;background:var(--black);color:var(--white);padding:.2rem .6rem;font-weight:600">$0</span>
+      <span class="day-cost-badge" style="font-size:.65rem;background:var(--gold-light);color:var(--gold-deep);border-radius:999px;padding:.2rem .6rem;font-weight:600">$0</span>
       <button type="button" onclick="deleteDay(this)" class="admin-icon-btn admin-icon-btn--danger" title="Delete this day"><?= \App\Helpers\AdminIcon::render('trash', 14) ?></button>
     </div>
   </div>
@@ -486,7 +486,7 @@ function itinDayBlockHtml(i) {
           +'<input type="checkbox" name="day_is_arrival['+i+']" value="1" onchange="renumberDays()">'
           +'Arrival day — pickup &amp; overnight (Day 0)'
         +'</label>'
-        +'<span class="day-cost-badge" style="font-size:.65rem;background:var(--black);color:var(--white);padding:.2rem .6rem;font-weight:600">$0</span>'
+        +'<span class="day-cost-badge" style="font-size:.65rem;background:var(--gold-light);color:var(--gold-deep);border-radius:999px;padding:.2rem .6rem;font-weight:600">$0</span>'
         +'<button type="button" onclick="deleteDay(this)" class="admin-icon-btn admin-icon-btn--danger" title="Delete this day">'+<?= $trashIconJs ?>+'</button></div>'
     +'</div>'
     +'<div class="admin-card-body">'

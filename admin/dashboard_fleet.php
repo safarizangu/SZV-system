@@ -81,7 +81,7 @@ ob_start();
       <?php else: $maxV = max(1, max(array_column($vehicleUtil, 'assignments'))); foreach ($vehicleUtil as $v): $pct = round($v['assignments'] / $maxV * 100); ?>
       <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
         <div style="width:120px;font-size:.78rem;color:var(--gray-700);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><?= htmlspecialchars($v['name']) ?></div>
-        <div style="flex:1;background:var(--gray-100);height:16px"><div style="width:<?= max(2,$pct) ?>%;background:var(--black);height:100%"></div></div>
+        <div style="flex:1;background:var(--gray-100);height:16px"><div style="width:<?= max(2,$pct) ?>%;background:var(--gold);height:100%;border-radius:0 3px 3px 0"></div></div>
         <div style="width:25px;text-align:right;font-weight:700;font-size:.8rem"><?= $v['assignments'] ?></div>
       </div>
       <?php endforeach; endif; ?>
@@ -96,7 +96,7 @@ ob_start();
       <?php else: $maxS = max(1, max(array_column($staffUtil, 'assignments'))); foreach ($staffUtil as $st): $pct = round($st['assignments'] / $maxS * 100); ?>
       <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
         <div style="width:120px;font-size:.78rem;color:var(--gray-700);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><?= htmlspecialchars($st['full_name']) ?></div>
-        <div style="flex:1;background:var(--gray-100);height:16px"><div style="width:<?= max(2,$pct) ?>%;background:var(--black);height:100%"></div></div>
+        <div style="flex:1;background:var(--gray-100);height:16px"><div style="width:<?= max(2,$pct) ?>%;background:var(--gold);height:100%;border-radius:0 3px 3px 0"></div></div>
         <div style="width:25px;text-align:right;font-weight:700;font-size:.8rem"><?= $st['assignments'] ?></div>
       </div>
       <?php endforeach; endif; ?>

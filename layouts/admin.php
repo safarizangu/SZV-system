@@ -226,6 +226,9 @@ $shell = [
   'cur'     => $cur,
   'home'    => 'index.php',
   'groups'  => $groups,
+  'groupIcons' => ['Dashboard' => 'dashboard', 'Operations' => 'bookings', 'Communications' => 'messages',
+    'Catalog' => 'packages', 'People &amp; Partners' => 'team', 'Analytics' => 'analytics',
+    'Agent' => 'target', 'Gallery' => 'gallery', 'Settings' => 'settings'],
   'search'  => [['bookings.php', 'Bookings', 'search'], ['customers.php', 'Customers', 'q'], ['quotations.php', 'Quotations', 'q'],
                 ['custom_requests.php', 'Requests', 'search'], ['invoices.php', 'Invoices', 'search']],
   'bottom'  => $myNavRole === 'agent'

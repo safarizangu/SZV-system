@@ -3,7 +3,8 @@
  * The signed-in shell shared by the admin panel and the agent portal
  * (arrangement copied from Staff Pilot's base layout):
  *
- *   side menu (groups, current item, badges; folds to icons)
+ *   side menu: one link per menu group (opens its first page; badges are
+ *     the group's totals; folds to icons)
  *   top bar: menu button · space · bell · account menu
  *   title row: the page's one <h1> · Back · ⋮ (page menu)
  *   section tabs: the other pages of the current menu group
@@ -14,6 +15,7 @@
  *   home      URL of the dashboard
  *   search    [[list href, label, query parameter], ...] for Find anything
  *   groups    [label => [[href, label, icon, badge], ...]]  (href may be absolute)
+ *   groupIcons [label => icon]  the side menu's icon per group (else its first page's)
  *   bottom    [[href, label, icon, badge], ...]  up to four; Menu is added
  *   account   ['name', 'detail', 'links' => [[href, label, icon]], 'theme' => bool, 'signout' => URL]
  *   notif     HTML of the bell (admin only) or ''
@@ -28,6 +30,16 @@ $icon = fn($name, $size = 16) => \App\Helpers\AdminIcon::render($name, $size);
 $tabs = [];
 foreach ($shell['groups'] as $links) {
     foreach ($links as $l) if ($is($l[0])) { $tabs = count($links) > 1 ? $links : []; break 2; }
+}
+// The side menu's current group: the one holding this page, else the one
+// holding the page Back leads to (a package's edit page lights Catalog).
+$curGroup = null;
+$backBase = basename(parse_url((string)($shell['backUrl'] ?? ''), PHP_URL_PATH) ?: '');
+foreach ([$shell['cur'], $backBase] as $want) {
+    if ($want === '' || $curGroup !== null) continue;
+    foreach ($shell['groups'] as $gl => $links) {
+        foreach ($links as $l) if (basename(parse_url($l[0], PHP_URL_PATH) ?: '') === $want) { $curGroup = $gl; break 2; }
+    }
 }
 $theme = ($_SESSION['theme_preference'] ?? 'light') === 'dark' ? 'dark' : 'light';
 // "Find anything": the menu's pages (already filtered for this role) and the
@@ -56,26 +68,18 @@ $findSearch = array_values(array_filter($shell['search'] ?? [], fn($x) => in_arr
   </div>
   <nav class="admin-nav">
     <?php foreach ($shell['groups'] as $groupLabel => $links):
-      $groupKey = preg_replace('/[^a-z0-9]+/', '-', strtolower(html_entity_decode(strip_tags($groupLabel))));
-      $hasActive = false;
-      foreach ($links as $l) if ($is($l[0])) { $hasActive = true; break; }
-      $single = count($links) === 1;
+      if (!$links) continue;
+      $active = $groupLabel === $curGroup;
+      $plain = html_entity_decode(strip_tags($groupLabel));
+      $total = 0;
+      foreach ($links as $l) if (is_numeric($l[3] ?? '')) $total += (int)$l[3];
+      $gIcon = $shell['groupIcons'][$groupLabel] ?? $links[0][2];
     ?>
-    <?php if (!$single): ?>
-    <button type="button" class="admin-nav-group" data-group="<?= $e($groupKey) ?>" aria-expanded="true">
-      <span><?= $groupLabel ?></span>
-      <span class="admin-nav-group-chevron"><?= $icon('chevron-down', 11) ?></span>
-    </button>
-    <div class="admin-nav-items" data-group-items="<?= $e($groupKey) ?>"<?= $hasActive ? ' data-has-active="1"' : '' ?>>
-    <?php endif; ?>
-      <?php foreach ($links as [$href, $label, $ic, $badge]): $active = $is($href); ?>
-      <a href="<?= $e($href) ?>" class="admin-nav-link<?= $active ? ' active' : '' ?><?= $single ? ' admin-nav-link--single' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?> title="<?= $e(html_entity_decode(strip_tags($label))) ?>">
-        <span class="admin-nav-icon"><?= $icon($ic, 16) ?></span>
-        <span class="admin-nav-label"><?= $label ?></span>
-        <?php if ($badge !== '' && $badge !== null): ?><span class="nav-badge"><?= $e($badge) ?></span><?php endif; ?>
-      </a>
-      <?php endforeach; ?>
-    <?php if (!$single): ?></div><?php endif; ?>
+    <a href="<?= $e($links[0][0]) ?>" data-group="<?= $e(trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($plain)), '-')) ?>" class="admin-nav-link<?= $active ? ' active' : '' ?>"<?= $active ? ' aria-current="true"' : '' ?> title="<?= $e($plain) ?>">
+      <span class="admin-nav-icon"><?= $icon($gIcon, 18) ?></span>
+      <span class="admin-nav-label"><?= $groupLabel ?></span>
+      <?php if ($total > 0): ?><span class="nav-badge" aria-label="<?= $e($total) ?> waiting"><?= $e($total) ?></span><?php endif; ?>
+    </a>
     <?php endforeach; ?>
   </nav>
 </aside>

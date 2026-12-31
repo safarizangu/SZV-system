@@ -93,7 +93,7 @@ ob_start();
       <?php $maxDist = max(1, max($distribution)); for ($star = 5; $star >= 1; $star--): $v = $distribution[$star]; $pct = round($v / $maxDist * 100); ?>
       <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">
         <div style="width:60px;font-size:.78rem;color:var(--gray-500)"><?= str_repeat('★', $star) ?></div>
-        <div style="flex:1;background:var(--gray-100);height:18px"><div style="width:<?= max(2,$pct) ?>%;background:var(--black);height:100%"></div></div>
+        <div style="flex:1;background:var(--gray-100);height:18px"><div style="width:<?= max(2,$pct) ?>%;background:var(--gold);height:100%;border-radius:0 3px 3px 0"></div></div>
         <div style="width:30px;text-align:right;font-weight:700;font-size:.8rem"><?= $v ?></div>
       </div>
       <?php endfor; ?>
@@ -121,7 +121,7 @@ ob_start();
     <div style="display:flex;align-items:flex-end;gap:8px;height:100px;min-width:320px">
       <?php foreach ($npsTrend as $ym => $d): $barH = max(2, round($d['avg'] / $maxNps * 100)); ?>
       <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px" title="<?= $ym ?>: NPS <?= $d['avg'] ?> (<?= $d['count'] ?> reviews)">
-        <div style="width:100%;height:<?= $barH ?>px;background:var(--black);opacity:.85;min-height:2px"></div>
+        <div style="width:100%;height:<?= $barH ?>px;background:linear-gradient(180deg,#d9ab55,var(--gold));border-radius:3px 3px 0 0;min-height:2px"></div>
       </div>
       <?php endforeach; ?>
     </div>

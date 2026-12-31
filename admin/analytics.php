@@ -277,7 +277,7 @@ ob_start();
           $barH = max(2, round(($day['events'] / $maxDay) * $chartH));
         ?>
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:8px" title="<?= $day['day'] ?>: <?= $day['events'] ?> events, <?= $day['visitors'] ?> visitors">
-          <div style="width:100%;height:<?= $barH ?>px;background:var(--black);border-radius:2px 2px 0 0;opacity:.85;min-height:2px"></div>
+          <div style="width:100%;height:<?= $barH ?>px;background:linear-gradient(180deg,#d9ab55,var(--gold));border-radius:3px 3px 0 0;min-height:2px"></div>
         </div>
         <?php endforeach; ?>
       </div>
