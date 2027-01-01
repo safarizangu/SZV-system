@@ -128,7 +128,7 @@ try {
 
         <p class="pkg-duration">5 Days · 4 Nights</p>
         <p class="pkg-desc">Serengeti plains, Ngorongoro Crater, Tarangire. The quintessential Tanzania experience — and the Big Five await.</p>
-        <p class="pkg-price"><?php $__p=$pkgMap['classic-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:1650; echo 'From $'.number_format($__price,0).' <small style="opacity:.6;font-weight:500">'.approxAll($__price).'</small>'; ?></p>
+        <p class="pkg-price"><?php $__p=$pkgMap['classic-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:1650; echo 'From $'.number_format($__price,0); ?></p>
         <p class="pkg-price-label">per person · solo traveler</p>
         <a href="packages.php#classic-safari" class="btn-sz-outline" style="font-size:.65rem;padding:.6rem 1.25rem;min-height:40px">View & Book</a>
       </div>
@@ -160,7 +160,7 @@ try {
 
         <p class="pkg-duration">6 Days · 5 Nights</p>
         <p class="pkg-desc">Private game drives, exclusive lodges, and a sunrise balloon flight over the Serengeti that you will never forget.</p>
-        <p class="pkg-price"><?php $__p=$pkgMap['luxury-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:2900; echo 'From $'.number_format($__price,0).' <small style="opacity:.6;font-weight:500">'.approxAll($__price).'</small>'; ?></p>
+        <p class="pkg-price"><?php $__p=$pkgMap['luxury-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:2900; echo 'From $'.number_format($__price,0); ?></p>
         <p class="pkg-price-label">per person · solo traveler</p>
         <a href="packages.php#luxury-safari" class="btn-sz-outline" style="font-size:.65rem;padding:.6rem 1.25rem;min-height:40px">View & Book</a>
       </div>
@@ -192,7 +192,7 @@ try {
 
         <p class="pkg-duration">5 Days · 4 Nights</p>
         <p class="pkg-desc">A refined mid-range circuit through Manyara, Serengeti and Ngorongoro — comfortable private lodges, experienced guide, zero compromise on wildlife time.</p>
-        <p class="pkg-price"><?php $__p=$pkgMap['comfort-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:750; echo 'From $'.number_format($__price,0).' <small style="opacity:.6;font-weight:500">'.approxAll($__price).'</small>'; ?></p>
+        <p class="pkg-price"><?php $__p=$pkgMap['comfort-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:750; echo 'From $'.number_format($__price,0); ?></p>
         <p class="pkg-price-label">per person · solo traveler</p>
         <a href="packages.php#comfort-safari" class="btn-sz-outline" style="font-size:.65rem;padding:.6rem 1.25rem;min-height:40px">View & Book</a>
       </div>
@@ -224,7 +224,7 @@ try {
 
         <p class="pkg-duration">7 Days · 6 Nights</p>
         <p class="pkg-desc">Three days of wildlife majesty on the mainland, then four days of Indian Ocean paradise. The definitive Tanzania journey.</p>
-        <p class="pkg-price"><?php $__p=$pkgMap['safari-zanzibar'] ?? null; $__price=$__p?(float)$__p['price_1pax']:2200; echo 'From $'.number_format($__price,0).' <small style="opacity:.6;font-weight:500">'.approxAll($__price).'</small>'; ?></p>
+        <p class="pkg-price"><?php $__p=$pkgMap['safari-zanzibar'] ?? null; $__price=$__p?(float)$__p['price_1pax']:2200; echo 'From $'.number_format($__price,0); ?></p>
         <p class="pkg-price-label">per person · solo traveler</p>
         <a href="packages.php#safari-zanzibar" class="btn-sz-outline" style="font-size:.65rem;padding:.6rem 1.25rem;min-height:40px">View & Book</a>
       </div>
@@ -256,7 +256,7 @@ try {
 
         <p class="pkg-duration">4 Days · 3 Nights</p>
         <p class="pkg-desc">Maasai villages, coffee farms, local markets — an authentic connection to Tanzania's living cultures and ancient ways.</p>
-        <p class="pkg-price"><?php $__p=$pkgMap['cultural-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:1100; echo 'From $'.number_format($__price,0).' <small style="opacity:.6;font-weight:500">'.approxAll($__price).'</small>'; ?></p>
+        <p class="pkg-price"><?php $__p=$pkgMap['cultural-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:1100; echo 'From $'.number_format($__price,0); ?></p>
         <p class="pkg-price-label">per person · solo traveler</p>
         <a href="packages.php#cultural-safari" class="btn-sz-outline" style="font-size:.65rem;padding:.6rem 1.25rem;min-height:40px">View & Book</a>
       </div>
@@ -288,7 +288,7 @@ try {
 
         <p class="pkg-duration">3 Days · 2 Nights</p>
         <p class="pkg-desc">A compact, high-impact introduction to Tanzania's wildlife. Perfect for stopovers, first-timers, and tight itineraries.</p>
-        <p class="pkg-price"><?php $__p=$pkgMap['short-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:850; echo 'From $'.number_format($__price,0).' <small style="opacity:.6;font-weight:500">'.approxAll($__price).'</small>'; ?></p>
+        <p class="pkg-price"><?php $__p=$pkgMap['short-safari'] ?? null; $__price=$__p?(float)$__p['price_1pax']:850; echo 'From $'.number_format($__price,0); ?></p>
         <p class="pkg-price-label">per person · solo traveler</p>
         <a href="packages.php#short-safari" class="btn-sz-outline" style="font-size:.65rem;padding:.6rem 1.25rem;min-height:40px">View & Book</a>
       </div>
