@@ -62,10 +62,24 @@ try {
         $_heroImg = BASE_PATH . $_heroImg;
     }
 } catch(\Exception $_e) {}
+if ($_heroImg === '') {
+    // No hero chosen in Admin -> Gallery: head.php falls back to the default artwork.
+    $_heroImg = BASE_PATH . '/assets/images/packages/hero/ngorongoro-artwork.jpg';
+}
+// head.php's $_heroPhone (already escaped) is the phone copy, when one exists:
+// preload only the copy each screen size will actually show.
+$_heroPhoneSrc = $_heroPhone ?? '';
 if ($_heroImg): ?>
 <link rel="preload" as="image"
       href="<?= htmlspecialchars($_heroImg) ?>"
+      <?= $_heroPhoneSrc ? 'media="(min-width: 601px)"' : '' ?>
       fetchpriority="high">
+<?php if ($_heroPhoneSrc): ?>
+<link rel="preload" as="image"
+      href="<?= $_heroPhoneSrc ?>"
+      media="(max-width: 600px)"
+      fetchpriority="high">
+<?php endif; ?>
 <?php endif; ?>
 </head>
 

@@ -69,7 +69,7 @@ if (!file_exists($diskPath)) {
 try {
     $db = \App\Models\Database::getInstance();
     $db->prepare("INSERT INTO settings (`key`,`value`) VALUES ('hero_image',?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`), updated_at=NOW()")
-       ->execute([$imageUrl, $imageUrl]);
+       ->execute([$imageUrl]);
 
     echo json_encode([
         'success'   => true,

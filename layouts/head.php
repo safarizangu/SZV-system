@@ -89,7 +89,8 @@ $_canonical = strtok($_canonical,'?'); // remove query string
 // is also exposed so layouts/app.php's own preload-tag logic further
 // down can reuse this one query instead of running an identical second
 // one of its own — this used to be queried twice on every page load.
-$_heroImg = BASE_PATH . '/assets/images/downloaded/safari_1.jpg';
+$_heroImg = BASE_PATH . '/assets/images/packages/hero/ngorongoro-artwork.jpg';
+$_heroRel = '/assets/images/packages/hero/ngorongoro-artwork.jpg';
 $_heroSettingRaw = '';
 try {
     $_stmt = \App\Models\Database::getInstance()
@@ -110,8 +111,18 @@ try {
             $_stored = substr($_stored, strlen('/safari-zangu'));
         }
         $_heroImg = htmlspecialchars(BASE_PATH . $_stored, ENT_QUOTES);
+        $_heroRel = $_stored;
     }
 } catch (\Exception $_e) {}
+// Phones get a lighter portrait copy when one sits next to the hero
+// image as "<name>-phone.<ext>" (e.g. ngorongoro-artwork-phone.jpg).
+// layouts/app.php reuses $_heroPhone for its preload tags.
+$_heroPhone = '';
+if (preg_match('#^(/assets/images/[A-Za-z0-9_./-]+)\.(jpe?g|png|webp)$#i', $_heroRel, $_m)
+    && !str_contains($_m[1], '..')
+    && is_file(dirname(__DIR__) . $_m[1] . '-phone.' . $_m[2])) {
+    $_heroPhone = htmlspecialchars(BASE_PATH . $_m[1] . '-phone.' . $_m[2], ENT_QUOTES);
+}
 ?>
 <style>
 .hero-bg {
@@ -119,4 +130,9 @@ try {
   background-size: cover !important;
   background-position: center center !important;
 }
+<?php if ($_heroPhone): ?>
+@media (max-width: 600px) {
+  .hero-bg { background-image: url('<?= $_heroPhone ?>') !important; }
+}
+<?php endif; ?>
 </style>
