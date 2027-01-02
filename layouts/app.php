@@ -72,12 +72,12 @@ $_heroPhoneSrc = $_heroPhone ?? '';
 if ($_heroImg): ?>
 <link rel="preload" as="image"
       href="<?= htmlspecialchars($_heroImg . ($_heroVer ?? '')) ?>"
-      <?= $_heroPhoneSrc ? 'media="(min-width: 601px)"' : '' ?>
+      <?= $_heroPhoneSrc ? 'media="(min-width: 601px) and (orientation: landscape)"' : '' ?>
       fetchpriority="high">
 <?php if ($_heroPhoneSrc): ?>
 <link rel="preload" as="image"
       href="<?= $_heroPhoneSrc ?>"
-      media="(max-width: 600px)"
+      media="(max-width: 600px), (orientation: portrait)"
       fetchpriority="high">
 <?php endif; ?>
 <?php endif; ?>

@@ -361,7 +361,7 @@ body.nav-open { overflow: hidden; }
   inset: 0;
   /* background-image set dynamically via Admin → Gallery → Set as Hero */
   background-size: cover;
-  background-position: center 42%;
+  background-position: center center;
 }
 
 .hero-overlay {

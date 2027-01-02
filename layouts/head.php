@@ -137,11 +137,16 @@ $_heroImg .= $_heroVer;
 .hero-bg {
   background-image: url('<?= $_heroImg ?>') !important;
   background-size: cover !important;
-  background-position: center 42% !important;
+  background-position: center center !important;
 }
 <?php if ($_heroPhone): ?>
-@media (max-width: 600px) {
-  .hero-bg { background-image: url('<?= $_heroPhone ?>') !important; }
+/* Phones and upright tablets: the portrait copy, anchored at the top so the
+   whole scene stays in view; landscape screens get the wide main image. */
+@media (max-width: 600px), (orientation: portrait) {
+  .hero-bg {
+    background-image: url('<?= $_heroPhone ?>') !important;
+    background-position: center top !important;
+  }
 }
 <?php endif; ?>
 </style>
