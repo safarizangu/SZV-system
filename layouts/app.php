@@ -71,7 +71,7 @@ if ($_heroImg === '') {
 $_heroPhoneSrc = $_heroPhone ?? '';
 if ($_heroImg): ?>
 <link rel="preload" as="image"
-      href="<?= htmlspecialchars($_heroImg) ?>"
+      href="<?= htmlspecialchars($_heroImg . ($_heroVer ?? '')) ?>"
       <?= $_heroPhoneSrc ? 'media="(min-width: 601px)"' : '' ?>
       fetchpriority="high">
 <?php if ($_heroPhoneSrc): ?>

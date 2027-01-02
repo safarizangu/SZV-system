@@ -121,14 +121,23 @@ $_heroPhone = '';
 if (preg_match('#^(/assets/images/[A-Za-z0-9_./-]+)\.(jpe?g|png|webp)$#i', $_heroRel, $_m)
     && !str_contains($_m[1], '..')
     && is_file(dirname(__DIR__) . $_m[1] . '-phone.' . $_m[2])) {
-    $_heroPhone = htmlspecialchars(BASE_PATH . $_m[1] . '-phone.' . $_m[2], ENT_QUOTES);
+    $_heroPhone = htmlspecialchars(BASE_PATH . $_m[1] . '-phone.' . $_m[2]
+        . '?v=' . filemtime(dirname(__DIR__) . $_m[1] . '-phone.' . $_m[2]), ENT_QUOTES);
 }
+// Cache-bust: ?v=<file mtime>, so replacing a hero file under the same
+// name shows up at once instead of waiting for browser/CDN caches.
+// layouts/app.php appends the same $_heroVer to its preload tag.
+$_heroVer = '';
+if (!str_contains($_heroRel, '..') && is_file(dirname(__DIR__) . $_heroRel)) {
+    $_heroVer = '?v=' . filemtime(dirname(__DIR__) . $_heroRel);
+}
+$_heroImg .= $_heroVer;
 ?>
 <style>
 .hero-bg {
   background-image: url('<?= $_heroImg ?>') !important;
   background-size: cover !important;
-  background-position: center center !important;
+  background-position: center 42% !important;
 }
 <?php if ($_heroPhone): ?>
 @media (max-width: 600px) {
